@@ -26,12 +26,19 @@ Format: ID, EARS sentence with one "shall", then acceptance criteria (AC). Each 
 least one failure-path AC, marked "Fail:".
 
 ### Must have
+#### Course-required (binding, keep terse)
+**C1.** <EARS, one line>
+- AC: Given <state>, when <action>, then <result>; Fail: <bad case and what the user sees>.
+
+(C2, C3 ... one per binding item that applies to this app: sign up, log in, stay signed in, log out,
+own posts, edit, delete, profile, loading, scroll, offline.)
+
+#### App-specific (at most 8)
 **M1.** <EARS requirement>
 - AC: Given <state>, when <action>, then <observable result on the phone>.
 - Fail: Given <bad state/input/offline>, when <action>, then <what the user sees and what does not happen>.
 
-(M2, M3 ... Keep Must to the smallest set that tells the story end to end and meets the course
-constraints.)
+(M2, M3 ... the three threshold rules and the shortest path through the story.)
 
 ### Should have
 **S1.** <EARS requirement> with AC and Fail as above.
@@ -43,7 +50,7 @@ Not part of version 1. Each says what it is and what would bring it in.
 
 ## 4. Use cases
 2 to 4 use cases. Describe the story from the user's point of view, not screens. Name the
-requirement IDs each one exercises. Every Must requirement appears in at least one use case.
+requirement IDs each one exercises. Every C and M requirement appears in at least one use case.
 
 **UC1. <Name>** (covers M1, M2 ...)
 - Actor: <named or role>
@@ -66,8 +73,8 @@ Written as capabilities, not technologies. Reference the requirement that satisf
 - Sharing: <how one user's text + image becomes visible to another user> (see M?)
 - Outside content: <what content comes from an external source and where it shows> (see M?)
 - Not Instagram: <one line on why the app is a different kind of thing>
-- Users: sign up and log in; see own posts; edit and delete a post; stay signed in on the next launch; log out; profile picture and name, editable (see M?, S?)
-- Loading and offline: a loading indicator while content loads; more content loads as the user scrolls; the last loaded content, images included, is still visible without a network (see M?)
+- Users: see C? (sign up, log in, stay signed in, log out, own posts, edit, delete, profile)
+- Loading and offline: see C? (loading indicator, more content on scroll, last loaded content without a network)
 
 ## 8. Assumptions and open questions
 - <Every [ASSUMPTION] from above, restated for confirmation, plus questions only the student can settle.>

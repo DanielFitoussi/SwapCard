@@ -54,23 +54,27 @@ A PRD describes outcomes and reasons. Libraries, frameworks, screens, layouts, d
 
 ### 7. Keep version 1 small
 
-Sort requirements into Must have / Should have. Size the whole of version 1 for the team against the deadline (31.1.2027 unless the repo says otherwise). Read the team size from the user or the repo, the same way as the deadline, and ask only if it is missing. Must is the smallest set that satisfies the course rules and tells the app's story end to end; if Must looks like more than the team can finish before the deadline, cut it. Things that did not make it go in "Future improvements", each with what would bring it in, instead of disappearing, because the course specification asks for future improvements too. Things the app should never do go in "Never", which protects the student from scope creep later and gives them a ready answer when someone asks "why no likes or comments?".
+Sort requirements into Must have / Should have. Read the team size from the user or the repo, the same way as the deadline (31.1.2027 unless the repo says otherwise), and ask only if it is missing.
 
-The sizing is a judgment call. Say the reasoning in a sentence, and mark the size as an `[ASSUMPTION]` since you cannot measure the team's pace.
+Must has two parts. **Course-required Musts** are the items `references/course-rules.md` marks as binding (the Users items and the loading, scroll and offline capabilities). They stay in Must, because the brief says its list is binding and "Our app doesn't need this requirement" is not accepted. Write each one tersely: one EARS line and one AC, with its failure path inside that AC. **App-specific Musts** are everything else: the three threshold rules and the shortest path through the app's story. Keep them to at most 8, because those are the requirements the student has to design and defend. Anything beyond goes to Should have, or to Future improvements.
+
+Things that did not make it go in "Future improvements", each with what would bring it in, instead of disappearing, because the course specification asks for future improvements too. Things the app should never do go in "Never", which protects the student from scope creep later and gives them a ready answer when someone asks "why no likes or comments?".
+
+Do not estimate durations or effort (weeks, hours, sprints). You cannot measure the team's pace, and an invented figure will be challenged at the defense. The sizing is a judgment call: say it as counts, what was cut and why, in a sentence, and mark it as an `[ASSUMPTION]`.
 
 ### 8. Write requirements in EARS form
 
 One requirement, one "shall". EARS (Easy Approach to Requirements Syntax) keeps each line testable: the trigger or condition is explicit, and the response is a single observable behavior. The patterns are in `references/prd-template.md`. If a sentence needs "and" between two behaviors, split it into two requirements.
 
-Every requirement gets acceptance criteria that a person can check on a phone, and at least one of them is a failure path (what happens when the network drops, the input is wrong, the user is not signed in, and so on). Failure paths matter because that is where unfinished apps get caught at a defense.
+Every requirement gets acceptance criteria that a person can check on a phone, and at least one of them is a failure path (what happens when the network drops, the input is wrong, the user is not signed in, and so on). Failure paths matter because that is where unfinished apps get caught at a defense. Course-required Musts are the exception to the usual two or three criteria: one AC bullet, with the failure path written inside it ("...; Fail: ...").
 
 ### 9. Add the course constraints
 
-Include the short "Course constraints" section from the template, drawn from `references/course-rules.md`: the three threshold rules, and the user-management items, written as capabilities. Leave out rules that do not apply (for example the team-of-three extras when the team is smaller) and do not add rules that the course never stated. Check that the idea is not "basically Instagram" and say in one line why it is not. If you think it is, tell the student plainly before drafting more.
+Include the short "Course constraints" section from the template, drawn from `references/course-rules.md`: the three threshold rules, and the user-management items, written as capabilities. Leave out rules that do not apply (for example the team-of-three extras when the team is smaller) and do not add rules that the course never stated. Check that the idea is not "basically Instagram" and say in one line why it is not. If you think it is, tell the student plainly before drafting more. When you cite a course rule, copy its wording from the "Quote verbatim" block in `references/course-rules.md` and put it in quotation marks. A paraphrase gets no quotation marks, because the student may repeat it to the lecturer. The "Course constraints" section only maps each rule to requirement IDs; it does not repeat them.
 
 ### 10. Draft, self-check, hand over
 
-Write `docs/PRD.md` from the template. Then read `references/rubric.md` and check your own draft against it, fixing what you can. Confirm that the four items the course Moodle specification asks for are present as headings: the goal (with problem and users), functional requirements as Must have / Should have, future improvements, and use cases, and that every Must requirement appears in at least one use case. Hand over with a short message: where the file is, how many `[ASSUMPTION]` tags are left for the student to confirm, and the one or two lines most likely to be challenged at the defense. Do not claim the PRD is good; offer validate mode.
+Write `docs/PRD.md` from the template. Count the words (`wc -w` is enough). If it is over about 1,450, cut before handover by shortening wording and dropping Future items; do not drop a required section. Then read `references/rubric.md` and check your own draft against it, fixing what you can. Confirm that the four items the course Moodle specification asks for are present as headings: the goal (with problem and users), functional requirements as Must have / Should have, future improvements, and use cases, and that every Must requirement (C and M) appears in at least one use case. Hand over with a short message: where the file is, how many `[ASSUMPTION]` tags are left for the student to confirm, and the one or two lines most likely to be challenged at the defense. Do not claim the PRD is good; offer validate mode.
 
 ## Validate mode
 

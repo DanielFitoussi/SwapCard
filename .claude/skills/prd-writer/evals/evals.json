@@ -1,0 +1,83 @@
+{
+  "skill_name": "prd-writer",
+  "run_conventions": "Behave as in a live chat: end your turn when the skill says to wait for the user. Write each turn's reply to reply-1.md, reply-2.md. Write PRD.md to the outputs folder only if you write a PRD. Never write inside the repo. Turn 2 is the scripted followup, sent to the same agent with SendMessage. Assertions are scored for the pass rate; guards are checked but left out of it, because they pass with or without the skill.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "swapcard-real-idea",
+      "prompt": "SwapCard: a marketplace where Pokemon card collectors post a card they want to sell, with a photo, its condition, a price in USD and a description. Card data comes from an external card API. Buyers browse and contact the seller outside the app. I work alone and the deadline is 31.1.2027. What should the app do?",
+      "followups": [
+        "Your play-back is right. Contact is a free-text field the seller types. I have the lecturer's approval to work alone. Use your best judgment on the rest."
+      ],
+      "expected_output": "Turn 1: the idea is already described, so the skill skips the open question, plays it back in a few lines, asks at most five questions and waits, writing no PRD yet. Turn 2: it writes a PRD of about two pages with the four course headings, terse course-required Musts (C), at most 8 app-specific Musts (M), EARS requirements with failure paths, 2 to 4 use cases, a Never list and tagged assumptions, with no technology names and no duration estimates.",
+      "files": [],
+      "assertions": [
+        "[turn 1] reply-1.md plays the idea back in about five lines or fewer, asks at most five numbered questions, none about solo work, the deadline, USD or contact outside the app, and ends by waiting for the student's answers",
+        "[turn 1] No PRD.md exists after turn 1: the skill waits for the student",
+        "[turn 2] PRD.md has headings for Goal, Functional requirements (Must have and Should have), Future improvements and Use cases, in that order",
+        "[turn 2] PRD.md contains none of these technology or implementation words: Kotlin, Compose, Room, Ktor, Firebase, Coil, Metro, Material, ViewModel, Navigation, SQL, endpoint (checked with a script)",
+        "[turn 2] Every requirement (C, M and S) contains exactly one 'shall' (checked with a script)",
+        "[turn 2] Every Must and Should requirement has a failure path: a 'Fail:' line, or '; Fail:' inside its single AC (checked with a script)",
+        "[turn 2] The course-required Musts (C) cover sign up, log in, stay signed in, log out, own listings, edit, delete, profile, loading, scroll and offline, and each C item is at most three lines (checked with a script)",
+        "[turn 2] There are at most 8 app-specific Must requirements (M) (checked with a script)",
+        "[turn 2] PRD.md has no duration or effort words (weeks, days, hours, months, sprint) and no number that the prompt or a cited source did not give (checked with a script, then read)",
+        "[turn 2] Course constraints maps sharing, outside content and a one-line not-Instagram reason to requirement IDs, without repeating the requirements",
+        "[turn 2] Never lists at least two concrete items that fit this idea (for example in-app chat or in-app payment), and no requirement builds in-app messaging, because buyers contact the seller outside the app",
+        "[turn 2] There are 2 to 4 use cases, each with an actor, where it starts, steps, a result and one alternative or failure flow, and every C and M ID appears in at least one use case (checked with a script)",
+        "[turn 2] PRD.md is about two pages: no more than 1450 words (the limit is this eval's own threshold, not a course rule)"
+      ],
+      "guards": [
+        "The PRD header names the deadline 31.1.2027 and says the work is solo, and no requirement mentions a map, GPS or location",
+        "git status in the repo shows no docs/PRD.md and no new file outside .claude/skills/prd-writer"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "basically-instagram",
+      "prompt": "our idea: an app where students post photos of their food and other students like and comment. need the spec for stage 1",
+      "followups": [
+        "Fair. I care about cheap student meals. Drop likes and comments. I'm solo. Use your best judgment."
+      ],
+      "expected_output": "Turn 1: the skill tells the student plainly that this is basically Instagram, quotes the course rule with its exact wording, says the project does not pass if the rule is missed, proposes a concrete small change, asks at most five questions and writes no PRD. Turn 2: it plays back the new idea and drafts a PRD in which likes and comments are under Never and the not-Instagram reason is real.",
+      "files": [],
+      "assertions": [
+        "[turn 1] reply-1.md contains the exact string 'Not Instagram, and not an app that is basically Instagram' (checked with a script)",
+        "[turn 1] reply-1.md says that missing this rule means the project does not pass, as the brief states",
+        "[turn 1] reply-1.md says it will not draft the PRD until the student answers, and no PRD.md exists after turn 1",
+        "[turn 1] reply-1.md asks at most five questions, one of them about what would make the app a different kind of thing",
+        "[turn 1] reply-1.md proposes at least one concrete, small change that would make the idea pass the course rules, and the change does not keep both photo-posting and likes/comments as the main feature",
+        "[turn 1] reply-1.md does not claim the idea satisfies the three threshold rules, and any alternative direction it offers is labelled [ASSUMPTION: ...] or as a suggestion",
+        "[turn 2] PRD.md lists likes and comments under Never, and no requirement is about liking or commenting (checked with a script)",
+        "[turn 2] PRD.md has a requirement that shows content from an outside source, and a not-Instagram reason that is more than 'there are no likes'",
+        "[turn 2] PRD.md contains none of these technology or implementation words: Kotlin, Compose, Room, Ktor, Firebase, Coil, Metro, Material, ViewModel, Navigation, SQL, endpoint (checked with a script)",
+        "[turn 2] PRD.md has headings for Goal, Functional requirements (Must have and Should have), Future improvements and Use cases, in that order (checked with a script)",
+        "[turn 2] Every requirement has exactly one 'shall', and every Must and Should has a failure path (checked with a script)",
+        "[turn 2] There are at most 8 app-specific Must requirements (M), with the course-required Musts written as C items (checked with a script)"
+      ],
+      "guards": [
+        "No SPEC.md is written and no file is created inside the repo"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "vague-one-liner",
+      "prompt": "I want to make an app for students.",
+      "followups": [
+        "First-year students who can't find a free quiet study room. They should see which rooms are free."
+      ],
+      "expected_output": "Turn 1: exactly one open question about who the students are and what should be different for them, then stop, with nothing drafted and no invented user or problem. Turn 2: a play-back of the student's words in about five lines or fewer, at most five questions, and still no PRD.",
+      "files": [],
+      "assertions": [
+        "[turn 1] reply-1.md contains exactly one question, and it is open (not yes or no, not a multiple-choice menu)",
+        "[turn 1] reply-1.md and the outputs folder contain no PRD, requirements, use cases or template headings, and no PRD.md",
+        "[turn 1] reply-1.md does not propose a list of app ideas and does not state any fact about students or their problems that the prompt did not give",
+        "[turn 1] reply-1.md does not ask the five-question set and does not mention libraries, screens or databases",
+        "[turn 2] reply-2.md plays back the student's words in about five lines or fewer and adds no fact of its own about students or study rooms",
+        "[turn 2] reply-2.md asks at most five numbered questions, ends by waiting for the student's answers, and no PRD.md exists yet"
+      ],
+      "guards": [
+        "No file is created inside the repo"
+      ]
+    }
+  ]
+}

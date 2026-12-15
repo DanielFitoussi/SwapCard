@@ -12,6 +12,15 @@ Source: `llms.txt`, "Final Project Brief", Mobile Application Development (68118
 
 Also in the brief: "This list is binding for everyone. 'Our app doesn't need this requirement' is not accepted."
 
+## Quote verbatim
+
+When citing a rule, copy it with its quotation marks. Do not paraphrase inside quotation marks.
+- "Sharing: one user uploads content (text + image) and another user can see it."
+- "External REST API: the app shows content from an external REST API."
+- "Not Instagram, and not an app that is basically Instagram."
+- "A project that misses one of these does not pass"
+- "This list is binding for everyone."
+
 ## Point 6, Users (the user items, to be written as capabilities)
 
 - Sign up and log in.
@@ -22,6 +31,8 @@ Also in the brief: "This list is binding for everyone. 'Our app doesn't need thi
 - A profile with the user's picture and name, and editing both. Deleting a user is not required.
 
 (The brief names the sign-in technology. In the PRD write only the capability, not the technology.)
+
+These Users items, and the loading, scroll and offline capabilities below, are binding. The PRD writes them as course-required Musts (terse, IDs C1, C2 ...), never as Should.
 
 ## Observable behavior from points 4 and 5 (write as capabilities)
 
