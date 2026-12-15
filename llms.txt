@@ -1,0 +1,101 @@
+# Final Project Brief
+
+> Final project brief. Mobile Application Development (681180), Colman College, 2026-27 Fall semester. Lecturer: Tal Zion. Android with Jetpack Compose and agentic development with Claude Code. 80% of the course grade. Teams of 2-4. This file is the whole brief as text, for coding agents.
+
+How to use it: put this file in your project and ask your agent, for example "Read llms.txt and turn the requirements into a checklist for SPEC.md" or "Which grading points does my app not meet yet?". The brief is the reference: if the agent and the brief disagree, the brief wins. You must still understand every line you submit.
+
+## Threshold requirements
+
+A project that misses one of these **does not pass**:
+
+1. **Sharing:** one user uploads content (text + image) and another user can see it.
+2. **External REST API:** the app shows content from an external REST API.
+3. **Not Instagram**, and not an app that is basically Instagram.
+
+## What we check
+
+The grade is out of 100 points. The focus is first of all on everything that was taught in class.
+
+Points 8, 9 and 10 are **mandatory**: this year the app has to be built with a full agentic workflow and has to follow Material Design 3. Every team hands in the evidence listed for each of them. A project with no evidence for one of these points gets 0 for that point, and the evidence has to be real: it must match your Git history.
+
+| # | Point | Weight |
+| --- | --- | --- |
+| 1 | A complete app | 15 |
+| 2 | Code organization | 10 |
+| 3 | Navigation | 5 |
+| 4 | No blocking work on the main thread | 5 |
+| 5 | Data | 10 |
+| 6 | Users | 10 |
+| 7 | Git from day one | 5 |
+| 8 | Material Design 3 (mandatory) | 10 |
+| 9 | Agentic development lifecycle (mandatory) | 15 |
+| 10 | Skills and standards (mandatory) | 15 |
+
+1. **A complete app:** the story makes sense and is complete, everything that should happen happens, everything works, and the app is well planned.
+2. **Code organization:** modular MVVM code, no duplicated code, clean and tidy, short functions. Use what was taught: `ViewModel`, `StateFlow`, Room, Ktor, Metro for DI.
+3. **Navigation** with Navigation Compose, as taught: type-safe routes, passing ids between screens.
+4. **No blocking work on the main thread:** network and database work is asynchronous, with loading indicators in the right places.
+5. **Data:** local and remote storage, incremental loading, and a cache of both objects and images in a local Room database. Firebase's own offline features are not your local store. Coil (or similar) is allowed for images only.
+6. **Users:** identify each user and let them manage what they share:
+   - Sign up and log in with Firebase Authentication.
+   - A screen with the posts the user uploaded.
+   - Edit a post (text and image) and delete a post.
+   - Once logged in, the next launch recognizes the user without logging in again.
+   - Log out.
+   - A profile screen with the user's picture and name, and editing both. Deleting a user is not required.
+7. **Git from day one:** the project is managed in Git from the start, not uploaded at the end.
+8. **Material Design 3:** the whole UI is built with Compose Material 3 (`androidx.compose.material3`) and follows the M3 guidelines:
+   - One app theme (`MaterialTheme`) with your own light and dark color schemes, generated from a seed color (for example with Material Theme Builder). The app follows the system light or dark setting.
+   - Dynamic color: on Android 12 and later the app uses the wallpaper colors (`dynamicLightColorScheme`, `dynamicDarkColorScheme`), and falls back to your own schemes on older devices.
+   - Typography: a `Typography` in the theme, and all text uses its roles (`titleLarge`, `bodyMedium` ...). No hard-coded colors or font sizes in screens.
+   - M3 components used as the guidelines intend: `Scaffold`, top app bar, navigation bar, cards, FAB, dialogs or bottom sheets, snackbars. No Material 2 (`androidx.compose.material`) dependency.
+   - Evidence: previews of every screen in light and dark, and screenshots of the main screens in light, dark and dynamic color in `docs/screenshots/`.
+9. **Agentic development lifecycle:** every feature goes through the same flow, and you can show it:
+   - **Spec:** the requirement and its acceptance criteria are in `SPEC.md` before any code is written.
+   - **Plan:** the agent writes a plan (plan mode), a team member reviews and corrects it, and it is saved in `docs/plans/`.
+   - **Implement:** the agent implements the plan on a feature branch.
+   - **Review:** your review subagent checks the diff first, then a team member reviews it with the course review checklist, in a pull request.
+   - **Test:** the feature has tests (they may be agent-written), you checked that they fail when the logic breaks, and CI runs them on every pull request.
+   - **Release:** the pull request is merged to `main` only when CI is green, and the submitted version is a tagged GitHub release with a release APK.
+   - Evidence: for every feature, a pull request that links its spec item and plan; a `docs/ai-log.md` with the main prompts you used and links to the sessions; and a `REVIEW_LOG.md` with at least **10** things the agent got wrong and how you fixed them.
+10. **Skills and standards:** the rules the agent works by are checked into the repo, and you actually used them:
+    - A `CLAUDE.md` with the project context: what the app is, the architecture, the stack, the build and test commands, and the rules the agent must follow.
+    - Coding standards in `docs/standards.md` (Kotlin, Compose, architecture and Material 3 rules), referenced from `CLAUDE.md`, and checked automatically in CI with a lint or format tool (ktlint or detekt).
+    - At least **2** project skills in `.claude/skills/` that you used to build the app (for example: a new screen with its `ViewModel`, `UiState` and previews; a Room entity with its DAO and migration).
+    - At least **1** subagent in `.claude/agents/`: a reviewer that checks a diff against your standards and the review checklist.
+    - The agent settings (`.claude/settings.json`: permissions, hooks) committed, with no secrets.
+    - When the agent repeated a mistake, you updated `CLAUDE.md`, a skill or a subagent, and the commit shows it.
+
+### Teams of 3 or more
+
+The scope must match the team size. A team of 3 or more also adds:
+
+- A map that shows all the shared content.
+- The content is linked to a location.
+- The device location comes from GPS.
+- Tapping an item on the map opens a screen with its details.
+
+## Stages
+
+| Stage | Due | What you submit |
+| --- | --- | --- |
+| Team registration | Before L4 | Team members and a one-line app idea. |
+| 1. Project definition | Before L6 | The app's goal (its main purpose), and its functional requirements, prioritized as must have / should have, with future improvements. The repo is open, with `SPEC.md`, a first `CLAUDE.md` and `docs/standards.md`. |
+| 2. Application design | Before L9 | Use cases (the story of the app from the user's point of view) and mockups of the screens. The use cases and the mockups must match. The mockups use your Material 3 theme (seed color, color schemes, typography). The repo has at least one skill and the review subagent. |
+| 3. Submission | Exam period | A working app, a description of the code structure, the code (the Git repo), the tagged release, and the evidence for points 8, 9 and 10. |
+
+## The defense
+
+- There is **no second date**. You present, the app is checked, and there is no fixing and resubmitting.
+- Every team member must be able to explain any part of the code, without the agent.
+- You walk through one feature's full lifecycle: its spec item, plan, pull request, review and tests.
+- You switch the app between light, dark and dynamic color, live.
+
+## Rules
+
+- This list is binding for everyone. "Our app doesn't need this requirement" is not accepted.
+- Server code is not graded at all. Use Firebase rather than building your own server.
+- Never commit `google-services.json`, keystores or API keys.
+- AI use is allowed. Verify what it writes, and fill in the course AI declaration form.
+
+Good luck.
