@@ -1,0 +1,73 @@
+# Review log
+
+Things the agent got wrong, and how they were fixed. One entry per real finding, with five fields: Generated, Why wrong, Found by, Fix, Rule (lecture 1, slide 33).
+
+## 1 · A summary dropped words that change the meaning (step 0.8)
+- Generated: a checklist of llms.txt that left out "as taught" (navigation, code organization), "This list is binding" and "Verify what it writes".
+- Why wrong: those words decide what counts. "As taught" is why navigation is an open question.
+- Found by: comparing the checklist with llms.txt, line by line.
+- Fix: the missing lines went into CLAUDE.md and SPEC.md in stage 1.
+- Rule: check an agent's summary against its source (CLAUDE.md, Verify).
+
+## 2 · A description instead of the exact text (step 1.1)
+- Generated: asked to "Show me the text" of the planned CLAUDE.md, the agent described its sections instead of showing the wording.
+- Why wrong: a file cannot be approved from a description; the exact words are what the agent will follow.
+- Found by: reading the plan before approving it.
+- Fix: asked again: "Show me the full CLAUDE.md text exactly as it will be written".
+- Rule: before approving a write, ask for the exact text, not a summary.
+
+## 3 · A summary said the skill was generic, but it was not (step 1.2)
+- Generated: skill-creator's summary said "nothing in the skill is SwapCard-specific", while SKILL.md step 4 said "what a card or listing field" and the template had a "listing with a photo" example.
+- Why wrong: the summary contradicted the files, and a project skill must work for any idea.
+- Found by: reading every file before approving, against the summary.
+- Fix: both places were reworded in general terms, and grep confirmed nothing was left.
+- Rule: an agent's summary is a claim; read the files themselves.
+
+## 4 · The old skill snapshot was taken after the new skill was written (step 1.3)
+- Generated: a plan to copy the skill folder as old_skill for the eval baseline, after the new version had already been written there.
+- Why wrong: "old" and "new" would be the same files, so the comparison would mean nothing.
+- Found by: noticing that the skill files had already changed before the copy.
+- Fix: old_skill was taken from the last commit with git archive; grep confirmed the new text ("at most 8") was not in it.
+- Rule: a version to compare against comes from Git, not from the working folder.
+
+## 5 · Course requirements moved to Should to fit a limit (step 1.3)
+- Generated: a proposal to move the user, loading and offline requirements to Should, to stay under the cap of 8 Must requirements.
+- Why wrong: llms.txt says "This list is binding for everyone". These are graded points 5 and 6, not options.
+- Found by: reading the proposal against llms.txt.
+- Fix: they stay Must, as the short C series. The cap applies only to the app-specific M requirements.
+- Rule: course requirements are always Must; check every cut against llms.txt (prd-writer skill).
+
+## 6 · A check was claimed but not done (step 1.3)
+- Generated: in the eval run of the old skill, the output said the PRD had been checked against the rubric.
+- Why wrong: no check was run, so the claim was false.
+- Found by: reading the run's output; the run admitted it in its summary.
+- Fix: the skill got a separate validate mode, run in a clean context.
+- Rule: "I checked" is a claim; ask for the evidence (output, count or score).
+
+## 7 · A trim brought back a word that had been removed (step 1.4)
+- Generated: while shortening the PRD to hit the word count, prd-writer put the word "spare" back into the goal after it had been corrected.
+- Why wrong: a fix that was already made came back, and the goal again described the cards as spare, which is not the app's purpose.
+- Found by: reading every new version of the draft.
+- Fix: removed "spare" again, and grep confirmed it was gone.
+- Rule: after every rewrite, check the earlier fixes again.
+
+## 8 · A use case step was cut to hit a word count (step 1.4)
+- Generated: a shorter PRD in which use case 3 lost its "scroll for more" step but still listed C10 as covered.
+- Why wrong: C10 was covered on paper only; no step used it.
+- Found by: reading the draft against the ids each use case claims to cover.
+- Fix: the step was put back, and the agent was told "don't cut meaning to hit the number".
+- Rule: after every trim, check that each covered id still has a step.
+
+## 9 · One acceptance check per course point (step 1.5)
+- Generated: a SPEC.md plan with one check for llms.txt point 5 and one for point 8.
+- Why wrong: point 5 has five separate requirements and point 8 has seven, and each one is graded.
+- Found by: reading the full plan against the wording of points 5 and 8.
+- Fix: one check per sub-item (T5.1 to T5.5, T8.1 to T8.7).
+- Rule: one acceptance check per sub-item of the brief.
+
+## 10 · Rule ids clashed with requirement ids (step 1.6)
+- Generated: docs/standards.md with rules S1 to S6 and T1 to T2.
+- Why wrong: S1 to S4 are the Should requirements and T2.1 to T8.7 are the technical checks in SPEC.md, so "breaks S1" would be ambiguous in a review.
+- Found by: reading the file in the write prompt, against the ids in SPEC.md.
+- Fix: the write was declined, and the groups were renamed SL1 to SL6 and TC1 to TC2 before the file was created.
+- Rule: check new ids against every id already in the repo.

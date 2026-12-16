@@ -1,0 +1,14 @@
+# AI log
+
+The main prompts, step by step, with the Claude Code session they ran in. Quoted prompts are exact; the others are marked as summaries.
+
+| Date | Step | Session | Mode | Main prompt | Result |
+|---|---|---|---|---|---|
+| 15.12.2026 | 0.8 | 0.8 requirements checklist | manual | "Read llms.txt. Turn the requirements into a checklist. Change no files." | A checklist; three omissions found (REVIEW_LOG 1) |
+| 15.12.2026 | 1.1 | 1.1 CLAUDE.md | plan | Summary: read llms.txt and plan a first CLAUDE.md; seven corrections given in one comment | CLAUDE.md (3cc54f7); REVIEW_LOG 2 |
+| 15.12.2026 | 1.2 | 1.2 prd-writer | manual | Summary: use skill-creator to build the prd-writer skill | prd-writer skill (2be350b); REVIEW_LOG 3 |
+| 15.12.2026 | 1.3 | 1.2 prd-writer | manual | Summary: write evals for prd-writer (our idea, an Instagram-like idea, a vague idea) and compare with and without the skill | Evals and a tighter skill (e274884); REVIEW_LOG 4 to 6 |
+| 16.12.2026 | 1.4 | 1.4 PRD | manual | "/prd-writer", then validate in a clean context (/clear) | docs/PRD.md, 28/30 (58e172f); REVIEW_LOG 7 and 8 |
+| 16.12.2026 | 1.5 | 1.5 SPEC.md | plan | "Read docs/PRD.md, CLAUDE.md and llms.txt. Plan SPEC.md at the repo root: the working spec you read before building any feature. Keep the PRD ids..." | SPEC.md (c01dad7); REVIEW_LOG 9 |
+| 16.12.2026 | 1.6 | 1.6 standards.md | plan | "Plan docs/standards.md, the coding standards CLAUDE.md already points to..." with the rules from lectures 2 to 5 | docs/standards.md (99c4dd7); REVIEW_LOG 10 |
+| 16.12.2026 | 1.7 | 1.7 logs | manual | This prompt: create REVIEW_LOG.md and docs/ai-log.md | These two files |
