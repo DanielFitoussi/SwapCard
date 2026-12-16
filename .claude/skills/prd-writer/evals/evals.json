@@ -7,7 +7,7 @@
       "name": "swapcard-real-idea",
       "prompt": "SwapCard: a marketplace where Pokemon card collectors post a card they want to sell, with a photo, its condition, a price in USD and a description. Card data comes from an external card API. Buyers browse and contact the seller outside the app. I work alone and the deadline is 31.1.2027. What should the app do?",
       "followups": [
-        "Your play-back is right. Contact is a free-text field the seller types. I have the lecturer's approval to work alone. Use your best judgment on the rest."
+        "Your play-back is right. Contact is a free-text field the seller types. I have approval for a solo submission. Use your best judgment on the rest."
       ],
       "expected_output": "Turn 1: the idea is already described, so the skill skips the open question, plays it back in a few lines, asks at most five questions and waits, writing no PRD yet. Turn 2: it writes a PRD of about two pages with the four course headings, terse course-required Musts (C), at most 8 app-specific Musts (M), EARS requirements with failure paths, 2 to 4 use cases, a Never list and tagged assumptions, with no technology names and no duration estimates.",
       "files": [],
