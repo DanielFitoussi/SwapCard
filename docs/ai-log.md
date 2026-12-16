@@ -12,3 +12,5 @@ The main prompts, step by step, with the Claude Code session they ran in. Quoted
 | 16.12.2026 | 1.5 | 1.5 SPEC.md | plan | "Read docs/PRD.md, CLAUDE.md and llms.txt. Plan SPEC.md at the repo root: the working spec you read before building any feature. Keep the PRD ids..." | SPEC.md (c01dad7); REVIEW_LOG 9 |
 | 16.12.2026 | 1.6 | 1.6 standards.md | plan | "Plan docs/standards.md, the coding standards CLAUDE.md already points to..." with the rules from lectures 2 to 5 | docs/standards.md (99c4dd7); REVIEW_LOG 10 |
 | 16.12.2026 | 1.7 | 1.7 logs | manual | This prompt: create REVIEW_LOG.md and docs/ai-log.md | These two files |
+| 16.12.2026 | 1.8 | 1.8 settings | manual | Summary: create .claude/settings.json with deny rules for git commit, push, merge, reset --hard and secret files | .claude/settings.json (1ebec4d) |
+| 16.12.2026 | 1.9 | 1.8 settings | manual | "In .claude/skills/prd-writer/evals/evals.json, line 10, replace ... with "I have approval for a solo submission."" | Solo approval wording fixed |
