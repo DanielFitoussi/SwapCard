@@ -1,6 +1,7 @@
 # SwapCard
 
 SwapCard is a marketplace for buying and selling Pokemon cards. A seller posts a listing with a photo of the card, condition, price in USD and a description. Official card data comes from the TCGdex REST API. Buyers browse a feed and contact the seller outside the app.
+This is a solo project, with approval for a solo submission, so the team-of-3 items (map, GPS) do not apply.
 
 ## Stack
 Kotlin, Jetpack Compose with Material 3, Navigation 3, ViewModel and StateFlow, Room, Ktor, Metro for DI, Firebase Authentication, Coil for images only. Use only what the course taught. Versions live only in `gradle/libs.versions.toml`.
