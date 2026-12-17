@@ -92,3 +92,17 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the eval checks, then reading the SCR1 markup.
 - Fix: two lines in SKILL.md step 8: write the buttons into the HTML, and an element no use case reaches is not a button (71c4009).
 - Rule: what an eval finds in the output is fixed in the skill, not only in that output.
+
+## 14 · The map ignored SPEC ids and asked no questions (step 2.3)
+- Generated: a screen map with ids from the PRD only, C9 on two screens, and "I have no questions for you" while SPEC.md open question 3 listed four gaps that change screens.
+- Why wrong: T2.1 to T8.7 had no place, and where the seller's name and picture show was settled by an [ASSUMPTION] instead of by the user.
+- Found by: reading the map against SPEC.md and the 25/4/5 split expected by the evals.
+- Fix: a reply with the missing ids and four decisions; the second map matched 25/4/5.
+- Rule: an open question in SPEC.md that changes a screen is a question, not an assumption.
+
+## 15 · The files disagreed with the approved map and with each other (step 2.3)
+- Generated: SCR4 put the seller row at the top though the decision said above the contact details; T4.1 was traced to SCR4 only though the map had five screens; UC4 was missing for C9, T4.1, T5.2 and T5.3; "Show password" and "Delete Charizard" were in EXPERIENCE.md but not in the wireframes.
+- Why wrong: the writer's own script checks passed, yet the files did not match the map or each other.
+- Found by: opening the wireframes and reading the files (first two); validate mode in a clean session (the rest).
+- Fix: two rounds of targeted fixes before the commit (dd0ea90).
+- Rule: the writer's self-check is not a review; check against the approved map in a clean session.
