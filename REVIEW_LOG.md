@@ -97,7 +97,7 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Generated: a screen map with ids from the PRD only, C9 on two screens, and "I have no questions for you" while SPEC.md open question 3 listed four gaps that change screens.
 - Why wrong: T2.1 to T8.7 had no place, and where the seller's name and picture show was settled by an [ASSUMPTION] instead of by the user.
 - Found by: reading the map against SPEC.md and the 25/4/5 split expected by the evals.
-- Fix: a reply with the missing ids and four decisions; the second map matched 25/4/5.
+- Fix: a reply with the missing ids and four decisions; the second map matched 25/4/5; SKILL.md steps 3 and 4 now say both.
 - Rule: an open question in SPEC.md that changes a screen is a question, not an assumption.
 
 ## 15 · The files disagreed with the approved map and with each other (step 2.3)

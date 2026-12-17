@@ -38,14 +38,14 @@ Then read `docs/PRD.md`, `SPEC.md` and `CLAUDE.md`. If `SPEC.md` is missing, say
 - **Constraints:** any rule in CLAUDE.md or `docs/standards.md` about UI, strings, theming, permissions or states. These bind the files you write.
 
 ### 3. Ask at most 3 questions
-Ask only what the user alone can answer and the repo does not: taste (mood, seed colour, density), a navigation preference, a trade-off. Number them and ask together. Look up everything else. Fewer is better. If an answer leaves a gap, do not ask a fourth question: make the choice, label it `[ASSUMPTION: ...]` where it appears.
+Ask only what the user alone can answer and the repo does not: taste (mood, seed colour, density), a navigation preference, a trade-off. An open question in SPEC.md or the PRD that changes a screen is one of these: ask it, do not settle it with an [ASSUMPTION]. If there are more than three, ask the three that change the most screens, and list the others under the map with the assumption you would use, so the user can answer or accept them. Number them and ask together. Look up everything else. Fewer is better. If an answer leaves a gap, do not ask a fourth question: make the choice, label it `[ASSUMPTION: ...]` where it appears.
 
 ### 4. Propose the screen map, then wait
 Show the map in chat, before any file exists. For each screen: its id, its name, the requirement ids it serves, the use cases it takes part in, and how the user reaches it. Add the navigation structure in one or two lines.
 
 Then show four short lists:
 - **Must requirements with a UI and no screen**: none is allowed, so fix the map until this list is empty or say why it cannot be.
-- **Must requirements with no UI or cross-cutting**: each as `no screen: <reason>` or `all screens: <where it is defined>`. Borderline ones are marked.
+- **Must requirements with no UI or cross-cutting**: every Must id in SPEC.md, the technical ones (for example T2.1) included, is either on a screen in the map or here, as `no screen: <reason>` or `all screens: <where it is defined>`. Borderline ones are marked.
 - **Candidate screens with no requirement**: report them here, do not add them to the map.
 - **Use cases**: existing ids kept, and any new ones with their number.
 
