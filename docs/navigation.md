@@ -1,7 +1,7 @@
 # SwapCard: navigation
 
 ## Sources
-Built from `docs/ux/EXPERIENCE.md` (screen map, navigation paragraph, UC1 to UC6), `SPEC.md` (point 3, T3.1, open question 1), `CLAUDE.md` and `docs/standards.md`. UI language: English. Sections 1 to 4 do not depend on a navigation library. Section 5 does, and it is unconfirmed (SPEC.md open question 1).
+Built from `docs/ux/EXPERIENCE.md` (screen map, navigation paragraph, UC1 to UC6), `SPEC.md` (point 3, T3.1, open question 1), `CLAUDE.md` and `docs/standards.md`. UI language: English. Sections 1 to 4 do not depend on a navigation library. Section 5 does, and the library is Navigation 3 (SPEC.md open question 1, answered).
 
 Words used: a key is the value that names a screen. The back stack is the list of screens behind the current one. Push adds a screen. Pop removes the top screen. Replace swaps the top screen. Clear empties the stack first.
 
@@ -119,8 +119,8 @@ Three rules hold everywhere:
 - After log in or sign up, SCR3 is the only screen on the stack. Back never returns to SCR1 or SCR2.
 - After publishing, SCR5 and SCR6 are not on any stack. Back from SCR7 goes to SCR3, never to SCR5.
 
-## 5. Library: Navigation 3 (unconfirmed)
-Status: SPEC.md open question 1 is open. CLAUDE.md says Navigation 3 and forbids Navigation Compose. SPEC.md point 3 says "Navigation Compose, as taught". This section follows CLAUDE.md for now. If the answer is Navigation Compose, only this section changes. Nothing below comes from the repo, which has no lecture 6 material. It is written from general knowledge. Check each name and call against lecture 6 and the library's documentation before building.
+## 5. Library: Navigation 3
+Status: SPEC.md open question 1 is answered: Navigation 3. Nothing below comes from the repo, which has no lecture 6 material. It is written from general knowledge. Check each name and call against lecture 6 and the library's documentation before building.
 
 - Keys: each key in section 1 is a `@Serializable` type that implements `NavKey`. Keys without arguments are objects. `ListingDetails` and `EditListing` are classes with `listingId: String`.
 - Back stacks: a state holder keeps the current tab and one back stack per tab. The logged-out part has its own stack.
@@ -137,4 +137,4 @@ Status: SPEC.md open question 1 is open. CLAUDE.md says Navigation 3 and forbids
 - Code location: [ASSUMPTION: keys and the navigation state live in one `navigation/` package. A6 lists only feature packages and `data/`.]
 
 ## Open questions
-1. Navigation 3 or Navigation Compose (SPEC.md open question 1)? Navigation 3 is used for now. Point 3 and T3.1 say "Navigation Compose" and "route", so their wording must match the answer.
+None.

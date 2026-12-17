@@ -65,4 +65,4 @@ Source: llms.txt points 9 and 10.
 
 ## Navigation
 
-Pending SPEC.md open question 1.
+Navigation 3 (SPEC.md open question 1). Keys, back stacks and back rules: docs/navigation.md. Library rules: the navigation3 skill (step 2.5).

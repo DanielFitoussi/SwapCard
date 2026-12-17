@@ -156,7 +156,7 @@ Quoted from [llms.txt](llms.txt). Point 6 (users) is covered by C1 to C8.
 ### Point 3: navigation
 > **Navigation** with Navigation Compose, as taught: type-safe routes, passing ids between screens.
 
-`CLAUDE.md` says Navigation 3 and forbids Navigation Compose. Not decided: see open question 1.
+Answered (open question 1): Navigation 3, as taught in lecture 6. A "route" here is a type-safe NavKey.
 
 - T3.1 I tap a listing and its own details open, through a type-safe route that passes its id.
 
@@ -222,7 +222,7 @@ CI and pull requests are set up before the first feature.
 
 ## Open questions
 
-1. Navigation Compose or Navigation 3 (taught in lecture 6)? Point 3 of the brief says "Navigation Compose, as taught"; `CLAUDE.md` says Navigation 3.
+1. Navigation library, answered by Daniel on 17.12.2026 (step 2.5): Navigation 3, the library taught in lecture 6. Lecture 6 treats navigation-compose as a review finding.
 2. How are C3.2 (session no longer valid) and M5 (card source unreachable while the phone is online) triggered for a check? Answer before Account and Create listing are built.
 3. PRD gaps, answered by Daniel on 17.12.2026 (step 2.3, recorded in docs/ux/EXPERIENCE.md):
    - Account: sign-up asks for name, email and password.
