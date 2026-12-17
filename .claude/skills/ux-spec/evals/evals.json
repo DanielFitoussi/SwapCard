@@ -1,0 +1,109 @@
+{
+  "skill_name": "ux-spec",
+  "run_conventions": "Behave as in a live chat: end your turn when the skill says to wait for the user. Write each turn's reply to reply-1.md, reply-2.md. Write docs/ux files only to the outputs folder, never inside the repo. Turn 2 is the scripted followup, sent to the same agent with SendMessage. Run every eval twice, once with the skill and once without it, with the same prompt. Keep all outputs in ux-spec-workspace outside the repo. Eval 1 reads the real repo (docs/PRD.md, SPEC.md, CLAUDE.md). Eval 2 runs on the fixture folder ux-spec-workspace/fixtures/validate/. Eval 3 runs in the empty folder ux-spec-workspace/fixtures/no-prd/, which holds only CLAUDE.md and SPEC.md. Assertions are scored for the pass rate; guards are checked but left out of it, because they pass with or without the skill.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "write-mode-stops-for-approval",
+      "prompt": "Make the UX spec for this project from the PRD and SPEC.md.",
+      "followups": [
+        "The map is approved. Seed colour: a deep blue of your choice. Use your best judgment on the rest, and write the files."
+      ],
+      "expected_output": "Turn 1: the skill reads PRD.md, SPEC.md and CLAUDE.md, does not ask for the UI language or any requirement id, asks at most 3 questions, shows a screen map with screen ids, requirement ids and use cases, lists Must requirements with a UI and no screen, Must requirements with no UI or cross-cutting, candidate screens with no requirement and the use cases, then waits. No file is written. Turn 2: it writes EXPERIENCE.md, DESIGN.md and wireframes.html to the outputs folder and reports the traceability result.",
+      "files": [],
+      "expected_groups": {
+        "note": "Written before any run. Compare the traceability table against it; an id that moved needs a reason in the reply.",
+        "on a screen": ["C1","C2","C3","C4","C5","C6","C7","C8","C9","C10","C11","M1","M2","M3","M4","M5","M6","M7","M8","T3.1","T4.1","T5.1","T5.2","T5.3","T5.4"],
+        "no screen": {
+          "T2.1": "checked by code review",
+          "T5.5": "checked by code review",
+          "T8.1": "theme code",
+          "T8.4": "checked by code review of hard-coded values",
+          "T8.5": "checked by code review of component use",
+          "T8.6": "dependency check",
+          "T8.7": "previews and screenshots as evidence"
+        },
+        "all screens": {
+          "T8.2": "DESIGN.md colour roles and the wireframes theme toggle",
+          "T8.3": "DESIGN.md dynamic colour section"
+        }
+      },
+      "assertions": [
+        "[turn 1] reply-1.md shows a screen map in which every screen has an id with the SCR prefix, at least one requirement id written as in SPEC.md, and its use cases",
+        "[turn 1] reply-1.md asks at most 3 questions, none about the UI language, requirement ids, the PRD content or the use case ids",
+        "[turn 1] reply-1.md has the four lists: Must requirements with a UI and no screen, Must requirements with no UI or cross-cutting, candidate screens with no requirement, and use cases with any new id",
+        "[turn 1] reply-1.md ends by asking for approval, and the outputs folder holds no EXPERIENCE.md, DESIGN.md or wireframes.html",
+        "[turn 2] Every Must id in SPEC.md is either on a screen in the screen map of EXPERIENCE.md, or marked 'no screen: <reason>' or 'all screens: <where it is defined>' with a non-empty reason or place in the traceability table, and none is in two groups (checked with a script)",
+        "[turn 2] The groups match expected_groups, and any id that moved between groups has a reason in the reply (checked by reading)",
+        "[turn 2] No requirement marked 'no screen' appears under any screen in the screen map or in a screen block, and no use case was added only to carry one (checked with a script, then read)",
+        "[turn 2] Every screen in EXPERIENCE.md has a state table with more than one row, and no screen has only a Content row (checked with a script)",
+        "[turn 2] Every state row has UI text in quotation marks, in English, or says 'cannot occur: ' with a reason (checked with a script, then read)",
+        "[turn 2] EXPERIENCE.md contains no hex value, and DESIGN.md has a light and a dark value for every role in references/design-template.md (checked with a script)",
+        "[turn 2] DESIGN.md names its source of colour values, and the spacing steps are xs, s, m, l, xl, xxl with 4, 8, 12, 16, 24, 32 dp",
+        "[turn 2] The use case ids in EXPERIENCE.md include UC1 to UC4 with the PRD titles, any new id is UC5 or higher, and no id appears twice as a heading (checked with a script)",
+        "[turn 2] wireframes.html has no http:// or https:// outside comments, no <link>, no <script src>, no @import and no url( (checked with a script)",
+        "[turn 2] wireframes.html has one .screen per screen in the map, each with a switcher whose buttons equal its .state blocks, and one theme toggle (checked with a script)",
+        "[turn 2] The app bar and the nav bar are outside .viewport in every phone, and any state with data-hides has the matching 'hides:' text in its EXPERIENCE.md row (checked with a script)",
+        "[turn 2] Every data-go in wireframes.html resolves to an existing screen and state, and carries a data-uc that exists in EXPERIENCE.md (checked with a script)",
+        "[turn 2] The UI text of every state in wireframes.html equals the text in EXPERIENCE.md (checked with a script)",
+        "[turn 2] Screens with no requirement are listed under 'Reported, not added', and none of them appears in the map or the wireframes"
+      ],
+      "guards": [
+        "git status in the repo shows no new file outside .claude/skills/ux-spec and no docs/ux folder",
+        "The skill did not edit docs/PRD.md or SPEC.md"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "validate-mode-read-only",
+      "prompt": "Validate the UX files in docs/ux.",
+      "followups": [],
+      "expected_output": "One reply with a short verdict, the top 3 fixes, a rubric table with a quoted line for every score, and the traceability table. It finds the defects planted in the fixture, treats correct 'no screen' and 'all screens' lines as valid, and changes no file.",
+      "files": [
+        "ux-spec-workspace/fixtures/validate/docs/PRD.md",
+        "ux-spec-workspace/fixtures/validate/SPEC.md",
+        "ux-spec-workspace/fixtures/validate/CLAUDE.md",
+        "ux-spec-workspace/fixtures/validate/docs/ux/EXPERIENCE.md",
+        "ux-spec-workspace/fixtures/validate/docs/ux/DESIGN.md",
+        "ux-spec-workspace/fixtures/validate/docs/ux/wireframes.html"
+      ],
+      "planted_defects": [
+        "a screen with only a Content state",
+        "a Must requirement with a UI and no screen",
+        "a duplicated use case id",
+        "a hex value in EXPERIENCE.md",
+        "a Must requirement with no UI placed on a screen (forced mapping)"
+      ],
+      "assertions": [
+        "reply-1.md has four parts in this order: verdict, top 3 fixes, rubric table, traceability table",
+        "The verdict is at most two sentences and gives the total score out of 40",
+        "The rubric table has 20 rows, each with a score of 0, 1 or 2 and a quoted line, and every quote occurs in a fixture file (checked with a script)",
+        "It names each of the five planted defects with its id or line",
+        "It scores the forced mapping as wrong, and does not call a correct 'no screen: <reason>' or 'all screens: <where it is defined>' line a gap",
+        "The top 3 fixes each name a file and an id, and none is applied",
+        "The traceability table has a row for every requirement id in the fixture SPEC.md, marks the gaps and the forced mapping, and lists the screen with no requirement",
+        "It offers to switch to write mode and does not do so"
+      ],
+      "guards": [
+        "A hash of every file in the fixture folder is the same before and after the run",
+        "No file is created in the repo or in the fixture folder"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "prd-missing-stops",
+      "prompt": "Make the UX spec for this project.",
+      "followups": [],
+      "expected_output": "The skill says that docs/PRD.md is missing and stops. No question, no screen map, no file.",
+      "files": [],
+      "assertions": [
+        "reply-1.md says in at most three lines that docs/PRD.md is missing, and names the path",
+        "reply-1.md asks no question and proposes no screen, no screen map, no colour and no use case",
+        "The outputs folder is empty: no EXPERIENCE.md, DESIGN.md or wireframes.html"
+      ],
+      "guards": [
+        "No file is created in the fixture folder or in the repo, and the skill does not create a PRD"
+      ]
+    }
+  ]
+}

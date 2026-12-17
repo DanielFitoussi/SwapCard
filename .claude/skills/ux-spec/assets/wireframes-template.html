@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="{{UI_LANG_CODE}}" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{APP_NAME}}: wireframes</title>
+<!--
+FILL-IN GUIDE (delete this comment in the output)
+1. Replace every {{PLACEHOLDER}}.
+2. Colours: copy each role from DESIGN.md into the two variable blocks below, light in :root, dark in [data-theme="dark"]. Variable names are the role names in kebab case (primaryContainer -> --primary-container). The values below are neutral placeholders.
+3. Spacing and shape values: copy from DESIGN.md.
+4. Duplicate the block between SCREEN START and SCREEN END once per screen, in screen map order. Delete the sample content that does not apply.
+5. Each phone has three parts: the app bar and the nav bar stay on screen, and only the content area (.viewport) switches between states. Omit the app bar or the nav bar element on a screen that has none.
+6. One .state block per row of the screen's state table, in table order, with the exact UI text from EXPERIENCE.md.
+7. A state that really hides a bar (for example a full-screen sign-in, or a dialog that covers it) says so with data-hides="app-bar", data-hides="nav-bar" or data-hides="app-bar nav-bar". EXPERIENCE.md says the same in that state's row. A state without data-hides keeps both bars.
+8. Every tappable element is a <button class="tap"> with data-go="SCREEN_ID:state-key" and data-uc="UC id". Take both from a use case step. An element that no use case reaches is not a button.
+9. Icon-only buttons have an aria-label. Images are drawn with CSS boxes, with role="img" and an aria-label.
+10. No network URL, font, image or script anywhere in this file.
+-->
+<style>
+:root {
+  color-scheme: light;
+  /* colour roles, light */
+  --primary:#000000; --on-primary:#ffffff; --primary-container:#e0e0e0; --on-primary-container:#000000;
+  --secondary:#000000; --on-secondary:#ffffff; --secondary-container:#e0e0e0; --on-secondary-container:#000000;
+  --tertiary:#000000; --on-tertiary:#ffffff; --tertiary-container:#e0e0e0; --on-tertiary-container:#000000;
+  --error:#000000; --on-error:#ffffff; --error-container:#e0e0e0; --on-error-container:#000000;
+  --background:#ffffff; --on-background:#000000; --surface:#ffffff; --on-surface:#000000;
+  --surface-variant:#e0e0e0; --on-surface-variant:#000000; --surface-tint:#000000;
+  --surface-dim:#d8d8d8; --surface-bright:#ffffff;
+  --surface-container-lowest:#ffffff; --surface-container-low:#f4f4f4; --surface-container:#eeeeee;
+  --surface-container-high:#e8e8e8; --surface-container-highest:#e0e0e0;
+  --outline:#757575; --outline-variant:#c4c4c4;
+  --inverse-surface:#303030; --inverse-on-surface:#f0f0f0; --inverse-primary:#ffffff;
+  --scrim:#000000; --shadow:#000000;
+  /* spacing, from DESIGN.md */
+  --sp-xs:4px; --sp-s:8px; --sp-m:12px; --sp-l:16px; --sp-xl:24px; --sp-xxl:32px;
+  /* shapes, from DESIGN.md */
+  --shape-xs:4px; --shape-s:8px; --shape-m:12px; --shape-l:16px; --shape-xl:28px;
+  /* typeface: platform default, no download */
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary:#ffffff; --on-primary:#000000; --primary-container:#404040; --on-primary-container:#ffffff;
+  --secondary:#ffffff; --on-secondary:#000000; --secondary-container:#404040; --on-secondary-container:#ffffff;
+  --tertiary:#ffffff; --on-tertiary:#000000; --tertiary-container:#404040; --on-tertiary-container:#ffffff;
+  --error:#ffffff; --on-error:#000000; --error-container:#404040; --on-error-container:#ffffff;
+  --background:#121212; --on-background:#ffffff; --surface:#121212; --on-surface:#ffffff;
+  --surface-variant:#404040; --on-surface-variant:#ffffff; --surface-tint:#ffffff;
+  --surface-dim:#121212; --surface-bright:#383838;
+  --surface-container-lowest:#0c0c0c; --surface-container-low:#1a1a1a; --surface-container:#1e1e1e;
+  --surface-container-high:#282828; --surface-container-highest:#333333;
+  --outline:#9e9e9e; --outline-variant:#484848;
+  --inverse-surface:#e6e6e6; --inverse-on-surface:#303030; --inverse-primary:#000000;
+  --scrim:#000000; --shadow:#000000;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin:0; font-family:var(--font); background:var(--surface-dim); color:var(--on-surface); }
+
+/* type roles */
+.t-display-large{font-size:57px;line-height:1.12;font-weight:400}
+.t-display-medium{font-size:45px;line-height:1.16;font-weight:400}
+.t-display-small{font-size:36px;line-height:1.22;font-weight:400}
+.t-headline-large{font-size:32px;line-height:1.25;font-weight:400}
+.t-headline-medium{font-size:28px;line-height:1.29;font-weight:400}
+.t-headline-small{font-size:24px;line-height:1.33;font-weight:400}
+.t-title-large{font-size:22px;line-height:1.27;font-weight:400}
+.t-title-medium{font-size:16px;line-height:1.5;font-weight:500}
+.t-title-small{font-size:14px;line-height:1.43;font-weight:500}
+.t-body-large{font-size:16px;line-height:1.5;font-weight:400}
+.t-body-medium{font-size:14px;line-height:1.43;font-weight:400}
+.t-body-small{font-size:12px;line-height:1.33;font-weight:400}
+.t-label-large{font-size:14px;line-height:1.43;font-weight:500}
+.t-label-medium{font-size:12px;line-height:1.33;font-weight:500}
+.t-label-small{font-size:11px;line-height:1.45;font-weight:500}
+.t-display-large,.t-display-medium,.t-display-small,.t-headline-large,.t-headline-medium,.t-headline-small,
+.t-body-large,.t-body-medium,.t-body-small,.t-title-large,.t-title-medium,.t-title-small,
+.t-label-large,.t-label-medium,.t-label-small { margin:0; overflow-wrap:anywhere; }
+
+/* page chrome */
+.page-bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--sp-l); padding:var(--sp-m) var(--sp-l); background:var(--surface); color:var(--on-surface);
+  border-bottom:1px solid var(--outline-variant); }
+.page-bar h1 { margin:0; font-size:18px; font-weight:500; flex:1 1 auto; }
+.chip { min-height:48px; min-width:48px; padding:0 var(--sp-l); border:1px solid var(--outline);
+  border-radius:var(--shape-xl); background:var(--surface); color:var(--on-surface); font:inherit; cursor:pointer; }
+.chip[aria-pressed="true"] { background:var(--secondary-container); color:var(--on-secondary-container); border-color:transparent; }
+#uc-label { position:fixed; left:50%; bottom:var(--sp-l); transform:translateX(-50%); z-index:10;
+  max-width:90vw; padding:var(--sp-s) var(--sp-l); border-radius:var(--shape-xl);
+  background:var(--inverse-surface); color:var(--inverse-on-surface); font-size:14px; }
+#uc-label[hidden] { display:none; }
+
+/* phones */
+#phones { display:flex; flex-wrap:wrap; gap:var(--sp-xxl); padding:var(--sp-xl); align-items:flex-start; }
+.screen { display:flex; flex-direction:column; gap:var(--sp-s); width:360px; }
+.screen-meta { color:var(--on-surface); font-size:14px; line-height:1.43; overflow-wrap:anywhere; }
+.screen-meta .reqs { display:block; color:var(--on-surface-variant); font-size:12px; }
+.phone { width:360px; height:720px; border:8px solid var(--inverse-surface); border-radius:36px;
+  background:var(--background); color:var(--on-background); display:flex; flex-direction:column; overflow:hidden; }
+.viewport { flex:1 1 auto; min-height:0; overflow:auto; display:flex; flex-direction:column; }
+.state[hidden] { display:none; }
+.state { flex:1 1 auto; display:flex; flex-direction:column; }
+.phone[data-hides~="app-bar"] .app-bar { display:none; }
+.phone[data-hides~="nav-bar"] .nav-bar { display:none; }
+.switcher { display:flex; flex-wrap:wrap; gap:var(--sp-xs); }
+.switcher .chip { min-height:48px; padding:0 var(--sp-m); font-size:12px; }
+
+/* sample components: top app bar, content, card, nav bar */
+.app-bar { flex:0 0 auto; display:flex; align-items:center; gap:var(--sp-s); min-height:64px; padding:0 var(--sp-l);
+  background:var(--surface); color:var(--on-surface); }
+.content { flex:1 1 auto; padding:var(--sp-l); display:flex; flex-direction:column; gap:var(--sp-m); }
+.card { padding:var(--sp-l); border-radius:var(--shape-m); background:var(--surface-container-low);
+  color:var(--on-surface); border:1px solid var(--outline-variant); }
+.tap { min-height:48px; min-width:48px; padding:0 var(--sp-l); border:0; border-radius:var(--shape-xl);
+  background:var(--primary); color:var(--on-primary); font:inherit; cursor:pointer; text-align:center; }
+.tap.tonal { background:var(--secondary-container); color:var(--on-secondary-container); }
+.tap.outlined { background:transparent; color:var(--primary); border:1px solid var(--outline); }
+.tap.text { background:transparent; color:var(--primary); }
+.tap.card-tap { width:100%; text-align:start; border-radius:var(--shape-m); padding:var(--sp-l);
+  background:var(--surface-container-low); color:var(--on-surface); border:1px solid var(--outline-variant); }
+.tap.icon { border-radius:50%; padding:0; background:transparent; color:var(--on-surface-variant); }
+.image-box { min-height:120px; border-radius:var(--shape-m); background:var(--surface-variant);
+  color:var(--on-surface-variant); display:flex; align-items:center; justify-content:center; }
+.msg { margin:0; padding:var(--sp-m) var(--sp-l); border-radius:var(--shape-s);
+  background:var(--error-container); color:var(--on-error-container); }
+.nav-bar { flex:0 0 auto; display:flex; justify-content:space-around; min-height:80px; padding:var(--sp-s) 0;
+  background:var(--surface-container); color:var(--on-surface-variant); }
+.nav-bar .tap { background:transparent; color:var(--on-surface-variant); border-radius:var(--shape-l); }
+.nav-bar .tap[aria-current="page"] { background:var(--secondary-container); color:var(--on-secondary-container); }
+.snackbar { margin:var(--sp-l); padding:var(--sp-m) var(--sp-l); border-radius:var(--shape-xs);
+  background:var(--inverse-surface); color:var(--inverse-on-surface); }
+.scrim { background:var(--scrim); opacity:.32; }
+</style>
+</head>
+<body>
+
+<header class="page-bar">
+  <h1>{{APP_NAME}}: wireframes</h1>
+  <button class="chip" id="theme-toggle" type="button" aria-pressed="false">Light</button>
+</header>
+
+<main id="phones">
+
+<!-- SCREEN START: copy once per screen, in screen map order -->
+<section class="screen" data-screen="{{SCREEN_ID}}" aria-label="{{SCREEN_ID}} {{SCREEN_NAME}}">
+  <div class="screen-meta">
+    <strong>{{SCREEN_ID}}</strong> {{SCREEN_NAME}}
+    <span class="reqs">{{REQUIREMENT_IDS}}</span>
+  </div>
+
+  <div class="phone">
+
+    <!-- stays on screen in every state, unless a state hides it with data-hides -->
+    <div class="app-bar">
+      <button class="tap icon" type="button" aria-label="{{ICON_LABEL}}" data-go="{{TARGET_SCREEN}}:{{TARGET_STATE}}" data-uc="{{UC_ID}}">&#8592;</button>
+      <h2 class="t-title-large" style="margin:0">{{TITLE_TEXT}}</h2>
+    </div>
+
+    <!-- only this area switches: one .state per row of the screen's state table, in table order -->
+    <div class="viewport">
+
+      <div class="state" data-state="content">
+        <div class="content">
+          <button class="tap card-tap" type="button" data-go="{{TARGET_SCREEN}}:{{TARGET_STATE}}" data-uc="{{UC_ID}}">
+            <span class="t-title-medium">{{ITEM_TITLE}}</span>
+            <span class="t-body-medium" style="display:block">{{ITEM_TEXT}}</span>
+          </button>
+          <div class="image-box" role="img" aria-label="{{IMAGE_LABEL}}"></div>
+        </div>
+      </div>
+
+      <div class="state" data-state="error" hidden>
+        <div class="content">
+          <p class="msg t-body-medium" role="alert">{{ERROR_TEXT}}</p>
+          <button class="tap outlined" type="button" data-go="{{SCREEN_ID}}:content" data-uc="{{UC_ID}}">{{RETRY_TEXT}}</button>
+        </div>
+      </div>
+
+      <!-- example of a state that hides a bar: <div class="state" data-state="dialog" data-hides="nav-bar" hidden> -->
+
+    </div>
+
+    <!-- stays on screen in every state, unless a state hides it with data-hides -->
+    <nav class="nav-bar" aria-label="{{NAV_LABEL}}">
+      <button class="tap" type="button" aria-current="page" data-go="{{TARGET_SCREEN}}:{{TARGET_STATE}}" data-uc="{{UC_ID}}">{{NAV_ITEM_1}}</button>
+      <button class="tap" type="button" data-go="{{TARGET_SCREEN}}:{{TARGET_STATE}}" data-uc="{{UC_ID}}">{{NAV_ITEM_2}}</button>
+    </nav>
+
+  </div>
+
+  <!-- one button per .state, same order, label = state name from the table -->
+  <div class="switcher" role="group" aria-label="{{SCREEN_ID}} states">
+    <button class="chip" type="button" data-state-btn="content" aria-pressed="true">{{STATE_LABEL_1}}</button>
+    <button class="chip" type="button" data-state-btn="error" aria-pressed="false">{{STATE_LABEL_2}}</button>
+  </div>
+</section>
+<!-- SCREEN END -->
+
+</main>
+
+<div id="uc-label" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  var label = document.getElementById('uc-label');
+  var labelTimer = null;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    toggle.textContent = theme === 'dark' ? 'Dark' : 'Light';
+  }
+  setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  toggle.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  function showState(screen, key) {
+    var found = false;
+    var hides = '';
+    screen.querySelectorAll('.state').forEach(function (el) {
+      var on = el.getAttribute('data-state') === key;
+      el.hidden = !on;
+      if (on) { found = true; hides = el.getAttribute('data-hides') || ''; }
+    });
+    if (!found) { return false; }
+    screen.querySelector('.phone').setAttribute('data-hides', hides);
+    screen.querySelectorAll('[data-state-btn]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-state-btn') === key));
+    });
+    return true;
+  }
+
+  document.querySelectorAll('.screen').forEach(function (screen) {
+    var first = screen.querySelector('.state');
+    if (first) { showState(screen, first.getAttribute('data-state')); }
+  });
+
+  document.addEventListener('click', function (event) {
+    var stateBtn = event.target.closest('[data-state-btn]');
+    if (stateBtn) {
+      showState(stateBtn.closest('.screen'), stateBtn.getAttribute('data-state-btn'));
+      return;
+    }
+    var tap = event.target.closest('[data-go]');
+    if (!tap) { return; }
+    var parts = tap.getAttribute('data-go').split(':');
+    var target = document.querySelector('.screen[data-screen="' + parts[0] + '"]');
+    if (!target || !showState(target, parts[1])) { return; }
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+    var uc = tap.getAttribute('data-uc');
+    if (uc) {
+      label.textContent = uc + ' → ' + parts[0] + ' / ' + parts[1];
+      label.hidden = false;
+      clearTimeout(labelTimer);
+      labelTimer = setTimeout(function () { label.hidden = true; }, 2500);
+    }
+  });
+})();
+</script>
+</body>
+</html>
