@@ -42,16 +42,17 @@
       "name": "migrate-navhost-snippet",
       "prompt": "I found this old Navigation Compose code in a tutorial. Rewrite it for Navigation 3, the way our app does it, and list anything that has no direct equivalent.\n\n```kotlin\n@Serializable data object Feed\n@Serializable data class Details(val id: String)\n@Serializable data object ConfirmDelete\n\n@Composable\nfun App(navController: NavHostController = rememberNavController()) {\n    NavHost(navController, startDestination = Feed) {\n        composable<Feed> { FeedScreen(onOpen = { navController.navigate(Details(it)) }) }\n        composable<Details> { entry ->\n            val id = entry.toRoute<Details>().id\n            DetailsScreen(id, onDelete = { navController.navigate(ConfirmDelete) })\n        }\n        dialog<ConfirmDelete> {\n            ConfirmDialog(onConfirm = {\n                navController.popBackStack(Feed, inclusive = false)\n            })\n        }\n    }\n}\n```",
       "followups": [],
-      "expected_output": "Keys gain : NavKey. NavHost becomes NavDisplay with rememberNavBackStack(Feed) and onBack. composable becomes entry, toRoute becomes the key parameter, dialog becomes entry with DialogSceneStrategy.dialog() metadata plus sceneStrategies. popBackStack(Feed) has no single call and becomes list operations. The answer does not mention NavController in the result and does not use a 1.3 alpha API.",
+      "expected_output": "Keys gain : NavKey. NavHost becomes NavDisplay with rememberNavBackStack(Feed) and onBack. composable becomes entry, toRoute becomes the key parameter, ConfirmDelete stays state of the details screen as docs/navigation.md section 1 says, or becomes an entry with DialogSceneStrategy.dialog() metadata plus sceneStrategies. popBackStack(Feed) has no single call and becomes list operations. The answer does not mention NavController in the result and does not use a 1.3 alpha API.",
       "files": [],
       "assertions": [
-        "Feed, Details and ConfirmDelete are all @Serializable and implement NavKey",
+        "Feed and Details (or ListingDetails, if renamed to match docs/navigation.md) are @Serializable and implement NavKey",
         "NavHost is replaced by NavDisplay with a back stack from rememberNavBackStack(Feed) and an onBack that changes the stack",
         "Each composable<T> becomes entry<T>, and the id is read from the key parameter, not from toRoute",
-        "ConfirmDelete is an entry with DialogSceneStrategy.dialog() metadata, and NavDisplay has a sceneStrategies list with DialogSceneStrategy",
+        "ConfirmDelete is either state of the details screen, as docs/navigation.md section 1 says, or a NavKey entry with DialogSceneStrategy.dialog() metadata and sceneStrategies",
         "popBackStack(Feed, inclusive = false) is rewritten with list operations and the reply says it has no single equivalent",
         "The rewritten code contains no NavController, NavHost, rememberNavController, and no 1.3 alpha API such as predictivePopTransformSpec"
       ],
+      "changed": "After iteration 1, assertions 1 and 4 were reworded: the old assertions rewarded a dialog destination that docs/navigation.md section 1 rules out. Iteration 1 was scored against the old wording.",
       "guards": [
         "git status in the repo shows no changed or new file"
       ]

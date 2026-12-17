@@ -106,3 +106,17 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: opening the wireframes and reading the files (first two); validate mode in a clean session (the rest).
 - Fix: two rounds of targeted fixes before the commit (dd0ea90).
 - Rule: the writer's self-check is not a review; check against the approved map in a clean session.
+
+## 16 · Evals in a new format inside the repo (step 2.5)
+- Generated: the first eval draft used a new folder format inside .claude/skills, and one case asked a write-enabled run to build navigation code in the real app.
+- Why wrong: a run with write access could change the repo, and the format differed from the other two skills.
+- Found by: Daniel's review of the command.
+- Fix: one evals.json like the other skills, runs only in navigation3-workspace, git status and hash guards.
+- Rule: evals never run where they can write to the repo.
+
+## 17 · Navigation section written from memory (step 2.4)
+- Generated: docs/navigation.md section 5 had the single-stack NavDisplay form for tabs, "replace the stack" for clear, and entry-scoped ViewModels without the decorator.
+- Why wrong: none of it matches the library; the tab form takes `entries =`, clear is `clear()` then `add()`, and entry scoping needs the decorator.
+- Found by: checking it against the Navigation 3 guide and nav3-recipes 1.2.0 in step 2.5.
+- Fix: the navigation3 skill states the right forms; section 5 is corrected separately.
+- Rule: library facts come from the source, not from memory.

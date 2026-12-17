@@ -9,7 +9,7 @@ How to write Navigation 3 code that compiles against 1.2.x and behaves as `docs/
 
 ## Read first
 
-1. `docs/navigation.md`: the keys (section 1), the tabs and stacks (section 2), every move (section 3) and every back rule (section 4). Do not re-plan these here, and do not copy them into code comments. If the code needs a screen, a move or a back rule that the file lacks, ask the user. Do not invent one.
+1. `docs/navigation.md`: the keys (section 1), the tabs and stacks (section 2), every move (section 3) and every back rule (section 4). Do not re-plan these here, and do not copy them into code comments. If the code needs a screen, a move or a back rule that the file lacks, ask the user. Do not invent one. When you stop to ask, do not sketch the key or entry code you would write; the answer may change it.
 2. `docs/standards.md` for MVVM, one ViewModel and one UiState per screen.
 3. `references/recipes.md` in this skill for the code to copy: multi-stack state, dialog, bottom sheet, ViewModel scoping and sharing, Metro arguments.
 
@@ -32,6 +32,7 @@ Library facts below come from the sources. Names in `docs/navigation.md` section
 - A key is a plain value that names a screen. It implements `androidx.navigation3.runtime.NavKey` and carries `@Serializable`. Both are needed: `rememberNavBackStack` refuses to work without them, and they are what lets the stack survive process death.
 - Use `data object` for keys with no arguments. `data` gives a readable `toString()`, and the default `NavEntry.contentKey` is built from `toString()` plus the class, so two plain `object`s still work but log as `Feed@1a2b`.
 - Put only ids and other small primitives in a key (T3.1: the listing id only). A key is saved to disk; a card, a price or a flag does not belong in it.
+- The screen's ViewModel loads the object by that id through its repository and exposes it in the screen's UiState.
 - Read arguments from the key, which the entry lambda receives: `entry<ListingDetails> { key -> ... key.listingId }`. There is no `toRoute()` and no `SavedStateHandle` route arguments.
 - Optional typing: `sealed interface AppKey : NavKey`, then keys extend `AppKey`. `rememberNavBackStack` then returns `NavBackStack<NavKey>`; keep the typed stack with `rememberSerializable(serializer = serializer()) { NavBackStack(...) }` (see the "Remember a back stack with subtypes of NavKey" snippet in the save-state guide). SwapCard does not need it. Skip it unless a task asks.
 
