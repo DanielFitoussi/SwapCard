@@ -14,3 +14,5 @@ The main prompts, step by step, with the Claude Code session they ran in. Quoted
 | 16.12.2026 | 1.7 | 1.7 logs | manual | This prompt: create REVIEW_LOG.md and docs/ai-log.md | These two files |
 | 16.12.2026 | 1.8 | 1.8 settings | manual | Summary: create .claude/settings.json with deny rules for git commit, push, merge, reset --hard and secret files | .claude/settings.json (1ebec4d) |
 | 16.12.2026 | 1.9 | 1.8 settings | manual | "In .claude/skills/prd-writer/evals/evals.json, line 10, replace ... with "I have approval for a solo submission."" | Solo approval wording fixed |
+| 17.12.2026 | 2.1 | 2.1 ux-spec | manual | Summary: use skill-creator to build the ux-spec skill; add "UI language: English." to CLAUDE.md first | CLAUDE.md line (672d2ba); ux-spec skill (330312c) |
+| 17.12.2026 | 2.1 | 2.1 ux-spec | manual | Summary: run three evals with and without the skill, then a second round with the skill only; "No. Writing every pending item as true is not reading..." | Skill 35/40, without 10/35; tighter skill (71c4009); REVIEW_LOG 11 to 13 |

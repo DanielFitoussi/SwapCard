@@ -71,3 +71,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: reading the file in the write prompt, against the ids in SPEC.md.
 - Fix: the write was declined, and the groups were renamed SL1 to SL6 and TC1 to TC2 before the file was created.
 - Rule: check new ids against every id already in the repo.
+
+## 11 · Every pending eval item marked as passed without reading (step 2.1)
+- Generated: a command that wrote reading.json with every pending script+reading assertion set to true.
+- Why wrong: nothing was read, so the benchmark would claim passes nobody checked.
+- Found by: reading the command in the approval prompt before approving it.
+- Fix: declined; the agent read each run and wrote one quoted line per verdict in reading-evidence.json.
+- Rule: a verdict by reading needs a quote. "All true" is not a check.
+
+## 12 · The default for unclear requirements was changed without being asked (step 2.1)
+- Generated: a SKILL.md diff that, beyond the requested wording, sent unclear requirements to a screen instead of "no screen, borderline".
+- Why wrong: it makes a forced mapping the default, the defect the skill exists to catch.
+- Found by: reading the diff; the agent flagged the line as a change beyond the request.
+- Fix: kept "read its acceptance check" and restored the safe default (71c4009).
+- Rule: read every line of a diff, above all the lines the agent added on its own.
+
+## 13 · Wireframes with a switcher built by script and a dead button (step 2.1)
+- Generated: in the second eval round, wireframes.html built the state buttons with JavaScript and had a "Log in" button with no data-go.
+- Why wrong: the buttons cannot be counted in the file, and a button that looks tappable but does nothing misleads.
+- Found by: the eval checks, then reading the SCR1 markup.
+- Fix: two lines in SKILL.md step 8: write the buttons into the HTML, and an element no use case reaches is not a button (71c4009).
+- Rule: what an eval finds in the output is fixed in the skill, not only in that output.
