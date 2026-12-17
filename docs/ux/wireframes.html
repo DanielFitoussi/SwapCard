@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwapCard: wireframes</title>
+<style>
+:root {
+  color-scheme: light;
+  --primary:#0041ba; --on-primary:#ffffff; --primary-container:#2f5bd3; --on-primary-container:#dbe1ff; --secondary:#4f5c8b; --on-secondary:#ffffff; --secondary-container:#bdcaff; --on-secondary-container:#475482; --tertiary:#7f5700; --on-tertiary:#ffffff; --tertiary-container:#e8a317; --on-tertiary-container:#5b3d00; --error:#ba1a1a; --on-error:#ffffff; --error-container:#ffdad6; --on-error-container:#93000a; --background:#faf8ff; --on-background:#1a1b23; --surface:#faf8ff; --on-surface:#1a1b23; --surface-variant:#e0e1f2; --on-surface-variant:#434654; --surface-tint:#2755cd; --surface-dim:#d9d9e3; --surface-bright:#faf8ff; --surface-container-lowest:#ffffff; --surface-container-low:#f3f3fd; --surface-container:#ededf7; --surface-container-high:#e8e7f2; --surface-container-highest:#e2e1ec; --outline:#747685; --outline-variant:#c4c5d6; --inverse-surface:#2f3038; --inverse-on-surface:#f0f0fa; --inverse-primary:#b5c4ff; --scrim:#000000; --shadow:#000000;
+  --sp-xs:4px; --sp-s:8px; --sp-m:12px; --sp-l:16px; --sp-xl:24px; --sp-xxl:32px;
+  --shape-xs:4px; --shape-s:8px; --shape-m:12px; --shape-l:16px; --shape-xl:28px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary:#b5c4ff; --on-primary:#00287c; --primary-container:#2f5bd3; --on-primary-container:#dbe1ff; --secondary:#b7c5f9; --on-secondary:#202e59; --secondary-container:#3a4774; --on-secondary-container:#a9b6ea; --tertiary:#ffc158; --on-tertiary:#432c00; --tertiary-container:#e8a317; --on-tertiary-container:#5b3d00; --error:#ffb4ab; --on-error:#690005; --error-container:#93000a; --on-error-container:#ffdad6; --background:#11131a; --on-background:#e2e1ec; --surface:#11131a; --on-surface:#e2e1ec; --surface-variant:#434654; --on-surface-variant:#c4c5d6; --surface-tint:#b5c4ff; --surface-dim:#11131a; --surface-bright:#373941; --surface-container-lowest:#0c0e15; --surface-container-low:#1a1b23; --surface-container:#1e1f27; --surface-container-high:#282a31; --surface-container-highest:#33343c; --outline:#8e909f; --outline-variant:#434654; --inverse-surface:#e2e1ec; --inverse-on-surface:#2f3038; --inverse-primary:#2755cd; --scrim:#000000; --shadow:#000000;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin:0; font-family:var(--font); background:var(--surface-dim); color:var(--on-surface); }
+.t-display-large,.t-display-medium,.t-display-small,.t-headline-large,.t-headline-medium,.t-headline-small,
+.t-body-large,.t-body-medium,.t-body-small,.t-title-large,.t-title-medium,.t-title-small,
+.t-label-large,.t-label-medium,.t-label-small { margin:0; overflow-wrap:anywhere; }
+.t-title-large{font-size:22px;line-height:1.27;font-weight:400}
+.t-title-medium{font-size:16px;line-height:1.5;font-weight:500}
+.t-body-large{font-size:16px;line-height:1.5;font-weight:400}
+.t-body-medium{font-size:14px;line-height:1.43;font-weight:400}
+.t-body-small{font-size:12px;line-height:1.33;font-weight:400}
+.t-label-large{font-size:14px;line-height:1.43;font-weight:500}
+.t-label-medium{font-size:12px;line-height:1.33;font-weight:500}
+.page-bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--sp-l); padding:var(--sp-m) var(--sp-l); background:var(--surface); color:var(--on-surface);
+  border-bottom:1px solid var(--outline-variant); }
+.page-bar h1 { margin:0; font-size:18px; font-weight:500; flex:1 1 auto; }
+.chip { min-height:48px; min-width:48px; padding:0 var(--sp-l); border:1px solid var(--outline);
+  border-radius:var(--shape-xl); background:var(--surface); color:var(--on-surface); font:inherit; cursor:pointer; }
+.chip[aria-pressed="true"] { background:var(--secondary-container); color:var(--on-secondary-container); border-color:transparent; }
+#uc-label { position:fixed; left:50%; bottom:var(--sp-l); transform:translateX(-50%); z-index:10;
+  max-width:90vw; padding:var(--sp-s) var(--sp-l); border-radius:var(--shape-xl);
+  background:var(--inverse-surface); color:var(--inverse-on-surface); font-size:14px; }
+#uc-label[hidden] { display:none; }
+#phones { display:flex; flex-wrap:wrap; gap:var(--sp-xxl); padding:var(--sp-xl); align-items:flex-start; }
+.screen { display:flex; flex-direction:column; gap:var(--sp-s); width:360px; }
+.screen-meta { color:var(--on-surface); font-size:14px; line-height:1.43; overflow-wrap:anywhere; }
+.screen-meta .reqs { display:block; color:var(--on-surface-variant); font-size:12px; }
+.phone { position:relative; width:360px; height:720px; border:8px solid var(--inverse-surface); border-radius:36px;
+  background:var(--background); color:var(--on-background); display:flex; flex-direction:column; overflow:hidden; }
+.viewport { flex:1 1 auto; min-height:0; overflow:auto; display:flex; flex-direction:column; }
+.state[hidden] { display:none; }
+.state { flex:1 1 auto; display:flex; flex-direction:column; }
+.phone[data-hides~="app-bar"] .app-bar { display:none; }
+.phone[data-hides~="nav-bar"] .nav-bar { display:none; }
+.switcher { display:flex; flex-wrap:wrap; gap:var(--sp-xs); }
+.switcher .chip { min-height:48px; padding:0 var(--sp-m); font-size:12px; }
+.app-bar { flex:0 0 auto; display:flex; align-items:center; gap:var(--sp-s); min-height:64px; padding:0 var(--sp-l);
+  background:var(--surface); color:var(--on-surface); }
+.icon-static { display:inline-flex; align-items:center; justify-content:center; min-width:48px; min-height:48px; color:var(--on-surface-variant); }
+.content { flex:1 1 auto; padding:var(--sp-l); display:flex; flex-direction:column; gap:var(--sp-m); }
+.card { padding:var(--sp-m); border-radius:var(--shape-m); background:var(--surface-container-low);
+  color:var(--on-surface); border:1px solid var(--outline-variant); display:flex; flex-direction:column; gap:var(--sp-s); align-items:flex-start; }
+.row { display:flex; gap:var(--sp-m); align-items:center; width:100%; }
+.thumb { flex:0 0 48px; width:48px; height:64px; border-radius:var(--shape-s); background:var(--surface-variant); }
+.lines { display:flex; flex-direction:column; min-width:0; text-align:start; }
+.tap { min-height:48px; min-width:48px; padding:0 var(--sp-l); border:0; border-radius:var(--shape-xl);
+  background:var(--primary); color:var(--on-primary); font:inherit; cursor:pointer; text-align:center; }
+.tap.outlined { background:transparent; color:var(--primary); border:1px solid var(--outline); }
+.tap.text { background:transparent; color:var(--primary); }
+.tap.card-tap { width:100%; text-align:start; border-radius:var(--shape-s); background:transparent; color:var(--on-surface); padding:var(--sp-xs); }
+.tap.icon { border-radius:50%; padding:0; background:transparent; color:var(--on-surface-variant); }
+.tap.fab { position:sticky; bottom:var(--sp-l); align-self:flex-end; margin-top:auto; width:56px; height:56px; border-radius:var(--shape-l);
+  background:var(--primary-container); color:var(--on-primary-container); font-size:24px; }
+.image-box { min-height:120px; border-radius:var(--shape-m); background:var(--surface-variant);
+  color:var(--on-surface-variant); display:flex; align-items:center; justify-content:center; }
+.image-box.avatar { min-height:64px; width:64px; border-radius:50%; }
+.msg { margin:0; padding:var(--sp-m) var(--sp-l); border-radius:var(--shape-s);
+  background:var(--error-container); color:var(--on-error-container); }
+.static { margin:0; padding:var(--sp-s) 0; color:var(--on-surface-variant); }
+.field { min-height:56px; padding:var(--sp-s) var(--sp-l); border:1px solid var(--outline); border-radius:var(--shape-xs);
+  display:flex; flex-direction:column; justify-content:center; color:var(--on-surface); }
+.field .field-label { color:var(--on-surface-variant); }
+.field .hint { color:var(--on-surface-variant); }
+.badge { align-self:flex-start; padding:var(--sp-xs) var(--sp-s); border-radius:var(--shape-s);
+  background:var(--tertiary-container); color:var(--on-tertiary-container); }
+.badge.sold { background:var(--surface-container-highest); color:var(--on-surface-variant); }
+.chips { display:flex; flex-wrap:wrap; gap:var(--sp-s); }
+.switch-row { display:flex; justify-content:space-between; align-items:center; min-height:48px; }
+.switch { width:52px; height:32px; border-radius:16px; border:2px solid var(--outline); background:var(--surface-container-highest); }
+.radio-row { display:flex; align-items:center; gap:var(--sp-m); min-height:48px; }
+.radio { width:20px; height:20px; border-radius:50%; border:2px solid var(--on-surface-variant); }
+.progress-row { display:flex; align-items:center; gap:var(--sp-m); justify-content:center; padding:var(--sp-xl); }
+.spinner { width:24px; height:24px; border-radius:50%; border:3px solid var(--primary); border-top-color:var(--surface-variant); }
+.nav-bar { flex:0 0 auto; display:flex; justify-content:space-around; min-height:80px; padding:var(--sp-s) 0;
+  background:var(--surface-container); color:var(--on-surface-variant); }
+.nav-bar .tap, .nav-item { background:transparent; color:var(--on-surface-variant); border-radius:var(--shape-l);
+  min-height:48px; min-width:48px; padding:0 var(--sp-m); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.nav-bar .tap[aria-current="page"], .nav-item.current { background:var(--secondary-container); color:var(--on-secondary-container); }
+.snackbar { margin:var(--sp-l) 0 0; padding:var(--sp-m) var(--sp-l); border-radius:var(--shape-xs);
+  background:var(--inverse-surface); color:var(--inverse-on-surface); }
+.overlay { position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; padding:var(--sp-xl);
+  background:rgba(0,0,0,.32); }
+.dialog { background:var(--surface-container-high); color:var(--on-surface); border-radius:var(--shape-xl); padding:var(--sp-xl);
+  display:flex; flex-direction:column; gap:var(--sp-m); }
+.dialog-actions { display:flex; justify-content:flex-end; gap:var(--sp-s); flex-wrap:wrap; }
+</style>
+</head>
+<body>
+
+<header class="page-bar">
+  <h1>SwapCard: wireframes</h1>
+  <button class="chip" id="theme-toggle" type="button" aria-pressed="false">Light</button>
+</header>
+
+<main id="phones">
+
+<section class="screen" data-screen="SCR1" aria-label="SCR1 Log in">
+  <div class="screen-meta"><strong>SCR1</strong> Log in<span class="reqs">C2, C3, M1</span></div>
+  <div class="phone">
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><p class="t-title-medium">Log in to SwapCard</p><div class="field"><span class="t-body-large hint">Email</span></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><span class="t-body-large hint">Password</span><span class="icon-static" role="img" aria-label="Show password">&#128065;</span></div><button class="tap " type="button" data-go="SCR3:content" data-uc="UC1">Log in</button><button class="tap text" type="button" data-go="SCR2:content" data-uc="UC1">Create account</button></div>
+      </div>
+      <div class="state" data-state="checking" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Checking your session…</span></div></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="field"><span class="t-body-large hint">Email</span></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><span class="t-body-large hint">Password</span><span class="icon-static" role="img" aria-label="Show password">&#128065;</span></div><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Logging in…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: nothing is listed on this screen</p></div>
+      </div>
+      <div class="state" data-state="wrong" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Wrong email or password.</p><div class="field"><span class="t-body-large hint">Email</span></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><span class="t-body-large hint">Password</span><span class="icon-static" role="img" aria-label="Show password">&#128065;</span></div><button class="tap " type="button" data-go="SCR3:content" data-uc="UC1">Log in</button></div>
+      </div>
+      <div class="state" data-state="invalid" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Enter your email and your password.</p><div class="field"><span class="t-body-large hint">Email</span></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><span class="t-body-large hint">Password</span><span class="icon-static" role="img" aria-label="Show password">&#128065;</span></div><p class="static t-label-large">Log in</p></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">No network. Connect to log in.</p><p class="static t-label-large">Log in</p></div>
+      </div>
+      <div class="state" data-state="ended" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Your session has ended. Log in again.</p><div class="field"><span class="t-body-large hint">Email</span></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><span class="t-body-large hint">Password</span><span class="icon-static" role="img" aria-label="Show password">&#128065;</span></div><p class="static t-label-large">Log in</p></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: this screen asks for no permission</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR1 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="checking" aria-pressed="false">Checking session</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Logging in</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="wrong" aria-pressed="false">Wrong details</button><button class="chip" type="button" data-state-btn="invalid" aria-pressed="false">Invalid input</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="ended" aria-pressed="false">Session ended</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR2" aria-label="SCR2 Sign up">
+  <div class="screen-meta"><strong>SCR2</strong> Sign up<span class="reqs">C1</span></div>
+  <div class="phone">
+    <div class="app-bar"><span class="icon-static" role="img" aria-label="Back">&#8592;</span><h2 class="t-title-large" style="margin:0">Sign up</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><div class="field"><span class="t-body-large hint">Name</span></div><div class="field"><span class="t-body-large hint">Email</span></div><div class="field"><span class="t-body-large hint">Password</span></div><button class="tap " type="button" data-go="SCR3:content" data-uc="UC1">Sign up</button></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Creating your account…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: nothing is listed on this screen</p></div>
+      </div>
+      <div class="state" data-state="invalid" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Check your details. Enter a name, a valid email and a password of at least 6 characters.</p><p class="static t-label-large">Sign up</p></div>
+      </div>
+      <div class="state" data-state="used" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">This email is already used. Log in instead.</p><p class="static t-label-large">Sign up</p></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">No network. Connect to sign up.</p><p class="static t-label-large">Sign up</p></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: this screen asks for no permission</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR2 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Creating account</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="invalid" aria-pressed="false">Invalid details</button><button class="chip" type="button" data-state-btn="used" aria-pressed="false">Email already used</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR3" aria-label="SCR3 Feed">
+  <div class="screen-meta"><strong>SCR3</strong> Feed<span class="reqs">M6, C9, C10, C11, S3, S4, S2, T3.1, T4.1, T5.1, T5.2, T5.3, T5.4</span></div>
+  <div class="phone">
+    <div class="app-bar"><h2 class="t-title-large" style="margin:0">Listings</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><div class="field"><span class="t-body-large hint">Search card name</span></div><div class="chips" role="group" aria-label="Condition"><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Near Mint</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Lightly Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Moderately Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Heavily Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Damaged</button></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Open to trade</span></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></button></div><button class="tap fab" type="button" aria-label="New listing" data-go="SCR5:content" data-uc="UC2">+</button></div>
+      </div>
+      <div class="state" data-state="search" hidden>
+        <div class="content"><div class="field"><span class="t-body-small field-label">Search card name</span><span class="t-body-large">Char</span></div><div class="chips" role="group" aria-label="Condition"><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Near Mint</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Lightly Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Moderately Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Heavily Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Damaged</button></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Open to trade</span></div><button class="tap fab" type="button" aria-label="New listing" data-go="SCR5:content" data-uc="UC2">+</button></div>
+      </div>
+      <div class="state" data-state="filtered" hidden>
+        <div class="content"><div class="field"><span class="t-body-large hint">Search card name</span></div><div class="chips" role="group" aria-label="Condition"><button class="chip" type="button" aria-pressed="true" data-go="SCR3:filtered" data-uc="UC5">Near Mint</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Lightly Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Moderately Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Heavily Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Damaged</button></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Open to trade</span></div><button class="tap fab" type="button" aria-label="New listing" data-go="SCR5:content" data-uc="UC2">+</button></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading listings…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-title-medium">No listings yet</p><p class="t-body-medium">Listings from other collectors will show here.</p></div>
+      </div>
+      <div class="state" data-state="nosearch" hidden>
+        <div class="content"><div class="field"><span class="t-body-small field-label">Search card name</span><span class="t-body-large">Zzz</span></div><div class="chips" role="group" aria-label="Condition"><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Near Mint</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Lightly Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Moderately Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Heavily Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Damaged</button></div><p class="t-body-medium">No listings match your search.</p><button class="tap outlined" type="button" data-go="SCR3:content" data-uc="UC5">Clear search</button></div>
+      </div>
+      <div class="state" data-state="nofilter" hidden>
+        <div class="content"><div class="field"><span class="t-body-large hint">Search card name</span></div><div class="chips" role="group" aria-label="Condition"><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Near Mint</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Lightly Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Moderately Played</button><button class="chip" type="button" aria-pressed="false" data-go="SCR3:filtered" data-uc="UC5">Heavily Played</button><button class="chip" type="button" aria-pressed="true" data-go="SCR3:filtered" data-uc="UC5">Damaged</button></div><p class="t-body-medium">No listings in this condition.</p><button class="tap outlined" type="button" data-go="SCR3:content" data-uc="UC5">Clear filter</button></div>
+      </div>
+      <div class="state" data-state="error" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not load listings.</p><button class="tap outlined" type="button" data-go="SCR3:content" data-uc="UC3">Retry</button></div>
+      </div>
+      <div class="state" data-state="more" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Open to trade</span></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></button></div><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading more…</span></div></div>
+      </div>
+      <div class="state" data-state="morefail" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Open to trade</span></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></button></div><p class="msg t-body-medium" role="alert">Could not load more listings.</p><button class="tap outlined" type="button" data-go="SCR3:content" data-uc="UC3">Retry</button></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">You are offline. Showing saved listings.</p><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Open to trade</span></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:content" data-uc="UC3"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></button></div></div>
+      </div>
+      <div class="state" data-state="offnone" hidden>
+        <div class="content"><p class="t-title-medium">No network</p><p class="t-body-medium">No saved listings yet. Connect to the network to load listings.</p></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: reading listings needs no permission</p></div>
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="Main navigation"><div class="nav-item current" aria-current="page">Listings</div><button class="tap" type="button" data-go="SCR7:content" data-uc="UC4">My listings</button><button class="tap" type="button" data-go="SCR9:content" data-uc="UC1">Profile</button></nav>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR3 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="search" aria-pressed="false">Search results</button><button class="chip" type="button" data-state-btn="filtered" aria-pressed="false">Filtered by condition</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="nosearch" aria-pressed="false">No search results</button><button class="chip" type="button" data-state-btn="nofilter" aria-pressed="false">No filter results</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Load error</button><button class="chip" type="button" data-state-btn="more" aria-pressed="false">Loading more</button><button class="chip" type="button" data-state-btn="morefail" aria-pressed="false">Load more failed</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline with saved listings</button><button class="chip" type="button" data-state-btn="offnone" aria-pressed="false">Offline with nothing saved</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR4" aria-label="SCR4 Listing details">
+  <div class="screen-meta"><strong>SCR4</strong> Listing details<span class="reqs">M7, M8, C9, C8, S2, S1, C7, T3.1, T4.1</span></div>
+  <div class="phone">
+    <div class="app-bar"><button class="tap icon" type="button" aria-label="Back" data-go="SCR3:content" data-uc="UC3">&#8592;</button><h2 class="t-title-large" style="margin:0">Listing</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p></div>
+      </div>
+      <div class="state" data-state="owner" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR4:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR4:confirm-delete" data-uc="UC4">Delete</button></div>
+      </div>
+      <div class="state" data-state="sold" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge sold t-label-medium">Sold</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p><button class="tap text" type="button" data-go="SCR4:confirm-delete" data-uc="UC4">Delete</button></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading listing…</span></div></div>
+      </div>
+      <div class="state" data-state="mploading" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading market price…</span></div><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: a listing always has details</p></div>
+      </div>
+      <div class="state" data-state="error" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not load this listing.</p><button class="tap outlined" type="button" data-go="SCR4:content" data-uc="UC3">Retry</button></div>
+      </div>
+      <div class="state" data-state="unavailable" hidden>
+        <div class="content"><p class="t-title-medium">This listing is no longer available</p><button class="tap outlined" type="button" data-go="SCR3:content" data-uc="UC3">Back to listings</button></div>
+      </div>
+      <div class="state" data-state="nomp" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">No market price</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p></div>
+      </div>
+      <div class="state" data-state="mpdown" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">Market price unavailable</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">You are offline. Showing saved details.</p><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">Market price unavailable</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p></div>
+      </div>
+      <div class="state" data-state="offnone" hidden>
+        <div class="content"><p class="t-title-medium">No network</p><p class="t-body-medium">This listing was not saved on this phone. Connect to the network and open it again.</p></div>
+      </div>
+      <div class="state" data-state="confirm-delete" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR4:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR4:confirm-delete" data-uc="UC4">Delete</button><div class="overlay"><div class="dialog" role="alertdialog" aria-label="Delete this listing?"><p class="t-title-large">Delete this listing?</p><p class="t-body-medium">It disappears for everyone. This cannot be undone.</p><div class="dialog-actions"><button class="tap text" type="button" data-go="SCR7:content" data-uc="UC4">Delete</button><button class="tap text" type="button" data-go="SCR4:owner" data-uc="UC4">Cancel</button></div></div></div></div>
+      </div>
+      <div class="state" data-state="confirm-sold" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR4:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR4:confirm-delete" data-uc="UC4">Delete</button><div class="overlay"><div class="dialog" role="alertdialog" aria-label="Mark as sold?"><p class="t-title-large">Mark as sold?</p><p class="t-body-medium">It disappears from other users&#x27; listings. This cannot be undone.</p><div class="dialog-actions"><button class="tap text" type="button" data-go="SCR4:sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR4:owner" data-uc="UC6">Cancel</button></div></div></div></div>
+      </div>
+      <div class="state" data-state="deletefail" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR4:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR4:confirm-delete" data-uc="UC4">Delete</button><div class="snackbar t-body-medium" role="status">No network. The listing was not deleted.</div></div>
+      </div>
+      <div class="state" data-state="soldfail" hidden>
+        <div class="content"><div class="image-box" role="img" aria-label="Official image of Charizard"></div><div class="image-box" role="img" aria-label="Seller photo of Charizard"></div><p class="t-title-medium">Charizard</p><p class="t-body-medium">Base Set · Holo</p><span class="badge t-label-medium">Open to trade</span><p class="t-body-medium">Condition: Near Mint</p><p class="t-body-medium">Asking price: $120.00</p><p class="t-body-medium">Market price (TCGplayer)</p><p class="t-body-medium">$98.40</p><p class="t-body-medium">Light edge wear, no creases.</p><div class="image-box avatar" role="img" aria-label="Picture of Alex Rivera, the seller"></div><p class="t-title-medium">Alex Rivera</p><p class="t-body-medium">Contact details: Discord alexr</p><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR4:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR4:confirm-delete" data-uc="UC4">Delete</button><div class="snackbar t-body-medium" role="status">No network. The listing was not marked as sold.</div></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: this screen asks for no permission</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR4 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="owner" aria-pressed="false">Owner view</button><button class="chip" type="button" data-state-btn="sold" aria-pressed="false">Sold (owner)</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="mploading" aria-pressed="false">Loading market price</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Load error</button><button class="chip" type="button" data-state-btn="unavailable" aria-pressed="false">Unavailable</button><button class="chip" type="button" data-state-btn="nomp" aria-pressed="false">No market price</button><button class="chip" type="button" data-state-btn="mpdown" aria-pressed="false">Market price unavailable</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline with saved details</button><button class="chip" type="button" data-state-btn="offnone" aria-pressed="false">Offline with nothing saved</button><button class="chip" type="button" data-state-btn="confirm-delete" aria-pressed="false">Confirm delete</button><button class="chip" type="button" data-state-btn="confirm-sold" aria-pressed="false">Confirm mark as sold</button><button class="chip" type="button" data-state-btn="deletefail" aria-pressed="false">Delete failed</button><button class="chip" type="button" data-state-btn="soldfail" aria-pressed="false">Mark as sold failed</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR5" aria-label="SCR5 Create listing">
+  <div class="screen-meta"><strong>SCR5</strong> Create listing<span class="reqs">M4, M5, M3, S2, T5.1</span></div>
+  <div class="phone">
+    <div class="app-bar"><span class="icon-static" role="img" aria-label="Close">&#8592;</span><h2 class="t-title-large" style="margin:0">New listing</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><button class="tap outlined" type="button" data-go="SCR6:empty" data-uc="UC2">Choose card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
+      <div class="state" data-state="chosen" hidden>
+        <div class="content"><p class="t-body-medium">Charizard · Base Set · Holo</p><button class="tap text" type="button" data-go="SCR6:empty" data-uc="UC2">Change card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
+      <div class="state" data-state="publishing" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Publishing…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: a form is not a list</p></div>
+      </div>
+      <div class="state" data-state="missing" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Some fields are empty. Fill in every field to publish.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><button class="tap text" type="button" data-go="SCR6:empty" data-uc="UC2">Change card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
+      <div class="state" data-state="nocard" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Choose a card and a version to publish.</p><button class="tap outlined" type="button" data-go="SCR6:empty" data-uc="UC2">Choose card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
+      <div class="state" data-state="price" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Enter a price above zero.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><button class="tap text" type="button" data-go="SCR6:empty" data-uc="UC2">Change card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">No network. Nothing was published. Your input is kept.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><button class="tap text" type="button" data-go="SCR6:empty" data-uc="UC2">Change card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
+      <div class="state" data-state="sourcedown" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">The card source is not reachable. Publishing is blocked until you retry.</p><button class="tap outlined" type="button" data-go="SCR7:published" data-uc="UC2">Retry</button><p class="t-body-medium">Charizard · Base Set · Holo</p><button class="tap text" type="button" data-go="SCR6:empty" data-uc="UC2">Change card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><p class="static t-label-large">Publish</p></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: the photo is chosen with the system photo picker, which needs no permission</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR5 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="chosen" aria-pressed="false">Card chosen</button><button class="chip" type="button" data-state-btn="publishing" aria-pressed="false">Publishing</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="missing" aria-pressed="false">Missing field</button><button class="chip" type="button" data-state-btn="nocard" aria-pressed="false">No card or version</button><button class="chip" type="button" data-state-btn="price" aria-pressed="false">Invalid price</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="sourcedown" aria-pressed="false">Card source unreachable</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR6" aria-label="SCR6 Pick card and version">
+  <div class="screen-meta"><strong>SCR6</strong> Pick card and version<span class="reqs">M2, M3, C9, T4.1</span></div>
+  <div class="phone">
+    <div class="app-bar"><span class="icon-static" role="img" aria-label="Back">&#8592;</span><h2 class="t-title-large" style="margin:0">Choose card</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><div class="field"><span class="t-body-small field-label">Search English card name</span><span class="t-body-large">Pika</span></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR6:version" data-uc="UC2"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set</span></span></button></div><div class="card"><button class="tap card-tap row" type="button" data-go="SCR6:version" data-uc="UC2"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set</span></span></button></div></div>
+      </div>
+      <div class="state" data-state="version" hidden>
+        <div class="content"><p class="t-title-medium">Pikachu</p><p class="t-title-medium">Version</p><div role="radiogroup" aria-label="Version"><div class="radio-row"><span class="radio" aria-hidden="true"></span><span class="t-body-large">Normal</span></div><div class="radio-row"><span class="radio" aria-hidden="true"></span><span class="t-body-large">Reverse</span></div></div><button class="tap " type="button" data-go="SCR5:chosen" data-uc="UC2">Use this card</button></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="field"><span class="t-body-small field-label">Search English card name</span><span class="t-body-large">Pika</span></div><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Searching cards…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><div class="field"><span class="t-body-large hint">Search English card name</span></div><p class="t-body-medium">Type a card name to search.</p></div>
+      </div>
+      <div class="state" data-state="nomatch" hidden>
+        <div class="content"><div class="field"><span class="t-body-small field-label">Search English card name</span><span class="t-body-large">Zzz</span></div><p class="t-body-medium">No card matches your search. You can only pick a card from the card source.</p></div>
+      </div>
+      <div class="state" data-state="error" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not reach the card source.</p><button class="tap outlined" type="button" data-go="SCR6:content" data-uc="UC2">Retry</button></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">No network. Connect to search for cards.</p></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: this screen asks for no permission</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR6 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content (results)</button><button class="chip" type="button" data-state-btn="version" aria-pressed="false">Version choice</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Searching</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="nomatch" aria-pressed="false">No match</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Card source unreachable</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR7" aria-label="SCR7 My listings">
+  <div class="screen-meta"><strong>SCR7</strong> My listings<span class="reqs">C5, C7, S1, C9, C11, T4.1, T5.2, T5.3</span></div>
+  <div class="phone">
+    <div class="app-bar"><h2 class="t-title-large" style="margin:0">My listings</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading your listings…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-title-medium">You have not posted any listings</p><p class="t-body-medium">Listings you post show here.</p><button class="tap outlined" type="button" data-go="SCR5:content" data-uc="UC2">Create a listing</button></div>
+      </div>
+      <div class="state" data-state="error" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not load your listings.</p><button class="tap outlined" type="button" data-go="SCR7:content" data-uc="UC4">Retry</button></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">You are offline. Showing saved listings.</p><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button></div>
+      </div>
+      <div class="state" data-state="offnone" hidden>
+        <div class="content"><p class="t-title-medium">No network</p><p class="t-body-medium">No saved listings yet. Connect to the network to load your listings.</p></div>
+      </div>
+      <div class="state" data-state="published" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button><div class="snackbar t-body-medium" role="status">Listing published.</div></div>
+      </div>
+      <div class="state" data-state="confirm-delete" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button><div class="overlay"><div class="dialog" role="alertdialog" aria-label="Delete this listing?"><p class="t-title-large">Delete this listing?</p><p class="t-body-medium">It disappears for everyone. This cannot be undone.</p><div class="dialog-actions"><button class="tap text" type="button" data-go="SCR7:content" data-uc="UC4">Delete</button><button class="tap text" type="button" data-go="SCR7:content" data-uc="UC4">Cancel</button></div></div></div></div>
+      </div>
+      <div class="state" data-state="confirm-sold" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button><div class="overlay"><div class="dialog" role="alertdialog" aria-label="Mark as sold?"><p class="t-title-large">Mark as sold?</p><p class="t-body-medium">It disappears from other users&#x27; listings. This cannot be undone.</p><div class="dialog-actions"><button class="tap text" type="button" data-go="SCR7:content" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:content" data-uc="UC6">Cancel</button></div></div></div></div>
+      </div>
+      <div class="state" data-state="deletefail" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button><div class="snackbar t-body-medium" role="status">No network. The listing was not deleted.</div></div>
+      </div>
+      <div class="state" data-state="soldfail" hidden>
+        <div class="content"><div class="card"><button class="tap card-tap row" type="button" data-go="SCR4:owner" data-uc="UC4"><span class="thumb" role="img" aria-label="Charizard"></span><span class="lines"><span class="t-title-medium">Charizard</span><span class="t-body-medium">Base Set · Holo</span><span class="t-body-medium">Near Mint · $120.00</span></span></button><span class="badge t-label-medium">Active</span></div><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Edit</button><button class="tap outlined" type="button" data-go="SCR7:confirm-sold" data-uc="UC6">Mark as sold</button><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4" aria-label="Delete Charizard">Delete</button><div class="card"><div class="row"><span class="thumb" role="img" aria-label="Pikachu"></span><span class="lines"><span class="t-title-medium">Pikachu</span><span class="t-body-medium">Base Set · Normal</span><span class="t-body-medium">Lightly Played · $4.50</span></span></div><span class="badge sold t-label-medium">Sold</span></div><button class="tap text" type="button" data-go="SCR7:confirm-delete" data-uc="UC4">Delete</button><div class="snackbar t-body-medium" role="status">No network. The listing was not marked as sold.</div></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: this screen asks for no permission</p></div>
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="Main navigation"><button class="tap" type="button" data-go="SCR3:content" data-uc="UC4">Listings</button><div class="nav-item current" aria-current="page">My listings</div><div class="nav-item">Profile</div></nav>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR7 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Load error</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline with saved listings</button><button class="chip" type="button" data-state-btn="offnone" aria-pressed="false">Offline with nothing saved</button><button class="chip" type="button" data-state-btn="published" aria-pressed="false">Published</button><button class="chip" type="button" data-state-btn="confirm-delete" aria-pressed="false">Confirm delete</button><button class="chip" type="button" data-state-btn="confirm-sold" aria-pressed="false">Confirm mark as sold</button><button class="chip" type="button" data-state-btn="deletefail" aria-pressed="false">Delete failed</button><button class="chip" type="button" data-state-btn="soldfail" aria-pressed="false">Mark as sold failed</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR8" aria-label="SCR8 Edit listing">
+  <div class="screen-meta"><strong>SCR8</strong> Edit listing<span class="reqs">C6, S2</span></div>
+  <div class="phone">
+    <div class="app-bar"><span class="icon-static" role="img" aria-label="Close">&#8592;</span><h2 class="t-title-large" style="margin:0">Edit listing</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><p class="t-body-medium">Charizard · Base Set · Holo</p><p class="t-body-medium">The card and version cannot be changed.</p><p class="static t-label-large">Change photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:content" data-uc="UC4">Save</button></div>
+      </div>
+      <div class="state" data-state="saving" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Saving…</span></div></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: the form is filled from the listing already shown</p></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: a form is not a list</p></div>
+      </div>
+      <div class="state" data-state="incomplete" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Some fields are empty. Fill in every field to save. The old listing stays.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><p class="t-body-medium">The card and version cannot be changed.</p><p class="static t-label-large">Change photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:content" data-uc="UC4">Save</button></div>
+      </div>
+      <div class="state" data-state="price" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Enter a price above zero. The old listing stays.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><p class="t-body-medium">The card and version cannot be changed.</p><p class="static t-label-large">Change photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:content" data-uc="UC4">Save</button></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">No network. Nothing was saved. Buyers still see the old listing.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><p class="t-body-medium">The card and version cannot be changed.</p><p class="static t-label-large">Change photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:content" data-uc="UC4">Save</button></div>
+      </div>
+      <div class="state" data-state="failed" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not save. The old listing stays.</p><p class="t-body-medium">Charizard · Base Set · Holo</p><p class="t-body-medium">The card and version cannot be changed.</p><p class="static t-label-large">Change photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:content" data-uc="UC4">Save</button></div>
+      </div>
+      <div class="state" data-state="sold" hidden>
+        <div class="content"><p class="t-title-medium">This listing is sold</p><p class="t-body-medium">A sold listing cannot be edited.</p><button class="tap outlined" type="button" data-go="SCR7:content" data-uc="UC4">Back to my listings</button></div>
+      </div>
+      <div class="state" data-state="deleted" hidden>
+        <div class="content"><p class="t-title-medium">This listing is no longer available</p><button class="tap outlined" type="button" data-go="SCR7:content" data-uc="UC4">Back to my listings</button></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: the photo is chosen with the system photo picker, which needs no permission</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR8 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="saving" aria-pressed="false">Saving</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="incomplete" aria-pressed="false">Incomplete</button><button class="chip" type="button" data-state-btn="price" aria-pressed="false">Invalid price</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="failed" aria-pressed="false">Save failed</button><button class="chip" type="button" data-state-btn="sold" aria-pressed="false">Sold meanwhile</button><button class="chip" type="button" data-state-btn="deleted" aria-pressed="false">Deleted meanwhile</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+<section class="screen" data-screen="SCR9" aria-label="SCR9 Profile">
+  <div class="screen-meta"><strong>SCR9</strong> Profile<span class="reqs">C8, C4, C9, T4.1</span></div>
+  <div class="phone">
+    <div class="app-bar"><h2 class="t-title-large" style="margin:0">Profile</h2></div>
+    <div class="viewport">
+      <div class="state" data-state="content">
+        <div class="content"><div class="image-box avatar" role="img" aria-label="Your profile picture"></div><p class="static t-label-large">Change picture</p><div class="field"><span class="t-body-small field-label">Name</span><span class="t-body-large">Alex Rivera</span></div><button class="tap " type="button" data-go="SCR9:saving" data-uc="UC1">Save</button><button class="tap text" type="button" data-go="SCR1:content" data-uc="UC1">Log out</button></div>
+      </div>
+      <div class="state" data-state="loading" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading profile…</span></div></div>
+      </div>
+      <div class="state" data-state="empty" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: a profile always exists after sign-up</p></div>
+      </div>
+      <div class="state" data-state="error" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not load your profile.</p><button class="tap outlined" type="button" data-go="SCR9:content" data-uc="UC1">Retry</button></div>
+      </div>
+      <div class="state" data-state="saving" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Saving…</span></div></div>
+      </div>
+      <div class="state" data-state="noname" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">The name cannot be empty. Your old name is kept.</p><div class="image-box avatar" role="img" aria-label="Your profile picture"></div><p class="static t-label-large">Change picture</p><div class="field"><span class="t-body-small field-label">Name</span><span class="t-body-large">Alex Rivera</span></div><button class="tap " type="button" data-go="SCR9:saving" data-uc="UC1">Save</button><button class="tap text" type="button" data-go="SCR1:content" data-uc="UC1">Log out</button></div>
+      </div>
+      <div class="state" data-state="savefail" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not save. Your old picture and name are kept.</p><div class="image-box avatar" role="img" aria-label="Your profile picture"></div><p class="static t-label-large">Change picture</p><div class="field"><span class="t-body-small field-label">Name</span><span class="t-body-large">Alex Rivera</span></div><button class="tap " type="button" data-go="SCR9:saving" data-uc="UC1">Save</button><button class="tap text" type="button" data-go="SCR1:content" data-uc="UC1">Log out</button></div>
+      </div>
+      <div class="state" data-state="offline" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">No network. Changes cannot be saved. You can still log out.</p><div class="image-box avatar" role="img" aria-label="Your profile picture"></div><p class="static t-label-large">Change picture</p><div class="field"><span class="t-body-small field-label">Name</span><span class="t-body-large">Alex Rivera</span></div><button class="tap " type="button" data-go="SCR9:saving" data-uc="UC1">Save</button><button class="tap text" type="button" data-go="SCR1:content" data-uc="UC1">Log out</button></div>
+      </div>
+      <div class="state" data-state="permission" hidden>
+        <div class="content"><p class="t-body-medium">cannot occur: the picture is chosen with the system photo picker, which needs no permission</p></div>
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="Main navigation"><button class="tap" type="button" data-go="SCR3:content" data-uc="UC1">Listings</button><div class="nav-item">My listings</div><div class="nav-item current" aria-current="page">Profile</div></nav>
+  </div>
+  <div class="switcher" role="group" aria-label="SCR9 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Load error</button><button class="chip" type="button" data-state-btn="saving" aria-pressed="false">Saving</button><button class="chip" type="button" data-state-btn="noname" aria-pressed="false">Empty name</button><button class="chip" type="button" data-state-btn="savefail" aria-pressed="false">Save failed</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+</section>
+
+</main>
+
+<div id="uc-label" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  var label = document.getElementById('uc-label');
+  var labelTimer = null;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    toggle.textContent = theme === 'dark' ? 'Dark' : 'Light';
+  }
+  setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  toggle.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  function showState(screen, key) {
+    var found = false;
+    var hides = '';
+    screen.querySelectorAll('.state').forEach(function (el) {
+      var on = el.getAttribute('data-state') === key;
+      el.hidden = !on;
+      if (on) { found = true; hides = el.getAttribute('data-hides') || ''; }
+    });
+    if (!found) { return false; }
+    screen.querySelector('.phone').setAttribute('data-hides', hides);
+    screen.querySelectorAll('[data-state-btn]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-state-btn') === key));
+    });
+    return true;
+  }
+
+  document.querySelectorAll('.screen').forEach(function (screen) {
+    var first = screen.querySelector('.state');
+    if (first) { showState(screen, first.getAttribute('data-state')); }
+  });
+
+  document.addEventListener('click', function (event) {
+    var stateBtn = event.target.closest('[data-state-btn]');
+    if (stateBtn) {
+      showState(stateBtn.closest('.screen'), stateBtn.getAttribute('data-state-btn'));
+      return;
+    }
+    var tap = event.target.closest('[data-go]');
+    if (!tap) { return; }
+    var parts = tap.getAttribute('data-go').split(':');
+    var target = document.querySelector('.screen[data-screen="' + parts[0] + '"]');
+    if (!target || !showState(target, parts[1])) { return; }
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+    var uc = tap.getAttribute('data-uc');
+    if (uc) {
+      label.textContent = uc + ' → ' + parts[0] + ' / ' + parts[1];
+      label.hidden = false;
+      clearTimeout(labelTimer);
+      labelTimer = setTimeout(function () { label.hidden = true; }, 2500);
+    }
+  });
+})();
+</script>
+</body>
+</html>

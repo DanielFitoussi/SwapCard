@@ -224,8 +224,8 @@ CI and pull requests are set up before the first feature.
 
 1. Navigation Compose or Navigation 3 (taught in lecture 6)? Point 3 of the brief says "Navigation Compose, as taught"; `CLAUDE.md` says Navigation 3.
 2. How are C3.2 (session no longer valid) and M5 (card source unreachable while the phone is online) triggered for a check? Answer before Account and Create listing are built.
-3. PRD gaps, each answered before its feature is built:
-   - Account: which details does sign-up ask for?
-   - Profile: where do other users see my name and picture?
-   - Sold and trade: can a sold listing be edited or deleted?
-   - Search and filter: does search match part of a name?
+3. PRD gaps, answered by Daniel on 17.12.2026 (step 2.3, recorded in docs/ux/EXPERIENCE.md):
+   - Account: sign-up asks for name, email and password.
+   - Profile: other users see the seller's name and picture on the listing details screen, above the contact details.
+   - Sold and trade: a sold listing cannot be edited, but the owner can still delete it.
+   - Search and filter: search matches the start of a card name, ignoring case.
