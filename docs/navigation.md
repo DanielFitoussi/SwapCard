@@ -23,7 +23,7 @@ One type-safe key per screen. A screen that shows one listing takes only the lis
 | SCR9 | Profile | none | none |
 
 - SCR4 loads the listing by `listingId`. A deleted listing, or a sold listing opened by someone who is not the owner, shows Unavailable (M7.2, S1.2).
-- No key carries a card, a version, a price or a flag. SCR5 and SCR6 share one create-listing ViewModel, scoped to SCR5, so the chosen card and version are not passed through navigation.
+- No key carries a card, a version, a price or a flag. SCR5 and SCR6 do not share a ViewModel: each has its own (A1). The card and version chosen on SCR6 go into a create-listing draft in the data layer, a StateFlow that SCR6 writes and SCR5 reads through the repository, like the published event below. The draft is cleared when the listing is published or when SCR5 leaves the stack. Nothing is passed through navigation.
 - The "published" message is not passed through navigation either. The listings repository sends it as a one-time event, and the MyListings ViewModel (SCR7) collects it.
 - Dialogs (delete, mark as sold) and the SCR6 Version choice are states of their screen. They are not keys.
 
@@ -120,20 +120,22 @@ Three rules hold everywhere:
 - After publishing, SCR5 and SCR6 are not on any stack. Back from SCR7 goes to SCR3, never to SCR5.
 
 ## 5. Library: Navigation 3
-Status: SPEC.md open question 1 is answered: Navigation 3. Nothing below comes from the repo, which has no lecture 6 material. It is written from general knowledge. Check each name and call against lecture 6 and the library's documentation before building.
+Status: SPEC.md open question 1 is answered: Navigation 3 (library 1.2.x). This section is checked against the Navigation 3 guide and the nav3-recipes repo at tag 1.2.0. The code is in the navigation3 skill; this section says what the app needs from the library.
 
-- Keys: each key in section 1 is a `@Serializable` type that implements `NavKey`. Keys without arguments are objects. `ListingDetails` and `EditListing` are classes with `listingId: String`.
-- Back stacks: a state holder keeps the current tab and one back stack per tab. The logged-out part has its own stack.
-- Display: one `NavDisplay` takes the active stack and an entry provider that maps each key to its screen. The Scaffold shows the bar only when the top key is Feed, MyListings or Profile.
-- Start and session: the logged-out stack starts at Login. A valid session replaces the whole state with the Feed tab (rows 3, 4).
-- Moves: push is adding to the stack. Pop is removing the last key. Clear is replacing the stack. Tab switching changes the current tab.
-- Back: `NavDisplay` reports Back to the state holder. The state holder applies the section 4 rules, including SCR7 and SCR9 going to SCR3.
-- ViewModels: one per screen (A1). The create-listing ViewModel is scoped to the SCR5 entry. SCR6 gets the same instance from SCR5, so it lives while SCR5 is on the stack and is dropped when SCR5 leaves. How an entry shares a ViewModel with the entry above it must be checked against lecture 6.
+- Keys: each key in section 1 is a `@Serializable` type that implements `NavKey`. Keys without arguments are `data object`s. `ListingDetails` and `EditListing` are data classes with `listingId: String`.
+- Back stacks: one `NavBackStack` from `rememberNavBackStack` per tab, and one for the logged-out part. A state holder keeps them and the current tab, saved with `rememberSerializable`, not `rememberSaveable`. A `Navigator` changes them. Screens only get lambdas.
+- Display: the tabs use `NavDisplay(entries = ..., onBack = ...)`, with the entries built per stack by `rememberDecoratedNavEntries`. The logged-out part uses `NavDisplay(backStack = ..., entryProvider = ...)`. The Scaffold shows the bar only when the top key is Feed, MyListings or Profile.
+- Start and session: the logged-out stack starts at Login. A valid session clears it and shows the Feed tab (rows 3, 4).
+- Moves: push is `add`. Pop is `removeLastOrNull`. Clear is `clear()` then `add(root)` on the same stack, never a new list. Tab switching changes the current tab. The stack changes only in an event lambda or a `LaunchedEffect`, never in a composable's body.
+- Back: `onBack` calls the `Navigator`, which applies the section 4 rules, including SCR7 and SCR9 going to SCR3.
+- ViewModels: one per screen (A1), scoped to its entry. This needs `rememberViewModelStoreNavEntryDecorator()` in `entryDecorators`, after `rememberSaveableStateHolderNavEntryDecorator()`. Without it, `viewModel()` is scoped to the Activity.
+- Create-listing draft: SCR5 and SCR6 do not share a ViewModel (section 1). SCR5's ViewModel clears the draft in `onCleared()`, which runs when SCR5 is popped.
 - Published event: the listings repository exposes a one-time event. The MyListings ViewModel collects it and SCR7 shows the Published snackbar. No navigation argument or result is involved.
 - Session end: the state holder clears every stack and shows Login in state Session ended (section 2).
-- Dependency injection: how Metro gives each entry its ViewModel is not in the repo. Check it against the course.
+- Dependency injection: Metro passes the key to the entry's ViewModel with assisted injection (`assistedMetroViewModel`, nav3-recipes Metro recipe). Check it against the course before building.
 - Dialogs are state in the screen's UiState, not entries.
-- Versions: only in `gradle/libs.versions.toml`.
+- Same key on two stacks: a tab returns to its root when the user leaves it (section 2), so the same `ListingDetails` key is never on two stacks at once. Keep it that way.
+- Dependencies: `navigation3-runtime`, `navigation3-ui`, `lifecycle-viewmodel-navigation3`, the kotlinx-serialization plugin, and `compileSdk` 36 or higher. Versions only in `gradle/libs.versions.toml`.
 - Code location: [ASSUMPTION: keys and the navigation state live in one `navigation/` package. A6 lists only feature packages and `data/`.]
 
 ## Open questions

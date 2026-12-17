@@ -13,7 +13,7 @@ How to write Navigation 3 code that compiles against 1.2.x and behaves as `docs/
 2. `docs/standards.md` for MVVM, one ViewModel and one UiState per screen.
 3. `references/recipes.md` in this skill for the code to copy: multi-stack state, dialog, bottom sheet, ViewModel scoping and sharing, Metro arguments.
 
-Library facts below come from the sources. Names in `docs/navigation.md` section 5 were written from memory, so when the two differ, this skill wins and you tell the user.
+Library facts below come from the sources, and `docs/navigation.md` section 5 was corrected against them. If the two ever differ, the library source wins and you tell the user.
 
 ## Ground rules
 
@@ -42,7 +42,7 @@ Library facts below come from the sources. Names in `docs/navigation.md` section
 
 - push: `backStack.add(key)`
 - pop: `backStack.removeLastOrNull()`
-- clear and set a new root: `backStack.clear(); backStack.add(Root)`. Keep the same instance. You cannot assign a new list to a `val` that `rememberNavBackStack` returned, and rebuilding the instance loses the saved state. Docs/navigation.md section 5 says "clear is replacing the stack"; in code it is clear then add.
+- clear and set a new root: `backStack.clear(); backStack.add(Root)`. Keep the same instance. You cannot assign a new list to a `val` that `rememberNavBackStack` returned, and rebuilding the instance loses the saved state. "Clear" in docs/navigation.md means this, not a new list.
 - replace the top: `removeLastOrNull(); add(key)`
 - a screen never touches the stack. It calls a lambda (`onOpenListing(id)`), and the one `Navigator` class from `references/recipes.md` changes the stack (UDF, standards A1).
 - Never change the stack while composing. A call like `navigator.navigate(...)` or `backStack.add(...)` directly in a composable's body runs on every recomposition. Change the stack only in an event lambda (`onClick`) or, for a state that forces a move (for example a listing that is gone), in a `LaunchedEffect` keyed on that state.
@@ -53,7 +53,7 @@ Library facts below come from the sources. Names in `docs/navigation.md` section
 There are two `NavDisplay` overloads. Pick by how many stacks you have:
 
 - One stack (the logged-out part): `NavDisplay(backStack = stack, onBack = { stack.removeLastOrNull() }, entryProvider = entryProvider { ... })`.
-- Several stacks (the tabs): `NavDisplay(entries = state.toDecoratedEntries(entryProvider), onBack = { navigator.goBack() })`. There is no `entryProvider` parameter here, because the entries are already built. Docs/navigation.md section 5 says "takes the active stack and an entry provider"; that is the single-stack form only.
+- Several stacks (the tabs): `NavDisplay(entries = state.toDecoratedEntries(entryProvider), onBack = { navigator.goBack() })`. There is no `entryProvider` parameter here, because the entries are already built. The `entryProvider` goes into `rememberDecoratedNavEntries` for each stack, as docs/navigation.md section 5 says.
 
 ```kotlin
 val entryProvider = entryProvider<NavKey> {
@@ -80,7 +80,7 @@ If the same key value could sit on two stacks at once (for example `ListingDetai
 
 - `viewModel()` inside an entry is scoped to the Activity, not to the entry, unless `rememberViewModelStoreNavEntryDecorator()` is in `entryDecorators`. With the decorator, the ViewModel is created when the entry joins its stack and cleared when it is popped. Without it, a ViewModel for `ListingDetails("a")` is reused for `ListingDetails("b")`.
 - Passing the key to a ViewModel: with Metro, use `assistedMetroViewModel<VM, VM.Factory> { create(key) }` inside the entry, provided `LocalMetroViewModelFactory` (recipe `metroapp/.../passingarguments/viewmodels/metro`). The Metro setup (`@AssistedInject`, `@AssistedFactory`, `@ManualViewModelAssistedFactoryKey`, `@ContributesIntoMap`) is in `references/recipes.md`. Check it against what the course showed, because CLAUDE.md says to use only what was taught.
-- Sharing one ViewModel between two entries (SCR5 and SCR6): the library does not do it. Use the recipe `sharedviewmodel`, which is its own `SharedViewModelStoreNavEntryDecorator` (about 100 lines to copy). The child entry (SCR6) names its parent entry in its metadata, and reads the shared instance with `viewModel<T>(viewModelStoreOwner = LocalSharedViewModelStoreOwner.current)`. Tell the user this is recipe code, not a library class, before building it.
+- SwapCard does not share a ViewModel between entries. SCR5 and SCR6 each have their own, and the chosen card and version go through the create-listing draft in the data layer (docs/navigation.md section 1). For other apps: the library cannot share one between entries, and the recipe `sharedviewmodel` does it with its own decorator.
 - One-time results between screens: Navigation 3 has `ResultEventBus` (1.2), but SwapCard sends the "published" message through the repository (docs/navigation.md section 1). Do not add the bus.
 
 ## Dialogs and sheets as destinations
