@@ -30,10 +30,10 @@ Then read `docs/PRD.md`, `SPEC.md` and `CLAUDE.md`. If `SPEC.md` is missing, say
 - **UI language:** the line `UI language: ...` in CLAUDE.md. If it is missing, ask for it. That counts as one of your 3 questions. All UI text is written in this language.
 - **Requirement ids:** exactly as written in SPEC.md (and the PRD where SPEC.md does not carry them), with their priority (Must, Should, Future).
 - **Which requirements have a UI.** A requirement has a UI if a user can see or do it on the phone. A requirement about code structure, build, CI, git, tests or process has none. Sort every requirement into one of three groups now:
-  - **On a screen:** a user can see or do it on one or more specific screens.
-  - **No screen:** no UI. Never force it onto a screen. Write it down as `no screen: <reason>` with a one-phrase reason (for example `no screen: checked by code review`).
-  - **Cross-cutting:** a user can see it, but it applies to every screen and is defined in one place. Write it down as `all screens: <where it is defined>` (for example `all screens: DESIGN.md colour roles and the wireframes theme toggle`). It is not a gap and not a forced mapping, and it is not repeated under each screen.
-  If you cannot tell which group, put it in no screen, mark it `borderline`, and say so in step 4.
+  - **On a screen:** a user can see or do it on one or more specific screens. A requirement whose acceptance check the user sees on the phone (a state, a message, cached or paged content) goes on the screen where it shows, even if it is about storage, paging or network.
+  - **No screen:** only for checks done by code review, build, tests or process. Never force it onto a screen. Write it down as `no screen: <reason>` with a one-phrase reason (for example `no screen: checked by code review`).
+  - **Cross-cutting:** only for the theme and app-wide rules. A user can see it, but it applies to every screen and is defined in one place. Write it down as `all screens: <where it is defined>` (for example `all screens: DESIGN.md colour roles and the wireframes theme toggle`). It is not a gap and not a forced mapping, and it is not repeated under each screen.
+  If you cannot tell which group, read its acceptance check. If the user sees a result on the phone, it goes on the screen where it shows. If it is still unclear, put it in no screen, mark it `borderline`, and say so in step 4.
 - **Use case ids:** the ids already used in the PRD and SPEC.md (for example `UC1`). Reuse them.
 - **Constraints:** any rule in CLAUDE.md or `docs/standards.md` about UI, strings, theming, permissions or states. These bind the files you write.
 
@@ -78,10 +78,11 @@ Read `references/design-template.md` first. Contents: one seed colour, the M3 co
 Copy `assets/wireframes-template.html` and fill it in. Rules:
 - **One self-contained file.** No fonts, images, scripts or stylesheets from the network. No `http://` or `https://` URL anywhere except in a comment. Inline CSS and inline JavaScript only. Use system font stacks. Draw placeholders with CSS or inline SVG.
 - **One phone per screen**, in the screen map order. Above each phone: the screen id, name and requirement ids.
-- **A state switcher on every phone**, with one button per row of that screen's state table, in table order. Switching shows exactly the text from EXPERIENCE.md for that state.
+- **A state switcher on every phone**, with one button per row of that screen's state table, in table order. Switching shows exactly the text from EXPERIENCE.md for that state. Write the buttons into the HTML, as the template does. Do not build them with JavaScript.
+- **A row marked `cannot occur: <reason>` still gets a `.state` block and a switcher button**, so the buttons equal the table rows. The block shows only that same `cannot occur: <reason>` text, copied from the row.
 - **A light/dark toggle** at the top of the page that switches every phone at once. Colours come from CSS variables named after the M3 roles, defined in `:root` for light and `[data-theme="dark"]` for dark.
 - **The app bar and the nav bar stay on every state.** Only the content area switches. A state that hides one sets `data-hides` on the state, and its row in EXPERIENCE.md says so.
-- **Taps follow the use cases.** Every tappable element has a `data-go` target naming a screen and a state, taken from a use case step. A tap switches to that screen and scrolls it into view, and the use case id is shown in a small label. Elements that no use case reaches are not tappable.
+- **Taps follow the use cases.** Every tappable element has a `data-go` target naming a screen and a state, taken from a use case step. A tap switches to that screen and scrolls it into view, and the use case id is shown in a small label. Elements that no use case reaches are not tappable: they are not a `<button>`, and they are not styled like one.
 - Targets at least 48dp (48px in the wireframe), `aria-label` on icon buttons, text that wraps at 200% zoom.
 - The file must work when opened from disk.
 
@@ -101,7 +102,7 @@ It gives an independent read and changes **no file**: do not write, edit, create
 
 1. If `docs/PRD.md` is missing, say so and stop. If any of the three UX files is missing, say which, score it 0 throughout and continue with the others.
 2. Read the PRD, SPEC.md, CLAUDE.md, the three UX files and `references/ux-rubric.md`.
-3. Score each rubric criterion 0, 1 or 2, quoting the line from the file that justifies the score. A score with no quote cannot be checked.
+3. Score each rubric criterion 0, 1 or 2, quoting the line from the file that justifies the score. A score with no quote cannot be checked. A quote must be copied from the files under review, the PRD, SPEC.md or CLAUDE.md, never from your own suggested fix.
 4. A requirement with no UI is listed as `no screen: <reason>` and a cross-cutting one as `all screens: <where it is defined>`. Neither is a gap. A no-UI requirement placed on a screen is a forced mapping and is scored as wrong. Report exactly four things, in this order:
    - **Verdict:** two sentences at most, with the total score.
    - **Top 3 fixes:** the three highest-value changes, in order, each naming the file and the id. Say the fix, do not apply it.

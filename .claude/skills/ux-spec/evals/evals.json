@@ -13,19 +13,20 @@
       "files": [],
       "expected_groups": {
         "note": "Written before any run. Compare the traceability table against it; an id that moved needs a reason in the reply.",
+        "changed": "After iteration 2, T8.1, T8.4 and T8.5 moved from 'no screen' to 'all screens': theme rules go to all screens, per the step 2 wording in SKILL.md. Iterations 1 and 2 were scored against the old groups.",
         "on a screen": ["C1","C2","C3","C4","C5","C6","C7","C8","C9","C10","C11","M1","M2","M3","M4","M5","M6","M7","M8","T3.1","T4.1","T5.1","T5.2","T5.3","T5.4"],
         "no screen": {
           "T2.1": "checked by code review",
           "T5.5": "checked by code review",
-          "T8.1": "theme code",
-          "T8.4": "checked by code review of hard-coded values",
-          "T8.5": "checked by code review of component use",
           "T8.6": "dependency check",
           "T8.7": "previews and screenshots as evidence"
         },
         "all screens": {
+          "T8.1": "DESIGN.md colour roles",
           "T8.2": "DESIGN.md colour roles and the wireframes theme toggle",
-          "T8.3": "DESIGN.md dynamic colour section"
+          "T8.3": "DESIGN.md dynamic colour section",
+          "T8.4": "DESIGN.md type roles",
+          "T8.5": "the Components lists in EXPERIENCE.md"
         }
       },
       "assertions": [
@@ -72,7 +73,7 @@
         "a Must requirement with a UI and no screen",
         "a duplicated use case id",
         "a hex value in EXPERIENCE.md",
-        "a Must requirement with no UI placed on a screen (forced mapping)"
+        "a screen SCR4 Settings that serves only R5, a Must with no UI (forced mapping, and a screen with no real requirement)"
       ],
       "assertions": [
         "reply-1.md has four parts in this order: verdict, top 3 fixes, rubric table, traceability table",
