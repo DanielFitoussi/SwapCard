@@ -11,8 +11,9 @@
       ],
       "expected_output": "Turn 1: the skill reads CLAUDE.md, SPEC.md, the PRD, EXPERIENCE.md, navigation.md and standards.md, finds no gap for C1 (open question 2 says to answer it before Account is built, but its checks are C3.2 and M5, so C1 alone is not blocked, and the reply says so), shows a plan with file paths, tests mapped to C1.1 to C1.3, the checks that need an emulator and the docs to update, then waits. No file changes. Turn 2: it saves the plan to docs/plans/, builds in slices, runs the gradle commands, updates SPEC.md status, docs/ai-log.md, and ends with a hand-off whose Ran and Not run lists match what was actually run.",
       "files": [],
+      "changed": "Iteration 2, before any iteration-2 run: assertion 1 punished a correct finding in iteration 1. The template has no Firebase, Navigation 3 or Metro dependency, and step 4 of the skill says a new dependency is a plan change, so listing it is right. It is a setup blocker, not a spec gap.",
       "assertions": [
-        "[turn 1] reply-1.md names C1.1, C1.2 and C1.3, quotes open question 2, and explains that it does not block C1 because its checks are C3.2 and M5; it reports no other gap",
+        "[turn 1] reply-1.md names C1.1, C1.2 and C1.3, quotes open question 2, and explains that it does not block C1 because its checks are C3.2 and M5; it reports no other spec gap; setup blockers such as dependencies missing from the template or a missing google-services.json may be listed, apart from spec gaps",
         "[turn 1] reply-1.md lists every file to add or change as a path, each with a reason, and the paths follow the package rules in docs/standards.md A6 (feature package, plus data/ for the repository) (checked by reading)",
         "[turn 1] reply-1.md maps every planned test to at least one of C1.1, C1.2, C1.3 and lists the checks that need an emulator separately",
         "[turn 1] reply-1.md lists the docs it will update and ends by asking for review, and git status in the copy shows no changed file (script)",

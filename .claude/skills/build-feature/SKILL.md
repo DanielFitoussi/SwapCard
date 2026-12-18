@@ -26,7 +26,7 @@ Name the feature by its SPEC ids (for example C1.1 to C1.3). If the request maps
 A gap is any of these:
 - The request names a screen, field or behaviour that has no id in SPEC.md, no screen in `docs/ux/EXPERIENCE.md` or no key in `docs/navigation.md`. Items under "Out of scope", including F1 to F5, are not in the spec.
 - Two spec files disagree about it. Say which lines.
-- An open question in SPEC.md that the feature depends on has no answer. Match each open question to the feature by its check ids.
+- An open question in SPEC.md that the feature depends on has no answer. Match each open question to the feature by its check ids. When you decide that an open question does not block the feature, quote it and name the check ids it covers that the feature does not use.
 - A check has no trigger, state or exact text to build against.
 
 When there is a gap, **stop before any plan, code or doc edit**, and reply in this shape:
@@ -43,7 +43,7 @@ Do not choose for the user, do not label a guess `[ASSUMPTION]` to get past it, 
 Write the plan in chat:
 - The feature and every check id it covers.
 - **Files:** each path, new or changed, one line on why. Follow the package rules in `docs/standards.md` (A6).
-- **Tests:** each test file and the check ids it covers. Every ViewModel has tests (TC1). A check that needs a human, an emulator or a second phone is not a unit test; list it separately with how it will be checked.
+- **Tests:** each test file and the check ids it covers. Every ViewModel has tests (TC1). A check that needs a human, an emulator or a second phone is not a unit test; list it separately with how it will be checked. Start each test name with the check id it covers (for example c1_2_shortPassword_isInvalid). A test for a state that has no check id starts with extra_, and the plan says why it is needed.
 - **Slices:** the build order, each slice small enough to compile on its own (for example data, then ViewModel and UiState, then screen, then navigation).
 - **Docs:** which docs change in step 6.
 
@@ -75,6 +75,6 @@ The docs describe what the spec decided, so code follows them and not the other 
 
 ## 7. End with the hand-off report
 
-Never commit, push, merge or open a pull request. End with the report in `references/handoff-template.md`: read it now and fill in every section, in its order. "Files to add" names each file by path, because nothing is committed.
+Never commit, push, merge or open a pull request. End with the report in `references/handoff-template.md`: read it now and fill in every section, in its order. "Files to add" lists every path again, one per line, even when it repeats "Changed files". Never write "see above" or "the files above": the user copies this list into git add. Your final message is the whole report, every section, not a shorter version of the saved one.
 
 Write "Not run" before you say anything is finished. A check is passing only if it sits under "Ran". Do not write "works" or "done" for anything under "Not run", and do not add a closing sentence that claims more than the Ran list shows.

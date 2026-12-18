@@ -21,7 +21,7 @@ Fill in every section, in this order. Write a section as "none" when it is empty
 - <path>
 
 **Files to add** (by name, nothing is committed)
-- <path>
+- <path> (one line per file, even if it repeats Changed files)
 
 **For REVIEW_LOG.md**
 - <what you got wrong and fixed, or "nothing">
