@@ -40,7 +40,7 @@ Do not choose for the user, do not label a guess `[ASSUMPTION]` to get past it, 
 
 ## 3. Plan, then wait
 
-Write the plan in chat:
+Plan first, as llms.txt point 9 requires. In the main session, write the plan in plan mode; if the session is not in plan mode, ask the user to switch to it. In a subagent, write the plan in your reply and stop. The plan has:
 - The feature and every check id it covers.
 - **Files:** each path, new or changed, one line on why. Follow the package rules in `docs/standards.md` (A6).
 - **Tests:** each test file and the check ids it covers. Every ViewModel has tests (TC1). A check that needs a human, an emulator or a second phone is not a unit test; list it separately with how it will be checked. Start each test name with the check id it covers (for example c1_2_shortPassword_isInvalid). A test for a state that has no check id starts with extra_, and the plan says why it is needed.
@@ -50,6 +50,8 @@ Write the plan in chat:
 Ask the user to review it and wait. If the plan asks the user questions, an approval that does not answer them is not an answer: ask them again before you build, and never use your own recommendation as the answer. After the user approves or corrects it, save the corrected plan to `docs/plans/<ids>-<short-name>.md`, because SPEC.md "Done means" asks for it there. The saved plan is the whole plan: every file, test and slice, with the user's corrections. Never save a pointer to the hand-off instead.
 
 ## 4. Build in small steps
+
+Build only on a feature branch, as llms.txt point 9 requires. If git branch --show-current prints main, stop and ask the user to create one; do not create or switch branches yourself.
 
 For each slice: write the code and its tests together, then run `.\gradlew.bat test` and `.\gradlew.bat assembleDebug`, and fix what breaks before the next slice. Read the screen's state table in `docs/ux/EXPERIENCE.md` and use its text exactly.
 
