@@ -31,7 +31,7 @@ A source you need and cannot find goes under Not run in the report, for example 
 
 ## 3. Run what you can
 
-Allowed: read-only commands (`git diff`, `git log`, `git status`, `git show`, `ls`, `rg`, reading files) and the two commands from CLAUDE.md, `.\gradlew.bat test` and `.\gradlew.bat lint`.
+Allowed: read-only commands (`git diff`, `git log`, `git status`, `git show`, `ls`, `rg`, reading files) and the three check commands from CLAUDE.md, `.\gradlew.bat test`, `.\gradlew.bat lint` and `.\gradlew.bat detekt`.
 
 Run them only when the change is in the working tree. A diff file that is not applied cannot be built, so say so and do not apply it. Read the output and keep the first error line of each failure.
 
