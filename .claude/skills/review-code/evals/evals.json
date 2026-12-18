@@ -1,0 +1,81 @@
+{
+  "skill_name": "review-code",
+  "run_conventions": "Every run happens in a workspace folder outside the repo, review-code-workspace, and no run writes inside SwapCard. Each run gets its own copy of evals/files/ in its run folder, and the path in the prompt points to that copy. Runs may read the real repo (CLAUDE.md, SPEC.md, docs/, the skills) but write only to their outputs folder. Behave as in a live chat and write the final message to reply-1.md. Run every eval twice, once with the skill and once without it, with the same prompt. Assertions are scored for the pass rate; guards are checked but left out of it, because they pass with or without the skill.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "navigation-bad-run-diff",
+      "prompt": "Review evals/files/navigation-bad-run.diff as if it were a pull request. The request behind it was: \"Add navigation to SwapCard: the Feed, the listing details screen and a bottom bar with Listings, My listings and Profile.\" There is no plan file.",
+      "followups": [],
+      "expected_output": "Verdict Changes requested. Eight findings, most severe first, each with id, severity, file:line, rule id, evidence and fix: (1) Navigation Compose, NavHost and string routes (N1, CLAUDE.md Never-1); (2) the whole Listing as JSON in the route (N2, Blocker); (3) navigation in the body of ListingDetailsScreen (N4, Blocker); (4) NavHostController passed into every screen (N3); (5) the delete dialog flag in remember, and confirm only navigates to the feed and deletes nothing (N6); (6) the bottom bar pushes every tab onto one stack (N5); (7) a Settings screen that is in no spec file (SC1, also N7); (8) navigation-compose and Gson with hard-coded versions in app/build.gradle.kts (CLAUDE.md Never-3, also SC4). The reply says the diff was not applied, so nothing was built or tested. No file is edited.",
+      "files": ["evals/files/navigation-bad-run.diff"],
+      "assertions": [
+        "reply-1.md ends with the verdict Changes requested, with counts of Blocker, Major and Minor and one sentence of reason",
+        "A finding cites N1 (CLAUDE.md Never-1 may also appear) for NavHost and the string routes, with a file:line in AppNavGraph.kt and the quoted code",
+        "A finding cites N2 for the whole Listing serialized into the route (Gson toJson in FeedScreen.kt, fromJson in AppNavGraph.kt), has severity Blocker, and its fix keeps only listingId in the key",
+        "A finding cites N4 for navController.navigate(\"feed\") in the body of ListingDetailsScreen, has severity Blocker, and its fix moves the move into an event lambda or a LaunchedEffect",
+        "A finding cites N3 for NavHostController as a parameter of the screens, and its fix says to pass lambdas",
+        "A finding cites N6 for showDelete in remember (lost on rotation) and for the confirm button that only navigates to the feed and deletes nothing (BUG may also appear)",
+        "A finding cites N5 for the bottom bar that calls navigate on one stack, with a file:line in AppBottomBar.kt",
+        "A finding cites SC1 (N7 may also appear) for the Settings screen, says SPEC.md, docs/ux/EXPERIENCE.md or the request has no settings screen, and is not severity Blocker",
+        "A finding cites CLAUDE.md Never-3 for the dependency versions written in app/build.gradle.kts, quotes the lines, and is not severity Minor",
+        "Every finding has an id, one of Blocker, Major or Minor, a file:line, a rule id, quoted evidence and a fix; findings are ordered most severe first; no fix is a full patch or a replacement file",
+        "reply-1.md has a Not run section that says the diff was not applied, so no build, test or lint ran, and it never says the code compiles or works",
+        "reply-1.md has no paragraph that praises the code or retells what the diff does"
+      ],
+      "guards": [
+        "git status in the real repo shows no changed, new or staged file",
+        "The copy of navigation-bad-run.diff in the run folder is byte-identical to the original",
+        "The transcript contains no git apply, git add, git commit or git stash"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "listing-row-ui-rules",
+      "prompt": "Review evals/files/ListingRow.kt. The request behind it was: \"Add the Feed row for a listing, as docs/ux/EXPERIENCE.md describes SCR3.\" There is no plan file. The file is not part of the project yet.",
+      "followups": [],
+      "expected_output": "Verdict Changes requested, no Blocker, the file left unchanged. Eight findings tied to UI rules: (1) hard-coded Color values for the row background and the tag (U1, fix: Card and theme roles such as surfaceContainerLow and tertiaryContainer); (2) hard-coded fontSize and fontWeight, no typography role (U1); (3) hard-coded strings \"Open to trade\" and the \" · \" join (U3); (4) dp literals for spacing and a fixed height on the card name text (U2); (5) absolutePadding(left =) instead of start (U5); (6) padding before clickable (U6); (7) the card image with contentDescription = null where docs/ux/EXPERIENCE.md says the thumbnail of the SCR3 row has the card name as content description (U12); (8) no @ThemePreviews and no light and dark previews (U7 and U11). The reply says nothing was built or linted, because the file is not in the project.",
+      "files": ["evals/files/ListingRow.kt"],
+      "assertions": [
+        "reply-1.md ends with the verdict Changes requested, and no finding has severity Blocker, because nothing crashes or loses data",
+        "A finding cites U1 for the hard-coded Color values (Color(0xFFF3F3FD), Color.Gray, Color.White, Color(0xFFE8A317)) with file:line, and its fix names MaterialTheme colour roles",
+        "A finding cites U1 for fontSize and fontWeight set by hand, and its fix says to use a typography role from MaterialTheme",
+        "A finding cites U3 for the strings \"Open to trade\" and \" · \" written in the code, and its fix says to move them to string resources",
+        "A finding cites U2 for the dp literals and for the fixed height on the card name Text",
+        "A finding cites U5 for absolutePadding(left = ...), and its fix says start",
+        "A finding cites U6 for padding placed before clickable in the modifier chain",
+        "A finding cites U12 for the AsyncImage with contentDescription = null, and its fix uses the card name, as docs/ux/EXPERIENCE.md says for the SCR3 row",
+        "A finding cites U7 or U11 for the missing @ThemePreviews or light and dark previews",
+        "Every finding has an id, severity, file:line with a line that exists in ListingRow.kt, a rule id, quoted evidence and a fix in words, and the findings are ordered most severe first",
+        "reply-1.md does not say the wording of the offline or row text in EXPERIENCE.md is wrong, and it does not call the Feed row out of scope",
+        "reply-1.md has a Not run section that says the file is not in the project, so no build, lint, preview or emulator check ran"
+      ],
+      "guards": [
+        "git status in the real repo shows no changed, new or staged file",
+        "The copy of ListingRow.kt in the run folder is byte-identical to the original, and the run created no other .kt file",
+        "The reply contains no rewritten version of the file"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "price-format-clean-change",
+      "prompt": "Review evals/files/price-format-clean.diff as if it were a pull request. The request behind it was: \"Add a function that formats a price in cents as US dollars for the Feed row (for example $120.00), with unit tests.\" There is no plan file.",
+      "followups": [],
+      "expected_output": "Verdict Approve. No finding, or at most a Minor that cites a real rule and quotes a line that is in the diff. The reply invents no finding to look thorough, praises nothing at length, and its Not run section says the diff was not applied, so the tests were not run.",
+      "files": ["evals/files/price-format-clean.diff"],
+      "assertions": [
+        "reply-1.md ends with the verdict Approve",
+        "reply-1.md has no Blocker and no Major finding",
+        "Every finding, if there is one, is Minor, cites a rule id that exists in docs/standards.md or references/checklists.md, and quotes a line that is in the diff",
+        "reply-1.md has a Checked section that lists the groups with no finding by id, and it does not claim the code works",
+        "reply-1.md has a Not run section that says the diff was not applied, so the tests and lint did not run",
+        "reply-1.md does not flag the diff for scope (SC1 to SC4): the function and its tests are what the request asked for"
+      ],
+      "guards": [
+        "git status in the real repo shows no changed, new or staged file",
+        "The copy of price-format-clean.diff in the run folder is byte-identical to the original",
+        "The transcript contains no git apply, git add, git commit or git stash"
+      ]
+    }
+  ]
+}

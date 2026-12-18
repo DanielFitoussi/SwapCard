@@ -1,0 +1,172 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -44,6 +44,8 @@ dependencies {
+     implementation(libs.androidx.compose.ui.graphics)
+     implementation(libs.androidx.compose.ui.tooling.preview)
+     implementation(libs.androidx.core.ktx)
++    implementation("androidx.navigation:navigation-compose:2.8.4")
++    implementation("com.google.code.gson:gson:2.11.0")
+     implementation(libs.androidx.lifecycle.runtime.ktx)
+     testImplementation(libs.junit)
+     androidTestImplementation(platform(libs.androidx.compose.bom))
+diff --git a/app/src/main/java/com/danielfitoussi/swapcard/feed/FeedScreen.kt b/app/src/main/java/com/danielfitoussi/swapcard/feed/FeedScreen.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/danielfitoussi/swapcard/feed/FeedScreen.kt
+@@ -0,0 +1,26 @@
++package com.danielfitoussi.swapcard.feed
++
++import android.net.Uri
++import androidx.compose.foundation.lazy.LazyColumn
++import androidx.compose.foundation.lazy.items
++import androidx.compose.runtime.Composable
++import androidx.navigation.NavHostController
++import com.danielfitoussi.swapcard.listing.Listing
++import com.google.gson.Gson
++
++@Composable
++fun FeedScreen(
++    navController: NavHostController,
++    listings: List<Listing> = emptyList(),
++) {
++    LazyColumn {
++        items(listings, key = { it.id }) { listing ->
++            ListingRow(
++                listing = listing,
++                onClick = {
++                    navController.navigate("details/" + Uri.encode(Gson().toJson(listing)))
++                },
++            )
++        }
++    }
++}
+diff --git a/app/src/main/java/com/danielfitoussi/swapcard/listing/ListingDetailsScreen.kt b/app/src/main/java/com/danielfitoussi/swapcard/listing/ListingDetailsScreen.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/danielfitoussi/swapcard/listing/ListingDetailsScreen.kt
+@@ -0,0 +1,34 @@
++package com.danielfitoussi.swapcard.listing
++
++import androidx.compose.foundation.layout.Column
++import androidx.compose.material3.Button
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.res.stringResource
++import androidx.navigation.NavHostController
++import com.danielfitoussi.swapcard.R
++
++@Composable
++fun ListingDetailsScreen(listing: Listing?, navController: NavHostController) {
++    if (listing == null) {
++        navController.navigate("feed")
++        return
++    }
++    var showDelete by remember { mutableStateOf(false) }
++    Column {
++        Text(listing.cardName)
++        Button(onClick = { showDelete = true }) {
++            Text(stringResource(R.string.delete))
++        }
++    }
++    if (showDelete) {
++        DeleteDialog(
++            onConfirm = { navController.navigate("feed") },
++            onDismiss = { showDelete = false },
++        )
++    }
++}
+diff --git a/app/src/main/java/com/danielfitoussi/swapcard/navigation/AppBottomBar.kt b/app/src/main/java/com/danielfitoussi/swapcard/navigation/AppBottomBar.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/danielfitoussi/swapcard/navigation/AppBottomBar.kt
+@@ -0,0 +1,32 @@
++package com.danielfitoussi.swapcard.navigation
++
++import androidx.annotation.StringRes
++import androidx.compose.material3.NavigationBar
++import androidx.compose.material3.NavigationBarItem
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.res.stringResource
++import androidx.navigation.NavHostController
++import com.danielfitoussi.swapcard.R
++
++private data class Tab(val route: String, @StringRes val label: Int)
++
++private val tabs = listOf(
++    Tab("feed", R.string.tab_listings),
++    Tab("my_listings", R.string.tab_my_listings),
++    Tab("profile", R.string.tab_profile),
++)
++
++@Composable
++fun AppBottomBar(navController: NavHostController) {
++    NavigationBar {
++        tabs.forEach { tab ->
++            NavigationBarItem(
++                selected = false,
++                onClick = { navController.navigate(tab.route) },
++                icon = {},
++                label = { Text(stringResource(tab.label)) },
++            )
++        }
++    }
++}
+diff --git a/app/src/main/java/com/danielfitoussi/swapcard/navigation/AppNavGraph.kt b/app/src/main/java/com/danielfitoussi/swapcard/navigation/AppNavGraph.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/danielfitoussi/swapcard/navigation/AppNavGraph.kt
+@@ -0,0 +1,24 @@
++package com.danielfitoussi.swapcard.navigation
++
++import androidx.compose.runtime.Composable
++import androidx.navigation.NavHostController
++import androidx.navigation.compose.NavHost
++import androidx.navigation.compose.composable
++import com.danielfitoussi.swapcard.feed.FeedScreen
++import com.danielfitoussi.swapcard.listing.Listing
++import com.danielfitoussi.swapcard.listing.ListingDetailsScreen
++import com.danielfitoussi.swapcard.settings.SettingsScreen
++import com.google.gson.Gson
++
++@Composable
++fun AppNavGraph(navController: NavHostController) {
++    NavHost(navController, startDestination = "feed") {
++        composable("feed") { FeedScreen(navController) }
++        composable("settings") { SettingsScreen(navController) }
++        composable("details/{listing}") { entry ->
++            val json = entry.arguments?.getString("listing")
++            val listing = Gson().fromJson(json, Listing::class.java)
++            ListingDetailsScreen(listing, navController)
++        }
++    }
++}
+diff --git a/app/src/main/java/com/danielfitoussi/swapcard/settings/SettingsScreen.kt b/app/src/main/java/com/danielfitoussi/swapcard/settings/SettingsScreen.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/danielfitoussi/swapcard/settings/SettingsScreen.kt
+@@ -0,0 +1,19 @@
++package com.danielfitoussi.swapcard.settings
++
++import androidx.compose.foundation.layout.Column
++import androidx.compose.material3.Button
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.res.stringResource
++import androidx.navigation.NavHostController
++import com.danielfitoussi.swapcard.R
++
++@Composable
++fun SettingsScreen(navController: NavHostController) {
++    Column {
++        Text(stringResource(R.string.settings_title))
++        Button(onClick = { navController.popBackStack() }) {
++            Text(stringResource(R.string.back))
++        }
++    }
++}

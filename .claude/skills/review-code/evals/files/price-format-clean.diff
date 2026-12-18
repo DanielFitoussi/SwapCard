@@ -1,0 +1,47 @@
+diff --git a/app/src/main/java/com/danielfitoussi/swapcard/feed/PriceFormat.kt b/app/src/main/java/com/danielfitoussi/swapcard/feed/PriceFormat.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/java/com/danielfitoussi/swapcard/feed/PriceFormat.kt
+@@ -0,0 +1,10 @@
++package com.danielfitoussi.swapcard.feed
++
++import java.math.BigDecimal
++import java.text.NumberFormat
++import java.util.Locale
++
++fun formatUsd(cents: Long): String {
++    val dollars = BigDecimal.valueOf(cents, 2)
++    return NumberFormat.getCurrencyInstance(Locale.US).format(dollars)
++}
+diff --git a/app/src/test/java/com/danielfitoussi/swapcard/feed/PriceFormatTest.kt b/app/src/test/java/com/danielfitoussi/swapcard/feed/PriceFormatTest.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/test/java/com/danielfitoussi/swapcard/feed/PriceFormatTest.kt
+@@ -0,0 +1,27 @@
++package com.danielfitoussi.swapcard.feed
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++class PriceFormatTest {
++
++    @Test
++    fun m6_1_12000Cents_isShownAs120Dollars() {
++        assertEquals("$120.00", formatUsd(12_000))
++    }
++
++    @Test
++    fun m6_1_450Cents_keepsTheTrailingZero() {
++        assertEquals("$4.50", formatUsd(450))
++    }
++
++    @Test
++    fun m6_1_zeroCents_isShownAsZeroDollars() {
++        assertEquals("$0.00", formatUsd(0))
++    }
++
++    @Test
++    fun m6_1_largePrice_hasThousandsSeparator() {
++        assertEquals("$10,000.00", formatUsd(1_000_000))
++    }
++}
