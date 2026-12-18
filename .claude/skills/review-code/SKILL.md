@@ -48,7 +48,7 @@ Open `references/checklists.md` and go through every group the change touches. D
 - Evidence is the code quoted from the change, plus what it does in one clause.
 - The fix is in words, in one or two sentences. Do not write the patch: the builder does that.
 - Severity:
-  - **Blocker**: the change is wrong, crashes or loses data. Use it for nothing else.
+  - **Blocker**: the change is wrong, crashes or loses data. Use it for nothing else. Navigation in the body (N4) is a Blocker: it runs on every recomposition and can loop.
   - **Major**: it breaks a rule or the spec but runs and loses nothing.
   - **Minor**: tidiness the rules ask for.
 - Most severe first. No praise and no summary of what the code does.

@@ -141,3 +141,17 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: eval 1, iteration 2.
 - Fix: skill steps 3 and 4.
 - Rule: the saved plan is the whole plan, and any change from it is reported.
+
+## 21 · Navigation in the body rated Major (step 2.7)
+- Generated: the review rated navController.navigate("feed") in the body of ListingDetailsScreen as Major.
+- Why wrong: it runs on every recomposition, can loop and throws the user off the screen, so the change is wrong, not only against a rule.
+- Found by: eval 1, iteration 1.
+- Fix: SKILL.md step 5.
+- Rule: navigation in the body is a Blocker.
+
+## 22 · An eval that punished a correct split (step 2.7)
+- Generated: eval 1 assertion 6 asked for one finding for showDelete in remember and for the confirm button.
+- Why wrong: they are two root causes, and the skill says one finding per root cause, so a correct review failed.
+- Found by: grading iteration 1.
+- Fix: assertion 6 reworded, with the reason in "changed".
+- Rule: an assertion must agree with the skill it tests.
