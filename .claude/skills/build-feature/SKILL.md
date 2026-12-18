@@ -1,0 +1,80 @@
+---
+name: build-feature
+description: SwapCard's procedure for building a feature from the docs. It reads CLAUDE.md and the spec, checks the spec for gaps, plans files and tests, builds in small steps, runs the tests, updates the docs and ends with a hand-off report that separates what was run from what was not. Use whenever the user asks to build, implement, add, code, continue or "do" a feature, screen, ViewModel, repository or SPEC item (for example "build C1", "do the feed", "add a screen for X", "implement Profile"), even if they name no file and never say "feature". Also use when the request may ask for something the spec does not contain, because the first job is to find that out. Not for writing or changing the PRD, SPEC.md, the UX files or the navigation graph, and not for code review or CI.
+---
+
+# build-feature
+
+Builds one feature from the docs, so that the code matches what the spec says and the report says only what was seen. Two things go wrong when an agent builds from a vague request: it fills a spec gap with a guess, and it reports "done" for checks it never ran. The steps below stop both.
+
+The rules for code, UI, tests and navigation live in `CLAUDE.md`, `docs/standards.md` and `docs/navigation.md`. This skill points to them and does not repeat them. When the task touches navigation code, also use the `navigation3` skill.
+
+## 1. Read
+
+Read, in this order:
+1. `CLAUDE.md`: the stack, the commands, Never, Done means.
+2. `SPEC.md`: the feature's section and every check id in it, "Out of scope", "Done means (for a feature)" and "Open questions".
+3. `docs/PRD.md`: the requirements behind those ids. If it disagrees with SPEC.md, the PRD wins (SPEC.md says so).
+4. `docs/ux/EXPERIENCE.md`: the screens, their state tables and the exact UI text. `docs/ux/DESIGN.md` only if the feature touches the theme.
+5. `docs/navigation.md`: the keys and the moves for these screens.
+6. `docs/standards.md`: cite rules by id in the plan.
+
+Name the feature by its SPEC ids (for example C1.1 to C1.3). If the request maps to no id, that is a gap (step 2).
+
+## 2. Look for a gap, and stop on one
+
+A gap is any of these:
+- The request names a screen, field or behaviour that has no id in SPEC.md, no screen in `docs/ux/EXPERIENCE.md` or no key in `docs/navigation.md`. Items under "Out of scope", including F1 to F5, are not in the spec.
+- Two spec files disagree about it. Say which lines.
+- An open question in SPEC.md that the feature depends on has no answer. Match each open question to the feature by its check ids.
+- A check has no trigger, state or exact text to build against.
+
+When there is a gap, **stop before any plan, code or doc edit**, and reply in this shape:
+- **Gap:** one sentence.
+- **Evidence:** the file and the id or line, quoted, and the files you checked that do not have it.
+- **Not blocked:** the part of the request the spec does cover, if any.
+- **Options:** two or three, one line each, with the one you recommend.
+- Then ask which one, and wait.
+
+Do not choose for the user, do not label a guess `[ASSUMPTION]` to get past it, and do not edit the spec files to make the request fit. Those files hold the user's decisions, and a guess here becomes code that is expensive to undo. A gap that shows up in the middle of a build gets the same treatment: finish the current slice, stop, and report it with the build state.
+
+## 3. Plan, then wait
+
+Write the plan in chat:
+- The feature and every check id it covers.
+- **Files:** each path, new or changed, one line on why. Follow the package rules in `docs/standards.md` (A6).
+- **Tests:** each test file and the check ids it covers. Every ViewModel has tests (TC1). A check that needs a human, an emulator or a second phone is not a unit test; list it separately with how it will be checked.
+- **Slices:** the build order, each slice small enough to compile on its own (for example data, then ViewModel and UiState, then screen, then navigation).
+- **Docs:** which docs change in step 6.
+
+Ask the user to review it and wait. After the user approves or corrects it, save the corrected plan to `docs/plans/<ids>-<short-name>.md`, because SPEC.md "Done means" asks for it there.
+
+## 4. Build in small steps
+
+For each slice: write the code and its tests together, then run `.\gradlew.bat test` and `.\gradlew.bat assembleDebug`, and fix what breaks before the next slice. Read the screen's state table in `docs/ux/EXPERIENCE.md` and use its text exactly.
+
+Stay inside the plan. If a file not in the plan is needed, add it to the plan and list it in the hand-off. If a new dependency is needed, it is a plan change: stop and ask.
+
+Once the logic is in, show that its tests can fail: break one line of the logic, run the tests, see them fail, restore the line, run again. Do this for the core logic of each ViewModel, not for every test. If you skip it, it goes under "Not run".
+
+A file that exists only on the user's machine and is kept out of git (for example `google-services.json`) is a blocker to report. Never create or fake it.
+
+## 5. Verify
+
+Run, with the commands from CLAUDE.md: `.\gradlew.bat test`, `.\gradlew.bat assembleDebug` and `.\gradlew.bat lint`. Read the output. A failure is fixed or reported with its first error line, never summarized as "mostly passing".
+
+The emulator checks count as run only if you drove an emulator yourself and saw the result. Take it check by check, by id.
+
+## 6. Update the docs
+
+The docs describe what the spec decided, so code follows them and not the other way round. Never edit a doc to match code you wrote, because that hides a gap. What you update:
+- `SPEC.md`: the status word of the feature (the "not started" in its heading), and only to what the hand-off supports. Do not reword a check.
+- `docs/navigation.md`, `docs/ux/*`, `docs/PRD.md`: only a fact the build settled that the doc says is open, and say so in the hand-off. If the build needs the doc to say something different, that is a gap: stop.
+- `docs/ai-log.md`: one new row with the same columns as the rows above it, the date in the same format, the user's main prompt quoted exactly or marked as a summary, and the files built in the Result column. Leave the commit hash out: nothing is committed yet. If the user did not give the step or session name, write `(to fill)` there and say so in the hand-off.
+- `REVIEW_LOG.md` is the user's. Do not edit it. Put what you got wrong and corrected in the hand-off, so the user can log it.
+
+## 7. End with the hand-off report
+
+Never commit, push, merge or open a pull request. End with the report in `references/handoff-template.md`: read it now and fill in every section, in its order. "Files to add" names each file by path, because nothing is committed.
+
+Write "Not run" before you say anything is finished. A check is passing only if it sits under "Ran". Do not write "works" or "done" for anything under "Not run", and do not add a closing sentence that claims more than the Ran list shows.

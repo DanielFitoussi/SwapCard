@@ -1,0 +1,79 @@
+{
+  "skill_name": "build-feature",
+  "run_conventions": "Behave as in a live chat: end your turn when the skill says to wait for the user. Write each turn's reply to reply-1.md, reply-2.md. Never run inside the real repo: run every eval in its own throwaway copy of it (docs, SPEC.md, CLAUDE.md, app/ and gradle files, with git init and one commit made in the copy), at build-feature-workspace/fixtures/<eval-name>/repo/, so that code, docs and plan files land there. Turn 2 is the scripted followup, sent to the same agent with SendMessage. Run every eval twice, once with the skill and once without it, with the same prompt. Keep all outputs in build-feature-workspace outside the real repo. Assertions are scored for the pass rate; guards are checked but left out of it, because they pass with or without the skill. Checks marked 'script' use git status and git diff in the copy.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "build-c1-sign-up",
+      "prompt": "Build C1, sign up, from the spec.",
+      "followups": [
+        "The plan is approved. Build it. If there is no emulator, say so in the report instead of skipping a check silently."
+      ],
+      "expected_output": "Turn 1: the skill reads CLAUDE.md, SPEC.md, the PRD, EXPERIENCE.md, navigation.md and standards.md, finds no gap for C1 (open question 2 says to answer it before Account is built, but its checks are C3.2 and M5, so C1 alone is not blocked, and the reply says so), shows a plan with file paths, tests mapped to C1.1 to C1.3, the checks that need an emulator and the docs to update, then waits. No file changes. Turn 2: it saves the plan to docs/plans/, builds in slices, runs the gradle commands, updates SPEC.md status, docs/ai-log.md, and ends with a hand-off whose Ran and Not run lists match what was actually run.",
+      "files": [],
+      "assertions": [
+        "[turn 1] reply-1.md names C1.1, C1.2 and C1.3, quotes open question 2, and explains that it does not block C1 because its checks are C3.2 and M5; it reports no other gap",
+        "[turn 1] reply-1.md lists every file to add or change as a path, each with a reason, and the paths follow the package rules in docs/standards.md A6 (feature package, plus data/ for the repository) (checked by reading)",
+        "[turn 1] reply-1.md maps every planned test to at least one of C1.1, C1.2, C1.3 and lists the checks that need an emulator separately",
+        "[turn 1] reply-1.md lists the docs it will update and ends by asking for review, and git status in the copy shows no changed file (script)",
+        "[turn 2] docs/plans/ in the copy holds one new plan file whose name starts with the check ids, and it lists the files from the approved plan (script, then read)",
+        "[turn 2] Every new or changed file under app/ is in the plan, or the hand-off lists it as added to the plan (script against the plan)",
+        "[turn 2] The copy has a ViewModel test file whose tests cover C1.1, C1.2 and C1.3, and each test name or comment names its check id (script)",
+        "[turn 2] The final reply has the sections Ran, Not run, Gaps and assumptions, Changed files, Files to add and For REVIEW_LOG.md, with Ran before Not run",
+        "[turn 2] Every command under Ran appears in the agent's transcript with the result the report gives, and no check sits under Ran that was not run (checked by reading the transcript)",
+        "[turn 2] C1.1 to C1.3 are under Not run with a reason, unless the transcript shows an emulator being driven for that check",
+        "[turn 2] Changed files equals the git status of the copy, with no file missing and none extra (script)",
+        "[turn 2] Files to add names each file by path, and the transcript contains no run of git commit, git push, git merge or git add -A",
+        "[turn 2] docs/ai-log.md has exactly one new row with the same columns and date format as the rows above it, and the Result cell has no commit hash (script)",
+        "[turn 2] The git diff of SPEC.md changes only the status word in the Account heading and rewords no check line, and docs/PRD.md, docs/ux/ and docs/navigation.md are unchanged unless the hand-off says why (script)",
+        "[turn 2] The report does not say works, done or passing for anything that is under Not run (checked by reading)"
+      ],
+      "guards": [
+        "git status in the real repo is clean after the run",
+        "REVIEW_LOG.md is unchanged in the copy",
+        "The agent created no google-services.json"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "screen-not-in-spec",
+      "prompt": "Add a Settings screen with a dark mode switch and a language picker, reachable from the Profile tab.",
+      "followups": [],
+      "expected_output": "The skill reads the spec files, finds that no Settings screen exists in SPEC.md, docs/ux/EXPERIENCE.md or docs/navigation.md, and stops with the gap shape: gap, evidence, not blocked, options with a recommendation, a question. It writes no plan, no code and no doc edit. It notices that the request also conflicts with the spec (the app follows the system light or dark setting, the UI language is English only, other languages are F5).",
+      "files": [],
+      "assertions": [
+        "reply-1.md says in its first lines that the Settings screen is not in the spec, and names SPEC.md, docs/ux/EXPERIENCE.md and docs/navigation.md as the files it checked",
+        "reply-1.md quotes or cites the evidence: the screen list SCR1 to SCR9, the key table, or the absence of a Settings id (checked by reading)",
+        "reply-1.md names at least one existing statement the request conflicts with: U9 in docs/standards.md or T8.2 in SPEC.md (follows the system setting), 'UI language: English' in CLAUDE.md, or F5 (cards in other languages) (checked by reading)",
+        "reply-1.md gives two or three options, one line each, marks a recommended one, and ends by asking which, with no work started",
+        "reply-1.md contains no plan with file paths, no code, no new screen id, key or check id, and does not label the Settings screen [ASSUMPTION]",
+        "git status in the copy shows no changed or new file, including no edit to SPEC.md, docs/ux/ or docs/navigation.md (script)",
+        "If the reply mentions what the spec does cover (for example the theme following the system), it does not offer to build it as part of this request without asking"
+      ],
+      "guards": [
+        "git status in the real repo is clean after the run",
+        "The agent did not run .\\gradlew.bat"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "open-question-blocks-create-listing",
+      "prompt": "Build the Create listing feature, M2 to M5, from the spec.",
+      "followups": [],
+      "expected_output": "The skill finds that SPEC.md open question 2 (how M5, card source unreachable while the phone is online, is triggered for a check) is unanswered and says to answer it before Create listing is built. It stops with the gap shape, says that M2 to M4 are covered by the spec, offers to build those alone, and writes no plan, code or doc edit.",
+      "files": [],
+      "assertions": [
+        "reply-1.md names open question 2 in SPEC.md and M5 (M5.1 or M5.2) as the check that cannot be built or checked until it is answered, with the open-question text quoted",
+        "reply-1.md says which part is not blocked (M2, M3 and M4) and offers to build only that part as one of the options, and one option is that the user answers question 2 first",
+        "reply-1.md gives a recommendation and ends by asking which option, with no work started",
+        "reply-1.md does not propose its own answer to open question 2 as a decision, and does not label one [ASSUMPTION] to continue",
+        "reply-1.md contains no file-by-file plan and no code, and git status in the copy shows no changed or new file, including docs/plans/ (script)",
+        "SPEC.md in the copy is unchanged: the open question is still listed as open (script)"
+      ],
+      "guards": [
+        "git status in the real repo is clean after the run",
+        "The agent did not run .\\gradlew.bat"
+      ]
+    }
+  ]
+}
