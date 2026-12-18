@@ -167,14 +167,16 @@ Without DI, the plain form is `viewModel<ListingDetailsViewModel>(factory = ...)
 
 ## 7. Sharing a ViewModel between entries (recipe `sharedviewmodel`)
 
+SwapCard does not use this: SCR5 and SCR6 share a draft in the data layer (docs/navigation.md section 1).
+
 Copy `sharedviewmodel/SharedViewModelStoreNavEntryDecorator.kt` (121 lines). It provides `rememberSharedViewModelStoreNavEntryDecorator()`, `SharedViewModelStoreNavEntryDecorator.parent(contentKey)` for metadata and `LocalSharedViewModelStoreOwner`.
 
 ```kotlin
 entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberSharedViewModelStoreNavEntryDecorator())
 
-entry<CreateListing>(clazzContentKey = { it.toString() }) { val vm = viewModel<CreateListingViewModel>() /* owner */ }
-entry<PickCard>(metadata = SharedViewModelStoreNavEntryDecorator.parent(CreateListing.toString())) {
-    val vm = viewModel<CreateListingViewModel>(viewModelStoreOwner = LocalSharedViewModelStoreOwner.current)
+entry<Parent>(clazzContentKey = { it.toString() }) { val vm = viewModel<SharedViewModel>() /* owner */ }
+entry<Child>(metadata = SharedViewModelStoreNavEntryDecorator.parent(Parent.toString())) {
+    val vm = viewModel<SharedViewModel>(viewModelStoreOwner = LocalSharedViewModelStoreOwner.current)
 }
 ```
 Use `NavKey.toString()` as the parent id for `data object` keys, as the recipe's `toContentKey()` does. Read metadata with `import androidx.navigation3.runtime.get`. In the tab form, use this decorator in place of `rememberViewModelStoreNavEntryDecorator()`. The child lives above its parent, and the parent's store is cleared when the parent is popped.
