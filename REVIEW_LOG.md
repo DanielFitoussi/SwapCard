@@ -169,3 +169,10 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: checking every cited line against the new files.
 - Fix: none yet; if it happens again in stage 3, review-code gets a line on counting from the hunk header (llms.txt point 10).
 - Rule: a cited line is checked, not trusted.
+
+## 25 · A final newline in the wrong format (step 2.10)
+- Generated: the agent added the missing final newline to five files as CRLF, while the files use LF.
+- Why wrong: one file with mixed line endings shows a change on a line nobody edited, and detekt and git see two formats.
+- Found by: the agent itself, with git ls-files --eol, before the commit.
+- Fix: the newline was written as LF in all five files.
+- Rule: match a file's existing line endings before adding a line.
