@@ -15,7 +15,7 @@ MVVM and UDF: one UiState per screen, data through a repository. Details are in 
 - Build: `.\gradlew.bat assembleDebug`
 - Test: `.\gradlew.bat test`
 - Lint: `.\gradlew.bat lint`
-- detekt: set up with CI in stage 3 (docs/standards.md TC2).
+- detekt: `.\gradlew.bat detekt` (rules: detekt defaults plus config/detekt/detekt.yml).
 
 ## Never
 - Use Navigation Compose, Material 2, XML layouts, Fragments or AppCompat.
@@ -28,7 +28,7 @@ MVVM and UDF: one UiState per screen, data through a repository. Details are in 
 Verify what you write. Build it and check it. Do not claim it works until you have.
 
 ## Done means
-It builds, you ran it on the emulator, tests pass, and you listed every file you changed. No PR or CI yet. Add them here when CI exists.
+It builds, you ran it on the emulator, tests pass, and you listed every file you changed. CI (.github/workflows/ci.yml) runs detekt, the build, the tests and lint on every push to main and every pull request; it must be green. Pull requests and main protection start in stage 3.
 
 ## When unsure
 Ask. Do not guess. Check `SPEC.md` first, then `docs/standards.md`.

@@ -61,7 +61,7 @@ Source: lecture 5.
 Source: llms.txt points 9 and 10.
 
 - **TC1** Every ViewModel has unit tests.
-- **TC2** detekt runs in CI, once CI is set up.
+- **TC2** detekt runs in CI (.github/workflows/ci.yml) and must pass.
 
 ## Navigation
 
