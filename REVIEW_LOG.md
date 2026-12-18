@@ -120,3 +120,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: checking it against the Navigation 3 guide and nav3-recipes 1.2.0 in step 2.5.
 - Fix: the navigation3 skill states the right forms; section 5 is corrected separately.
 - Rule: library facts come from the source, not from memory.
+
+## 18 · A hand-off list the user cannot copy (step 2.6)
+- Generated: "Files to add" said "every new path above, plus the changed files above" instead of listing paths.
+- Why wrong: the user copies this list into git add, and "above" is not a path.
+- Found by: eval 1, iteration 1.
+- Fix: skill step 7 and the template (29f68e5).
+- Rule: a list the user copies into git add names every path.
+
+## 19 · The agent answered its own questions (step 2.6)
+- Generated: after "The plan is approved", it took its own recommended answers to its four planning questions.
+- Why wrong: the questions were the user's to answer, so the build rested on the agent's choices.
+- Found by: eval 1, iteration 2.
+- Fix: skill step 3.
+- Rule: an approval that does not answer a question is not an answer.
+
+## 20 · Plan saved as a stub, files moved from the plan (step 2.6)
+- Generated: docs/plans held a pointer to the hand-off, and the sign-up files moved from ui/signup/ to signup/ without a note.
+- Why wrong: a plan that points elsewhere cannot be reviewed or compared with the build, and a moved file the report does not mention is a change nobody approved.
+- Found by: eval 1, iteration 2.
+- Fix: skill steps 3 and 4.
+- Rule: the saved plan is the whole plan, and any change from it is reported.

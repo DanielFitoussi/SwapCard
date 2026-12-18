@@ -26,7 +26,7 @@ Name the feature by its SPEC ids (for example C1.1 to C1.3). If the request maps
 A gap is any of these:
 - The request names a screen, field or behaviour that has no id in SPEC.md, no screen in `docs/ux/EXPERIENCE.md` or no key in `docs/navigation.md`. Items under "Out of scope", including F1 to F5, are not in the spec.
 - Two spec files disagree about it. Say which lines.
-- An open question in SPEC.md that the feature depends on has no answer. Match each open question to the feature by its check ids. When you decide that an open question does not block the feature, quote it and name the check ids it covers that the feature does not use.
+- An open question in SPEC.md that the feature depends on has no answer. Match each open question to the feature by its check ids. When you decide that an open question does not block the feature, copy its sentence word for word inside quotation marks, then name the check ids it covers that the feature does not use. A paraphrase is not a quote.
 - A check has no trigger, state or exact text to build against.
 
 When there is a gap, **stop before any plan, code or doc edit**, and reply in this shape:
@@ -47,13 +47,13 @@ Write the plan in chat:
 - **Slices:** the build order, each slice small enough to compile on its own (for example data, then ViewModel and UiState, then screen, then navigation).
 - **Docs:** which docs change in step 6.
 
-Ask the user to review it and wait. After the user approves or corrects it, save the corrected plan to `docs/plans/<ids>-<short-name>.md`, because SPEC.md "Done means" asks for it there.
+Ask the user to review it and wait. If the plan asks the user questions, an approval that does not answer them is not an answer: ask them again before you build, and never use your own recommendation as the answer. After the user approves or corrects it, save the corrected plan to `docs/plans/<ids>-<short-name>.md`, because SPEC.md "Done means" asks for it there. The saved plan is the whole plan: every file, test and slice, with the user's corrections. Never save a pointer to the hand-off instead.
 
 ## 4. Build in small steps
 
 For each slice: write the code and its tests together, then run `.\gradlew.bat test` and `.\gradlew.bat assembleDebug`, and fix what breaks before the next slice. Read the screen's state table in `docs/ux/EXPERIENCE.md` and use its text exactly.
 
-Stay inside the plan. If a file not in the plan is needed, add it to the plan and list it in the hand-off. If a new dependency is needed, it is a plan change: stop and ask.
+Stay inside the plan. If a file not in the plan is needed, add it to the plan and list it in the hand-off. A file in a different folder or under a different name than the plan is a plan change too: list it in the hand-off. If a new dependency is needed, it is a plan change: stop and ask.
 
 Once the logic is in, show that its tests can fail: break one line of the logic, run the tests, see them fail, restore the line, run again. Do this for the core logic of each ViewModel, not for every test. If you skip it, it goes under "Not run".
 
