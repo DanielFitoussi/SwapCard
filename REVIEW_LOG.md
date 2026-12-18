@@ -162,3 +162,10 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: reading the draft before saving it.
 - Fix: the third bullet builds on an approved plan with its answers, or on findings named by id, changing only what they ask.
 - Rule: a rule in an agent is checked against every task its description accepts.
+
+## 24 · Line numbers off in a review (step 2.9)
+- Generated: R6 cited PickCardUiState.kt:16 for results, and R5 cited PickCardUiState.kt:3-8 for SearchStatus.
+- Why wrong: the field is on line 15 and SearchStatus on lines 5 to 10, so whoever opens the cited line lands next to the code, not on it.
+- Found by: checking every cited line against the new files.
+- Fix: none yet; if it happens again in stage 3, review-code gets a line on counting from the hunk header (llms.txt point 10).
+- Rule: a cited line is checked, not trusted.
