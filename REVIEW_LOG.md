@@ -155,3 +155,10 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: grading iteration 1.
 - Fix: assertion 6 reworded, with the reason in "changed".
 - Rule: an assertion must agree with the skill it tests.
+
+## 23 · A builder that could not apply review fixes (step 2.8)
+- Generated: the first builder.md draft said "Build only when the task you were given contains a plan that is already approved".
+- Why wrong: review fixes come as finding ids with no plan, and the description says the builder applies them, so the agent would stop on every fix.
+- Found by: reading the draft before saving it.
+- Fix: the third bullet builds on an approved plan with its answers, or on findings named by id, changing only what they ask.
+- Rule: a rule in an agent is checked against every task its description accepts.
