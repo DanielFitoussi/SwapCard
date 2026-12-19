@@ -1,0 +1,157 @@
+package com.danielfitoussi.swapcard.navigation
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import com.danielfitoussi.swapcard.R
+import com.danielfitoussi.swapcard.auth.LoginEvent
+import com.danielfitoussi.swapcard.auth.LoginScreen
+import com.danielfitoussi.swapcard.auth.SignUpScreen
+import com.danielfitoussi.swapcard.createlisting.CreateListingEvent
+import com.danielfitoussi.swapcard.createlisting.CreateListingScreen
+import com.danielfitoussi.swapcard.editlisting.EditListingScreen
+import com.danielfitoussi.swapcard.feed.FeedEvent
+import com.danielfitoussi.swapcard.feed.FeedScreen
+import com.danielfitoussi.swapcard.listingdetails.ListingDetailsScreen
+import com.danielfitoussi.swapcard.mylistings.MyListingsEvent
+import com.danielfitoussi.swapcard.mylistings.MyListingsScreen
+import com.danielfitoussi.swapcard.pickcard.PickCardScreen
+import com.danielfitoussi.swapcard.profile.ProfileScreen
+import com.danielfitoussi.swapcard.ui.PreviewSurface
+import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
+
+// Temporary: stands for the tapped listing until the screens show real listings.
+private const val TEMPORARY_LISTING_ID = "temporary-listing"
+
+@Composable
+fun SwapCardApp() {
+    val state = rememberNavigationState()
+    val navigator = remember(state) { Navigator(state) }
+    val provider = entryProvider<NavKey> {
+        loggedOutEntries(navigator)
+        tabEntries(navigator)
+        listingEntries(navigator)
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            if (state.showsNavigationBar) {
+                SwapCardNavigationBar(selected = state.currentTab, onSelect = navigator::navigate)
+            }
+        }
+    ) { innerPadding ->
+        NavDisplay(
+            entries = state.toDecoratedEntries(provider),
+            onBack = { navigator.goBack() },
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+        )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.loggedOutEntries(navigator: Navigator) {
+    entry<Login> {
+        LoginScreen(onEvent = { event ->
+            when (event) {
+                LoginEvent.LogIn -> navigator.showLoggedIn()
+                LoginEvent.CreateAccount -> navigator.navigate(SignUp)
+            }
+        })
+    }
+    entry<SignUp> {
+        SignUpScreen(onEvent = { navigator.showLoggedIn() })
+    }
+}
+
+private fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator) {
+    entry<Feed> {
+        FeedScreen(onEvent = { event ->
+            when (event) {
+                FeedEvent.CreateListing -> navigator.navigate(CreateListing)
+                FeedEvent.OpenListing -> navigator.navigate(ListingDetails(TEMPORARY_LISTING_ID))
+            }
+        })
+    }
+    entry<MyListings> {
+        MyListingsScreen(onEvent = { event ->
+            when (event) {
+                MyListingsEvent.CreateListing -> navigator.navigate(CreateListing)
+                MyListingsEvent.OpenListing -> navigator.navigate(ListingDetails(TEMPORARY_LISTING_ID))
+                MyListingsEvent.Edit -> navigator.navigate(EditListing(TEMPORARY_LISTING_ID))
+            }
+        })
+    }
+    entry<Profile> {
+        ProfileScreen(onEvent = { navigator.showLoggedOut() })
+    }
+}
+
+private fun EntryProviderScope<NavKey>.listingEntries(navigator: Navigator) {
+    entry<ListingDetails> { key ->
+        ListingDetailsScreen(
+            listingId = key.listingId,
+            onEvent = { navigator.navigate(EditListing(key.listingId)) }
+        )
+    }
+    entry<CreateListing> {
+        CreateListingScreen(onEvent = { event ->
+            when (event) {
+                CreateListingEvent.ChooseCard -> navigator.navigate(PickCard)
+                CreateListingEvent.Publish -> navigator.showMyListings()
+            }
+        })
+    }
+    entry<PickCard> {
+        PickCardScreen(onEvent = { navigator.goBack() })
+    }
+    entry<EditListing> { key ->
+        EditListingScreen(listingId = key.listingId)
+    }
+}
+
+private data class TabItem(val key: NavKey, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
+
+private val TabItems = listOf(
+    TabItem(Feed, R.string.nav_listings, R.drawable.ic_listings),
+    TabItem(MyListings, R.string.nav_my_listings, R.drawable.ic_my_listings),
+    TabItem(Profile, R.string.nav_profile, R.drawable.ic_profile)
+)
+
+@Composable
+private fun SwapCardNavigationBar(selected: NavKey, onSelect: (NavKey) -> Unit) {
+    NavigationBar {
+        TabItems.forEach { item ->
+            NavigationBarItem(
+                selected = item.key == selected,
+                onClick = { onSelect(item.key) },
+                // The label under the icon names the item.
+                icon = { Icon(painter = painterResource(item.icon), contentDescription = null) },
+                label = { Text(text = stringResource(item.label)) }
+            )
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun SwapCardNavigationBarPreview() {
+    PreviewSurface { SwapCardNavigationBar(selected = Feed, onSelect = {}) }
+}

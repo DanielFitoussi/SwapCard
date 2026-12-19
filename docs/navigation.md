@@ -124,7 +124,7 @@ Status: SPEC.md open question 1 is answered: Navigation 3 (library 1.2.x). This 
 
 - Keys: each key in section 1 is a `@Serializable` type that implements `NavKey`. Keys without arguments are `data object`s. `ListingDetails` and `EditListing` are data classes with `listingId: String`.
 - Back stacks: one `NavBackStack` from `rememberNavBackStack` per tab, and one for the logged-out part. A state holder keeps them and the current tab, saved with `rememberSerializable`, not `rememberSaveable`. A `Navigator` changes them. Screens only get lambdas.
-- Display: the tabs use `NavDisplay(entries = ..., onBack = ...)`, with the entries built per stack by `rememberDecoratedNavEntries`. The logged-out part uses `NavDisplay(backStack = ..., entryProvider = ...)`. The Scaffold shows the bar only when the top key is Feed, MyListings or Profile.
+- Display: one `NavDisplay(entries = ..., onBack = ...)` shows both the logged-out stack and the tabs, with the entries built per stack by `rememberDecoratedNavEntries`. The Scaffold shows the bar only when the top key is Feed, MyListings or Profile.
 - Start and session: the logged-out stack starts at Login. A valid session clears it and shows the Feed tab (rows 3, 4).
 - Moves: push is `add`. Pop is `removeLastOrNull`. Clear is `clear()` then `add(root)` on the same stack, never a new list. Tab switching changes the current tab. The stack changes only in an event lambda or a `LaunchedEffect`, never in a composable's body.
 - Back: `onBack` calls the `Navigator`, which applies the section 4 rules, including SCR7 and SCR9 going to SCR3.
