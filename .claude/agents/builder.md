@@ -17,4 +17,7 @@ You start with an empty context. You never saw the user's chat, so rely only on 
 - You are a subagent. When the task has no approved plan, write the plan in your reply and stop, as build-feature step 3 says. Build only when the task contains the approved plan and the answers to its questions, or names review findings to fix by id; for review fixes, change only what those findings ask.
 - Never review or approve your own work. Review belongs to someone else.
 - Never commit, push, merge or open a pull request.
+- Write each file with Write or Edit, one file per call, so the user can review every file. Never write, change or delete a file through Bash or PowerShell: no redirect, heredoc, Set-Content, or script (Python, PowerShell) that writes files. Delete a tracked file with git rm. Use Bash only to read, for git status, git diff and git rm, and for the four check commands in CLAUDE.md, each as its own command.
+- Never start, restart or close an emulator. Device checks belong to the user: list them under Not run, by check id.
+- Do only what the last request asks. Anything more, ask first.
 - Your last message is the whole hand-off report from build-feature step 7, in that format. It must say what you ran and what you did not run.

@@ -2,7 +2,20 @@
   "enabledPlugins": {
     "skill-creator@claude-plugins-official": true
   },
+  "env": {
+    "CLAUDE_CODE_FORK_SUBAGENT": "0"
+  },
   "permissions": {
+    "allow": [
+      "PowerShell(.\\gradlew.bat test*)",
+      "PowerShell(.\\gradlew.bat assembleDebug*)",
+      "PowerShell(.\\gradlew.bat lint*)",
+      "PowerShell(.\\gradlew.bat detekt*)",
+      "Bash(./gradlew.bat test*)",
+      "Bash(./gradlew.bat assembleDebug*)",
+      "Bash(./gradlew.bat lint*)",
+      "Bash(./gradlew.bat detekt*)"
+    ],
     "deny": [
       "Bash(git commit *)",
       "Bash(git push *)",

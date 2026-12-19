@@ -50,7 +50,7 @@ Library facts below come from the sources, and `docs/navigation.md` section 5 wa
 
 ## NavDisplay and entryProvider
 
-There are two `NavDisplay` overloads. Pick by how many stacks you have:
+There are two `NavDisplay` overloads. SwapCard uses one `NavDisplay` with `entries` for both the logged-out stack and the tabs (docs/navigation.md section 5). The other overload is only for an app with a single stack:
 
 - One stack (the logged-out part): `NavDisplay(backStack = stack, onBack = { stack.removeLastOrNull() }, entryProvider = entryProvider { ... })`.
 - Several stacks (the tabs): `NavDisplay(entries = state.toDecoratedEntries(entryProvider), onBack = { navigator.goBack() })`. There is no `entryProvider` parameter here, because the entries are already built. The `entryProvider` goes into `rememberDecoratedNavEntries` for each stack, as docs/navigation.md section 5 says.
