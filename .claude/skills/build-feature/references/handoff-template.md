@@ -7,7 +7,6 @@ Fill in every section, in this order. Write a section as "none" when it is empty
 
 **Ran** (commands and checks you ran in this session, with the result you saw)
 - <command>: <result, with counts, or the first error line>
-- <check id>: <what you saw on the emulator>
 
 **Not run** (each with the reason)
 - <emulator or two-phone checks, by id>
@@ -25,4 +24,10 @@ Fill in every section, in this order. Write a section as "none" when it is empty
 
 **For REVIEW_LOG.md**
 - <what you got wrong and fixed, or "nothing">
+
+**Before the commit (the user)**
+- Emulator checks by id, from Not run.
+- Screenshots in docs/screenshots/ when a screen changed (SPEC T8.7).
+- The For REVIEW_LOG.md items above, added to REVIEW_LOG.md.
+- After the merge: the commit hash in the docs/ai-log.md row.
 ```

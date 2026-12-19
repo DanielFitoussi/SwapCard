@@ -207,14 +207,21 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 
 ## 30 · A script that writes many files (steps 3.1 and 3.2)
 - Generated: in 3.2 the builder edited three build files through a Python heredoc, then tried one Python script that wrote 15 files, deleted two, changed strings.xml, MainActivity, navigation.md and ai-log, and ran the checks (like gen_theme.py in 3.1).
-- Why wrong: builder.md says "Bash never writes a file"; the user cannot review 15 files in one prompt, and the parser cut strings.xml short.
+- Why wrong: builder.md had no rule against it (only reviewer.md says Bash never writes a file); the user cannot review 15 files in one prompt, and the parser cut strings.xml short.
 - Found by: the user, at the permission prompt ("Parser aborted").
-- Fix: the user chose No; one file per Write or Edit, deletes through git rm, checks as a separate command. builder.md gets a stronger rule after 3.2.
+- Fix: the user chose No; one file per Write or Edit, deletes through git rm, checks as a separate command. In step 3.2b builder.md got the rule: Write or Edit only, one file per call, no script, deletes through git rm.
 - Rule: one file per Write or Edit, never a script that writes files.
 
 ## 31 · Background run against the request (step 3.2)
 - Generated: the request said "Run the builder in the foreground", and it ran in the background.
 - Why wrong: permission prompts of a background agent can be skipped when the user switches windows, and one edit was skipped this way.
 - Found by: the user.
-- Fix: none yet; checked again when builder.md is changed after 3.2.
+- Fix: in step 3.2b settings.json sets CLAUDE_CODE_FORK_SUBAGENT to 0, so the session can wait for a subagent (Claude Code subagent docs).
 - Rule: a request about how the agent runs is followed or answered, not ignored.
+
+## 32 · A rule quoted that did not exist (step 3.2b)
+- Generated: entry 30 said builder.md has the rule "Bash never writes a file".
+- Why wrong: the rule is only in reviewer.md. The builder had no such rule, which is why it tried a script twice.
+- Found by: reading builder.md before changing it.
+- Fix: entry 30 corrected, and the rule added to builder.md.
+- Rule: a quote from a file is checked in the file, not taken from a log.
