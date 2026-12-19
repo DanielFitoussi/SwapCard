@@ -7,6 +7,7 @@ This is a solo project, with approval for a solo submission, so the team-of-3 it
 Kotlin, Jetpack Compose with Material 3, Navigation 3 (SPEC.md open question 1, answered), ViewModel and StateFlow, Room, Ktor, Metro for DI, Firebase Authentication, Coil for images only. Use only what the course taught. Versions live only in `gradle/libs.versions.toml`.
 
 UI language: English.
+The UI is English only and always left-to-right (supportsRtl="false"), with no Hebrew previews.
 
 ## Architecture
 MVVM and UDF: one UiState per screen, data through a repository. Details are in `docs/standards.md`.

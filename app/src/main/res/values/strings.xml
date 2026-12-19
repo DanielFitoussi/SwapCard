@@ -1,22 +1,31 @@
 <resources>
     <string name="app_name">SwapCard</string>
 
-    <!-- Theme sample, a temporary screen until step 3.2 -->
-    <string name="theme_sample_primary">Primary</string>
-    <string name="theme_sample_primary_container">Primary container</string>
-    <string name="theme_sample_secondary_container">Secondary container</string>
-    <string name="theme_sample_tertiary_container">Tertiary container</string>
-    <string name="theme_sample_error_container">Error container</string>
-    <string name="theme_sample_surface_container">Surface container</string>
-    <string name="theme_sample_headline_small">Headline small</string>
-    <string name="theme_sample_title_large">Title large</string>
-    <string name="theme_sample_title_medium">Title medium</string>
-    <string name="theme_sample_body_large">Body large</string>
-    <string name="theme_sample_body_medium">Body medium</string>
-    <string name="theme_sample_label_large">Label large</string>
-    <string name="theme_sample_shape_extra_small">Extra small corners</string>
-    <string name="theme_sample_shape_small">Small corners</string>
-    <string name="theme_sample_shape_medium">Medium corners</string>
-    <string name="theme_sample_shape_large">Large corners</string>
-    <string name="theme_sample_shape_extra_large">Extra large corners</string>
+    <!-- Navigation bar -->
+    <string name="nav_listings">Listings</string>
+    <string name="nav_my_listings">My listings</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Screen titles (docs/ux/EXPERIENCE.md) -->
+    <string name="screen_login_title">Log in to SwapCard</string>
+    <string name="screen_sign_up_title">Sign up</string>
+    <string name="screen_feed_title">Listings</string>
+    <string name="screen_listing_details_title">Listing</string>
+    <string name="screen_create_listing_title">New listing</string>
+    <string name="screen_pick_card_title">Choose card</string>
+    <string name="screen_my_listings_title">My listings</string>
+    <string name="screen_edit_listing_title">Edit listing</string>
+    <string name="screen_profile_title">Profile</string>
+
+    <!-- Temporary placeholder content, removed step by step (docs/plans/T3-navigation-shell.md) -->
+    <string name="placeholder_listing_id">Listing id: %1$s</string>
+    <string name="temporary_log_in">Temporary: log in</string>
+    <string name="temporary_create_account">Temporary: create account</string>
+    <string name="temporary_log_out">Temporary: log out</string>
+    <string name="temporary_create_listing">Temporary: create listing</string>
+    <string name="temporary_open_listing">Temporary: open listing</string>
+    <string name="temporary_edit">Temporary: edit</string>
+    <string name="temporary_choose_card">Temporary: choose card</string>
+    <string name="temporary_publish">Temporary: publish</string>
+    <string name="temporary_use_this_card">Temporary: use this card</string>
 </resources>

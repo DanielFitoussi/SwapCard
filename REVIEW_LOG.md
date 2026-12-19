@@ -176,3 +176,45 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the agent itself, with git ls-files --eol, before the commit.
 - Fix: the newline was written as LF in all five files.
 - Rule: match a file's existing line endings before adding a line.
+
+## 26 · Expected and actual swapped (step 3.1)
+- Generated: assertEquals in TypeAndShapeTest.kt line 20 had the actual value first and the expected value second.
+- Why wrong: the test still passes, but when it fails the message says the opposite of what happened.
+- Found by: the reviewer, as a note outside the rules.
+- Fix: the builder swapped the arguments; test passed 6/6.
+- Rule: in assertEquals the expected value comes first.
+
+## 27 · A file the plan did not list (step 3.1)
+- Generated: ThemeSampleItems.kt, split from ThemeSample.kt because detekt limits the number of functions in a file.
+- Why wrong: a file outside the approved plan is a change nobody approved, even when a linter forces it.
+- Found by: the builder's own report.
+- Fix: reported in the hand-off and accepted; both files were deleted in step 3.2.
+- Rule: a file added to satisfy a linter is reported as a change from the plan.
+
+## 28 · An emulator start nobody asked for (step 3.1)
+- Generated: the builder tried to start the emulator again when the last request only asked to close it.
+- Why wrong: it does more than the request asks, and the emulator had just crashed Gradle for memory.
+- Found by: the builder's own report.
+- Fix: the user did not approve it; device checks moved to the user in Android Studio, and the 3.2 request said "Do not start an emulator".
+- Rule: an agent does only what the last request asks; anything more is asked first.
+
+## 29 · Merged without Review 2 and screenshots (step 3.1)
+- Generated: step 3.1 went to merge without the user's Review 2 with the course checklist (loop step 9) and without docs/screenshots (SPEC T8.7).
+- Why wrong: both are written in the feature loop and in SPEC, so the step was called done when it was not.
+- Found by: the check the user asked for before step 3.2.
+- Fix: docs/screenshots (light, dark, dynamic) and Review 2 come with the 3.2 pull request.
+- Rule: before a merge, walk the 11 loop steps and the SPEC evidence line by line.
+
+## 30 · A script that writes many files (steps 3.1 and 3.2)
+- Generated: in 3.2 the builder edited three build files through a Python heredoc, then tried one Python script that wrote 15 files, deleted two, changed strings.xml, MainActivity, navigation.md and ai-log, and ran the checks (like gen_theme.py in 3.1).
+- Why wrong: builder.md says "Bash never writes a file"; the user cannot review 15 files in one prompt, and the parser cut strings.xml short.
+- Found by: the user, at the permission prompt ("Parser aborted").
+- Fix: the user chose No; one file per Write or Edit, deletes through git rm, checks as a separate command. builder.md gets a stronger rule after 3.2.
+- Rule: one file per Write or Edit, never a script that writes files.
+
+## 31 · Background run against the request (step 3.2)
+- Generated: the request said "Run the builder in the foreground", and it ran in the background.
+- Why wrong: permission prompts of a background agent can be skipped when the user switches windows, and one edit was skipped this way.
+- Found by: the user.
+- Fix: none yet; checked again when builder.md is changed after 3.2.
+- Rule: a request about how the agent runs is followed or answered, not ignored.
