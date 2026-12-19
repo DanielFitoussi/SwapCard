@@ -28,7 +28,8 @@ MVVM and UDF: one UiState per screen, data through a repository. Details are in 
 Verify what you write. Build it and check it. Do not claim it works until you have.
 
 ## Done means
-It builds, you ran it on the emulator, tests pass, and you listed every file you changed. CI (.github/workflows/ci.yml) runs detekt, the build, the tests and lint on every push to main and every pull request; it must be green. Pull requests and main protection start in stage 3.
+It builds, you ran it on the emulator, tests pass, and you listed every file you changed. CI (.github/workflows/ci.yml) runs detekt, the build, the tests and lint on every push to main and every pull request; it must be green.
+main is protected: every change goes through a pull request, and it merges only when CI is green.
 
 ## When unsure
 Ask. Do not guess. Check `SPEC.md` first, then `docs/standards.md`.
