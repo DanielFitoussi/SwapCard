@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">SwapCard</string>
+
+    <!-- Theme sample, a temporary screen until step 3.2 -->
+    <string name="theme_sample_primary">Primary</string>
+    <string name="theme_sample_primary_container">Primary container</string>
+    <string name="theme_sample_secondary_container">Secondary container</string>
+    <string name="theme_sample_tertiary_container">Tertiary container</string>
+    <string name="theme_sample_error_container">Error container</string>
+    <string name="theme_sample_surface_container">Surface container</string>
+    <string name="theme_sample_headline_small">Headline small</string>
+    <string name="theme_sample_title_large">Title large</string>
+    <string name="theme_sample_title_medium">Title medium</string>
+    <string name="theme_sample_body_large">Body large</string>
+    <string name="theme_sample_body_medium">Body medium</string>
+    <string name="theme_sample_label_large">Label large</string>
+    <string name="theme_sample_shape_extra_small">Extra small corners</string>
+    <string name="theme_sample_shape_small">Small corners</string>
+    <string name="theme_sample_shape_medium">Medium corners</string>
+    <string name="theme_sample_shape_large">Large corners</string>
+    <string name="theme_sample_shape_extra_large">Extra large corners</string>
 </resources>

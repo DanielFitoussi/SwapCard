@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- The launch window in dark mode, so the app does not flash white at startup. -->
+    <style name="Theme.SwapCard" parent="android:Theme.Material.NoActionBar" />
+</resources>
