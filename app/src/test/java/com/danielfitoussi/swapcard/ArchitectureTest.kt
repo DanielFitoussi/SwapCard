@@ -16,7 +16,7 @@ class ArchitectureTest {
     private val featurePackages = setOf(
         "auth", "createlisting", "editlisting", "feed", "listingdetails", "mylistings", "pickcard", "profile",
     )
-    private val layers = setOf("domain", "data", "di", "navigation", "ui")
+    private val layers = setOf("domain", "data", "di", "listingtext", "navigation", "ui")
 
     private class Source(val path: String, text: String) {
         val name = path.substringAfterLast('/')
@@ -112,7 +112,12 @@ class ArchitectureTest {
         forbid("A7 data", { it.layer == "data" }) { it.startsWith("androidx.compose.") || it.isUiPackage() }
         forbid("A7 navigation", { it.layer == "navigation" }) { it.startsWith("$APP.data.") }
         forbid("A7 ui", { it.layer == "ui" }) {
-            it.startsWithAny("$APP.domain.", "$APP.data.") || it.appPackage() in featurePackages
+            it.startsWithAny("$APP.domain.", "$APP.data.", "$APP.listingtext.") || it.appPackage() in featurePackages
+        }
+        // Of the app, only domain/, ui/ and the string ids.
+        forbid("A7 listingtext", { it.layer == "listingtext" }) {
+            it.startsWithAny(*outside) ||
+                it.startsWith("$APP.") && it != "$APP.R" && !it.startsWithAny("$APP.domain.", "$APP.ui.")
         }
     }
 
@@ -171,5 +176,6 @@ class ArchitectureTest {
 
     private fun String.appPackage() = if (startsWith("$APP.")) removePrefix("$APP.").substringBefore('.') else null
 
-    private fun String.isUiPackage() = appPackage().let { it in featurePackages || it == "ui" || it == "navigation" }
+    private fun String.isUiPackage() =
+        appPackage().let { it in featurePackages || it in setOf("listingtext", "navigation", "ui") }
 }

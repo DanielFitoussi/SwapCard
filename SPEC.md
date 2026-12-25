@@ -94,7 +94,7 @@ Covers M7, M8.
 - M8.2 I open a listing whose version has no TCGplayer price and see "no market price".
 - M8.3 I open a listing while the card source is unreachable and see "market price unavailable".
 
-### My listings (Must, not started)
+### My listings (Must, in progress)
 Covers C5, C6, C7.
 
 **C5. My own listings**
