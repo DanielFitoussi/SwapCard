@@ -1,0 +1,1657 @@
+# Lecture 7: Architecture and standards
+
+> Lecture 7 of 11. Mobile Application Development (681180), Colman College, 2026-27 Fall semester. Lecturer: Tal Zion. Android with Jetpack Compose and agentic development with Claude Code. This file is the full lecture deck as text, for coding agents: every slide in order with its on-slide text (code, prompts, tables) and the lecturer's spoken script from the speaker notes.
+
+How to use it: give this file to your agent (for example, put it in your project and say "Read llms.txt, then answer my questions about this lecture"). Ask it to explain a slide, to quiz you, or to connect the lecture to your own code. The slides and the PDF stay the reference; if the agent's answer and a slide disagree, trust the slide and ask in class.
+
+## Acts
+
+- Open (slides 1-4): The warm-up, last week's habit and the plan for today.
+- 01 Ladder (slides 5-16): Seven ways to arrange the same four jobs. Each one fixes what hurt in the one before.
+- 02 ViewModel (slides 17-29): The one object that survives a rotation. One state comes out, one door leads in.
+- 03 Layers (slides 30-38): One home for the data, and one place that builds the objects. Every screen agrees.
+- 04 Clean (slides 39-49): The rule moves to the middle, and every arrow points at it.
+- 05 Context (slides 50-68): Write the decisions where your agent reads them, and let the machine check what it can.
+- Close (slides 69-70): Your to-do list, the next lecture and the PDF.
+
+## Slides
+
+### Act: Open
+
+#### Slide 1: Lecture 7: Architecture and standards
+
+On the slide:
+
+```text
+Lecture 7
+Architecture
+and standards.
+Mobile Application Development
+Tal Zion · Colman College
+```
+
+Lecturer: Welcome back. Today is about where code goes. On the right is the whole lecture in one loop: the same four cubes, state, rule, data and build, first all inside one screen, then moved out one at a time until the rule sits in the middle and everything else is around it. That is the first half: architecture, from one big screen up to Clean Architecture. The second half is about your agent. An agent writes code that fits the project it can see, and it cannot see decisions you keep in your head. So we write them down: a short CLAUDE.md, standards with ids, decision records, and two checks that never get tired.
+
+#### Slide 2: Where does “Mark as returned” go?
+
+On the slide:
+
+```text
+Warm-up · 1 minute
+Backpack
+Found
+Library, desk 4
+Reported by you
+Mark as returned
+The rule
+Only the person who reported an item can mark it returned, and only once.
+A
+In the button’s onClick
+B
+In the ViewModel
+C
+In the repository
+D
+In a class of its own
+Vote now. Same question again before the second break: we count who moved.
+```
+
+Lecturer: Warm-up, one minute. The class app gets one new button on your own items: Mark as returned. The rule is on the slide: only the person who reported an item can mark it, and only once. Where do you write that rule? A, in the button’s onClick. B, in the ViewModel. C, in the repository. D, in a class of its own. Vote with your hands, and write the four numbers on the board. I am not giving the answer now. All four work: you can ship any of them today. The question is what happens next month, when a second screen needs the same rule, or when the data moves to a server. We vote again before the second break and see who moved.
+
+#### Slide 3: Review habit #7
+
+On the slide:
+
+```text
+Last time → today
+Habit #6 · every change the agent makes
+Who wrote it, and who checked it?
+Never the same context.
+What did it run, what did it only claim?
+Evidence, not confidence.
+What does Back do now?
+Write the stack down.
+Habit #7 · every file you review
+Which layer is this file in?
+Say it before you read the code.
+What does it import?
+The first lines show every arrow.
+Which rule does that break?
+Name the id: A1 to A8.
+```
+
+Lecturer: Last week’s habit was three questions for every change an agent makes: who wrote it and who checked it, what did it run and what did it only claim, and what does Back do now. Ask one team what their reviewer found this week, one sentence. Today adds three questions for every file you review, and you ask them before you read the code. Which layer is this file in? Look at the folder. What does it import? The first lines of a Kotlin file are a list of everything it depends on, so you can see the architecture without reading a single function. And which rule does that break? By the end of today every rule has an id, so a review comment can be two characters long.
+
+#### Slide 4: From one big screen to a clean core
+
+On the slide:
+
+```text
+Today
+01 | The ladder | One screen, MVC, MVP, MVVM, UDF: move one job at a time
+02 | The ViewModel | What survives, one state out, one door in · Checkpoint 1
+03 | Layers | One repository, and someone who builds the objects
+04 | Clean Architecture | The rule in the middle, every arrow inward · Checkpoint 2
+05 | Context and standards | Decisions your agent can read · Checkpoint 3
+You leave with
+Four jobs, and a home for each one
+A ViewModel you can draw
+Tests that need no phone
+An arrow that points inward
+CLAUDE.md in 50 lines, standards with ids
+Two checks that never get tired
+```
+
+Lecturer: The plan. Act one, the ladder: we take one screen that does everything and move one job out of it at a time, and at every step you see what got better and what still hurts. Act two, the ViewModel, which is where that ladder lands on Android: what survives, what comes out, what goes in. Checkpoint one, then a break. Act three, layers: one repository for all screens, and one place that builds the objects. Act four, Clean Architecture: the rule moves to the middle. Checkpoint two, and we vote on the warm-up again. Break. Act five, context and standards: you write all of this down so that your agent builds inside it, and you make the machine check the rules it can check. Checkpoint three is your own final project. On the right, what you leave with.
+
+### Act: 01 Ladder
+
+#### Slide 5: The ladder
+
+On the slide:
+
+```text
+01
+Seven ways to arrange
+the same four jobs. Each
+one fixes what hurt in the
+one before.
+```
+
+Lecturer: Act one, the ladder. Seven glass steps on the screen, and one thing on them never changes: the four jobs. State, rule, data, build. What changes is where they stand. At the bottom everything is in the phone. At the top the rule stands on its own. We climb one step at a time, and at every step I ask the same two questions: what did this fix, and what still hurts. Nobody needs to remember seven acronyms after today. You need to remember which job moved.
+
+#### Slide 6: It works. So what hurts?
+
+On the slide:
+
+```text
+01 · The ladder
+Rotate, and the form is empty
+The state lived in the screen, and the screen died.
+One item, two answers
+The detail says Returned. The Feed still says Found.
+One rule needs a phone
+It lives inside a button, so no plain test can reach it.
+One new part breaks them all
+Every screen builds its own objects, so every screen changes.
+```
+
+Lecturer: An app can work and still hurt. Four symptoms; you have met at least two of them in this course. One: rotate the phone and the form is empty, because the state lived in the screen and the screen died. Two: one item, two answers. The detail says Returned, you go back, and the Feed says Found, because each screen had its own copy of the list. Three: there is one rule you care about, only the reporter can mark it, and to test that rule you need an emulator, because the rule lives inside a button. Four: you add one parameter to one class and five screens stop compiling, because every screen builds its own objects. Look at the colours: indigo for state, cyan for data, orange for the rule, lavender for building objects. They keep these colours for the rest of the lecture.
+
+#### Slide 7: Four jobs hide in every screen
+
+On the slide:
+
+```text
+01 · The ladder
+State
+What the screen shows right now.
+query = "bag"
+Rule
+What is allowed, and what happens then.
+reportedBy == me
+Data
+Where things are kept.
+the list of items
+Build
+Who creates the objects.
+ItemsRepository()
+The screen itself has one job: it draws. An architecture is a decision:
+which job lives where, and who may call whom.
+```
+
+Lecturer: Four jobs hide in every screen. State: what the screen shows right now, the text you typed, the chip you picked, the spinner. Rule: what is allowed and what happens then, only the reporter may do this. Data: where things are kept, the list of items. And build: somebody has to create the objects, the repository, the client, the database. The screen itself has one honest job: it draws. So here is the only definition you need today. An architecture is a decision about which job lives where, and who may call whom. MVC, MVP, MVVM, Clean: each of them is one answer to that question. If a teammate says we use MVVM, ask them where the rule lives.
+
+#### Slide 8: One screen
+
+On the slide:
+
+```text
+01 · The ladder · rung 1 of 7
+One composable keeps the state, the rule and the data, and builds its own objects.
+Good for
+A prototype, a demo, this afternoon.
+Hurts
+Nothing can be tested, reused or replaced alone.
+```
+
+Lecturer: Rung one, one screen. Watch the tap: the handler checks the rule, changes the data, updates the state and even builds the repository it needs. All four cubes are inside the phone. This is not a crime. For a prototype or a demo it is the right architecture, and it is the fastest one on this ladder. It starts to hurt with the second screen and the first test. Try to test only the rule: you can’t, it is wired to a button, a repository and a composable. Everything on the next six rungs is one idea repeated: take one cube out.
+
+#### Slide 9: The class app stands on rung one
+
+On the slide:
+
+```text
+01 · The ladder · your project today
+nav/LostFoundApp.kt (shortened)
+@Composable
+fun LostFoundApp() {
+    val navigator = remember(state) { Navigator(state) }
+    var deleted by rememberSaveable { mutableStateOf(IntArray(0)) }
+    val items = SampleItems.campus.filterNot { it.id in deleted }
+    val mine = items.filter { it.reportedBy == SampleProfile.name }
+    …
+    isMine = item.reportedBy == SampleProfile.name,
+    onDelete = { deleted += item.id; navigator.goBack() },
+build
+state
+data
+rule
+rule
+data
+All four, in one function
+The rule is written twice, and the third copy is a hidden button.
+Nobody checks it when the delete happens.
+Prompt 1.1 · Ask
+> Read nav/LostFoundApp.kt and home/FeedScreen.kt. For each of four jobs, state, rule, data and build, list the lines that do it. Then: which files change if the rule "only the reporter can delete" changes?
+Expect · A table with line numbers. All four jobs meet in one composable.
+```
+
+Lecturer: This is not a story about other people’s code. This is your class app as it is on your laptop now, the start zip of today, shortened. One composable, LostFoundApp. It builds the navigator, lavender. It keeps the deleted ids as state, indigo. It filters the sample list, cyan, that is the data. It decides what mine means, orange, the rule, and it writes that rule twice. There is a third copy you don’t see here: the detail screen hides the Delete button when the item is not yours. That is how the rule is enforced: a hidden button. Nobody checks it when the delete really happens. It was fine for six lectures. Prompt 1.1, Ask: Read nav/LostFoundApp.kt and home/FeedScreen.kt. For each of four jobs, state, rule, data and build, list the lines that do it. Then: which files change if the rule “only the reporter can delete” changes? Expected: A table: state (deleted in LostFoundApp, query and filter in FeedScreen), rule (reportedBy == SampleProfile.name, written twice in LostFoundApp), data (SampleItems.campus.filterNot { … }), build (Navigator and the sample objects). The rule question ends in LostFoundApp.kt twice and ItemDetailScreen.kt once, where the Delete button is hidden when isMine is false. Nothing checks the rule when the delete happens. What it can get wrong: Calls the project MVVM because the word is common; there is no ViewModel in lf-l07-start. Lists NavigationState as app data. Proposes a refactor nobody asked for.
+
+#### Slide 10: MVC
+
+On the slide:
+
+```text
+01 · The ladder · rung 2 of 7
+Three boxes. The Controller takes the tap, the Model keeps the data, the View draws.
+Fixes
+The rule and the data leave the screen.
+Still hurts
+Everyone knows everyone. On Android the Activity became View and Controller.
+```
+
+Lecturer: Rung two, MVC, from the seventies. Two cubes leave the phone. The orange one goes to the Controller, the cyan one to the Model. Watch the arrows: the tap goes to the Controller, the Controller changes the Model and updates the View, and the Model tells the View that it changed. That is progress, the rule has an address now. But count the arrows: three boxes, and each one knows the other two, so you still cannot take one out. And on Android it went wrong in a special way. The Activity inflates the view and receives the clicks, so it became the View and the Controller in one class. People called it Massive View Controller.
+
+#### Slide 11: MVP
+
+On the slide:
+
+```text
+01 · The ladder · rung 3 of 7
+The View decides nothing. A Presenter applies the rule and tells it what to show.
+Fixes
+The rule runs in a plain test, with a fake View.
+Still hurts
+Rotate: the screen dies with its state, and the Presenter holds a dead View.
+```
+
+Lecturer: Rung three, MVP. The View becomes an interface with methods like showReturned and showError, and a Presenter calls them. The View and the Model no longer know each other, so one arrow is gone. And look what we can do now: hand the Presenter a fake View, call onReturnedClick, and assert that showReturned was called. The first real unit test on the ladder. Now rotate the phone. Android destroys the Activity. The state cube goes with it, and the Presenter still holds a reference to the dead screen: that is a leak, and a crash if it calls it. Teams wrote attachView and detachView by hand in every screen. You will meet this pattern in older codebases, so learn to recognise it: a class that holds an interface called View.
+
+#### Slide 12: MVVM
+
+On the slide:
+
+```text
+01 · The ladder · rung 4 of 7
+The arrow turns around. The ViewModel keeps the state and never mentions the screen.
+Fixes
+Rotation. A new screen collects the same state.
+Still hurts
+Ten public fields and functions, so ten ways to change the screen.
+```
+
+Lecturer: Rung four, MVVM, and this is the big one, because an arrow turns around. The Presenter told the View what to do. The ViewModel tells nobody anything. It keeps the state, and whoever is interested observes it. So the ViewModel holds no reference to the screen, and when the phone rotates there is nothing to detach. The new screen simply starts to observe, and it gets the same state. Two cubes now live together in the indigo room: state and rule. What still hurts? Look at real ViewModels: title, loading, error, items, each in its own public field, and a function for every button. Ten fields and ten functions, and nobody can say which combination of them is possible.
+
+#### Slide 13: UDF
+
+On the slide:
+
+```text
+01 · The ladder · rung 5 of 7
+Unidirectional data flow. One state object comes down, events go up through one door.
+Fixes
+Every change has one path. You can read it, log it and test it.
+Still hurts
+Two screens, two ViewModels. Who owns the list?
+```
+
+Lecturer: Rung five, unidirectional data flow, UDF. No new box: the same ViewModel with two rules. Everything the screen draws comes down as one object, uiState. Everything the user does goes up through one function, onEvent. So the picture becomes a loop, and it turns in one direction only. Now you can put one log line in onEvent and see everything a user ever did. You can write the test as: given this state, when this event, then that state. If you hear MVI, or Redux from the web, it is this loop with a stricter vocabulary: intent, reducer, state. This is what Google recommends for Compose, and it is what we use from today. What still hurts is outside this picture. A second screen has its own ViewModel. Which one of them owns the list? Hold that thought until act three.
+
+#### Slide 14: Same four jobs, five addresses
+
+On the slide:
+
+```text
+01 · The ladder
+State | Rule | Data | Build | Rotate | Test the rule
+One screen | Screen | Screen | Screen | Screen | lost | on a phone
+MVC | Screen | Controller | Model | Screen | lost | all three
+MVP | Screen | Presenter | Model | Screen | lost | fake View
+MVVM | ViewModel | ViewModel | Model | Screen | kept | no screen
+UDF | one object | one door | Model | Screen | kept | no screen
+A lit cell is a job that moved on that rung. Two rungs are still missing, and they are about more than one screen: Layers gives the data one home, Clean gives the rule one.
+```
+
+Lecturer: The whole ladder so far on one page. Read a row to see an architecture, read a column to follow one job. The lit cells are the jobs that moved on that rung. Follow the state column, indigo: it stays in the screen for three rungs, and the moment it moves into the ViewModel, the rotate column turns from lost to kept. Follow the rule: screen, controller, presenter, ViewModel. The test column gets better every time the rule moves away from Android. The build column never lights up. Up to now every screen still creates its own objects, and that is what the next acts fix. Ask the room: if you could keep only one column of this table, which one? I would keep the last one. If the rule is easy to test, the rest usually follows.
+
+#### Slide 15: Which rung is this?
+
+On the slide:
+
+```text
+Round 1 · 30 seconds
+A
+interface ItemView { fun showReturned(); fun showError(reason: String) }
+class ItemPresenter(val view: ItemView, val items: ItemsModel) {
+    fun onReturnedClick() { items.save(…); view.showReturned() }
+B
+class ItemViewModel(private val items: ItemRepository) : ViewModel() {
+    val uiState: StateFlow<ItemUiState> = …
+    fun onEvent(event: ItemEvent) { … }
+C
+var item by remember { mutableStateOf(ItemsRepository().find(itemId)) }
+Button(onClick = { if (item.reportedBy == me) item = item.copy(…) }) {
+    Text("Mark as returned")
+```
+
+Lecturer: Round one, thirty seconds, no agent and no phone. Three snippets, A, B and C. For each one, write the name of the rung. A hint: do not read the function bodies. Look at what each class holds and what it gives away.
+
+#### Slide 16: Look at what it holds, and what it shows
+
+On the slide:
+
+```text
+Round 1 · reveal
+A
+interface ItemView { fun showReturned(); fun showError(reason: String) }
+class ItemPresenter(val view: ItemView, val items: ItemsModel) {
+    fun onReturnedClick() { items.save(…); view.showReturned() }
+MVP
+It holds the View.
+B
+class ItemViewModel(private val items: ItemRepository) : ViewModel() {
+    val uiState: StateFlow<ItemUiState> = …
+    fun onEvent(event: ItemEvent) { … }
+UDF
+State out, events in.
+C
+var item by remember { mutableStateOf(ItemsRepository().find(itemId)) }
+Button(onClick = { if (item.reportedBy == me) item = item.copy(…) }) {
+    Text("Mark as returned")
+One screen
+All four jobs in two lines.
+```
+
+Lecturer: A is MVP. The tell is the constructor: it holds a View. The name Presenter helps, but the parameter is the proof. B is UDF: one uiState comes out, one onEvent goes in, and no word about a screen anywhere. If it had five public fields and four functions, I would call it MVVM. C is one screen: the first line builds a repository and reads the data into state, the second line decides the rule inside onClick. Four jobs in two lines. This is habit number seven at work. You recognised three architectures from the constructor and the public members. You will read your agent’s code the same way: members and imports first, bodies later.
+
+### Act: 02 ViewModel
+
+#### Slide 17: The ViewModel
+
+On the slide:
+
+```text
+02
+The one object that survives a rotation. One state comes out, one door leads in.
+```
+
+Lecturer: Act two, the ViewModel. One picture to remember: a long indigo bar that stays where it is, while the phones under it come and go. Every phone is a new Activity. The bar is the ViewModel, and the cube inside it is your state. On the ladder we said that MVVM fixes rotation. In this act you see why, you take a ViewModel apart into six parts, and you learn to read one in ten seconds, because your agent will write many of them.
+
+#### Slide 18: It outlives the screen
+
+On the slide:
+
+```text
+02 · The ViewModel
+Rotate, dark theme, split screen
+A new Activity. The same ViewModel, the same state.
+Back
+The entry is popped, onCleared() runs and its work stops.
+The system kills the app
+The ViewModel dies too. Only saved state comes back.
+```
+
+Lecturer: Follow the bar. We open an item: Android creates an Activity, and Compose asks for an ItemDetailViewModel. Rotate: the first Activity is destroyed, a second one is created, and the bar just keeps going. The new screen gets the same object, and the state is already there. Dark theme, a bigger font, split screen: the same story, a new Activity and the same ViewModel. Two moments end the bar. Back: the navigation entry is popped, nobody can come back to this screen, so onCleared runs and every coroutine in viewModelScope is cancelled. Keep that sentence, there is a trap in it later. And the second one: you leave the app, the system needs memory and kills the whole process. The ViewModel is an object in that process, so it dies too. What comes back is only what was saved, like rememberSaveable in lecture 5. In Navigation 3 the owner of the ViewModel is the entry on the back stack, not the Activity. That is why two item screens have two ViewModels.
+
+#### Slide 19: A ViewModel, taken apart
+
+On the slide:
+
+```text
+02 · The ViewModel
+private val query
+The wheels hold the state. Nobody else can turn them.
+uiState
+The window: the only way out, read-only.
+onEvent(event)
+The button: the only way in.
+viewModelScope
+The motor: runs the work, stops at onCleared().
+SavedStateHandle
+The card: it survives when the app is killed.
+constructor
+The cables: it asks for its parts, it never builds them.
+```
+
+Lecturer: You know this device from the entrance of a museum: press the button, and the number goes up by one. Six parts. The orange button is onEvent, the only way in. The indigo wheels are the state, and they are inside the case: private. You can’t turn a wheel with your finger, you can only press the button. The glass window is uiState, the only way out. You can look through it, you can’t reach through it: that is what read-only means. The motor is viewModelScope: work that takes time runs there, and when the ViewModel is cleared the motor stops. The white card is SavedStateHandle: pull the power, put it back, and the small things on the card are still there. And at the back, two cables, orange and cyan: the rule and the data. They are plugged in from outside, through the constructor. The counter does not build its own power station. From now on, when an agent gives you a ViewModel, look for these six parts. If a wheel is outside the case, or there are three buttons, or the counter builds its own cables, you have a finding.
+
+#### Slide 20: The same six parts, in Kotlin
+
+On the slide:
+
+```text
+02 · The ViewModel
+home/FeedViewModel.kt (shortened)
+class FeedViewModel(
+    repository: ItemRepository,
+    private val saved: SavedStateHandle,
+) : ViewModel() {
+    private val query = saved.getStateFlow(QUERY, "")
+    private val filter = saved.getStateFlow(FILTER, All)
+
+    val uiState: StateFlow<FeedUiState> =
+        combine(repository.items, query, filter) { … }
+            .stateIn(viewModelScope, …)
+
+    fun onEvent(event: FeedEvent) { … }
+}
+cable
+card
+wheels
+window
+motor
+button
+Read it in this order
+1
+The constructor
+What does it need? Interfaces, or did it build something?
+2
+The public members
+One uiState, one onEvent. More is a question.
+3
+The imports
+Context, View, Compose? Wrong layer.
+4
+The bodies
+Last. By now you know what to expect.
+```
+
+Lecturer: The same six parts as code, from the finished class app, shortened. The cable: ItemRepository comes in through the constructor. The card: SavedStateHandle. The wheels: query and filter, both private. The window: uiState, a StateFlow, which has no set function. The motor: viewModelScope inside stateIn. The button: onEvent, one function for everything the user can do here. On the right, the order in which I read any ViewModel, mine or an agent’s. Constructor first: what does it need, and did it build something by itself? Then the public members: one uiState and one onEvent, and everything more is a question. Then the imports: a Context, a View or a Compose type means that the screen leaked into the ViewModel. The bodies come last, and by then you already know what to expect. That order finds most of the problems in the first ten seconds.
+
+#### Slide 21: Can two of these be true at once?
+
+On the slide:
+
+```text
+02 · The ViewModel
+Yes
+Text, a chip and a list, all together.
+Never
+Loading, gone, or an item to show.
+home/FeedViewModel.kt
+data class FeedUiState(
+    val query: String = "",
+    val filter: FeedFilter = All,
+    val items: List<Item> = emptyList(),
+    val foundCount: Int = 0,
+    val isLoading: Boolean = false,
+)
+item/ItemDetailViewModel.kt (shortened)
+sealed interface ItemDetailUiState {
+    data object Loading : …
+    data class Gone(val deletedHere: Boolean) : …
+    data class Content(
+        val item: Item,
+        val isMine: Boolean,
+        val refused: ChangeResult?,
+    ) : …
+}
+or
+The screen draws a sealed state with when. Add a fourth case, and the compiler shows you every screen that forgot it.
+```
+
+Lecturer: One state object, but what shape? Ask one question: can two of these be true at the same time? In the Feed, yes. There is text in the search box and a chip is selected and there is a list and there is a counter, all together. That is a data class with fields. On the item screen, never. Either we are loading, or the item is gone, or we have an item. If you write that as a data class with isLoading, isGone and a nullable item, you get eight combinations and only three make sense, and somebody will write item double-bang. So it is a sealed interface: three cases, and only Content has an item. And you get a gift: the screen draws it with when, and if you add a fourth case, the compiler lists every place that forgot it. An agent gets the same list, and fixes it without you. Note the field refused in Content. It is a message for the user, and it lives in the state. We come back to it in a few slides.
+
+#### Slide 22: Three things change, one state comes out
+
+On the slide:
+
+```text
+02 · The ViewModel
+repository.items
+every item there is
+query
+what you typed
+filter
+the chip you picked
+combine(…) { … }
+Any of the three changes: build a new FeedUiState.
+.stateIn(viewModelScope, …)
+Keeps the last value. Stops 5 seconds after the last reader left.
+collectAsStateWithLifecycle()
+The screen reads it, only while you can see the screen.
+Why 5 seconds? A rotation takes less than one. A trip to the home screen takes more.
+Older code says LiveData and observe(viewLifecycleOwner). The same job, the same direction.
+```
+
+Lecturer: How does one state object come out of three things that change? Watch the marbles. Cyan, the list of items from the repository. Two indigo ones, what you typed and the chip you picked. Any one of them moves, and combine runs again and builds a complete new FeedUiState. You never update one field by hand, so the counter can’t disagree with the list. stateIn turns that into a StateFlow. It remembers the last value, so a new screen gets something to draw at once. And it has a stop rule: WhileSubscribed five thousand. When the last reader leaves, it waits five seconds and stops. Why five? A rotation takes less than a second, so the work survives it. Go to the home screen for a minute, and it stops and saves battery. The last marble falls into the screen: collectAsStateWithLifecycle. It collects only while the screen is visible. If you see plain collectAsState in a screen, that is rule A8, a finding. In older code you will meet LiveData and observe with viewLifecycleOwner, that was most of this lecture in earlier years. The same job, the same direction.
+
+#### Slide 23: What survives?
+
+On the slide:
+
+```text
+Round 2 · 30 seconds
+Where you keep it | Rotate | App killed | Back
+remember | inside the composable | ? | ? | ?
+rememberSaveable | saved with the screen | ? | ? | ?
+ViewModel | a field in the object | ? | ? | ?
+SavedStateHandle | saved, inside the ViewModel | ? | ? | ?
+Four places for one value, three things that can happen to it. Twelve answers, kept or lost.
+```
+
+Lecturer: Round two. You type the word bag into the search box. Then one of three things happens. You rotate the phone. Or you leave the app, the system kills it for memory, and you come back from the recents screen. Or you press Back and open the screen again. Is the word still there? It depends on where you kept it: remember, rememberSaveable, a field in a ViewModel, or SavedStateHandle. Twelve cells, kept or lost. Thirty seconds, in pairs, write it down.
+
+#### Slide 24: Only a database survives Back
+
+On the slide:
+
+```text
+Round 2 · reveal
+Where you keep it | Rotate | App killed | Back
+remember | inside the composable | lost | lost | lost
+rememberSaveable | saved with the screen | kept | kept | lost
+ViewModel | a field in the object | kept | lost | lost
+SavedStateHandle | saved, inside the ViewModel | kept | kept | lost
+Database | Lecture 8 | kept | kept | kept
+```
+
+Lecturer: Column by column. Rotate: remember loses it, everything else keeps it. App killed: the ViewModel loses it, because it is an object in a process that no longer exists. That is the cell most people get wrong, and most agents too. What was saved comes back: rememberSaveable and SavedStateHandle write to the same small bundle. Small means an id, a text, a filter, not a list of items. Back: everybody loses it, and that is correct. Back means that I am done here. A new visit starts fresh. If the user expects to find it again, it is not screen state, it is data, and data belongs in a database. That is lecture 8, and it is the only row with three greens. How do you test the middle column on your machine? Developer options, Don’t keep activities, or adb shell am kill while the app is in the background.
+
+#### Slide 25: A message is a field, not an event
+
+On the slide:
+
+```text
+02 · The ViewModel
+Sent as an event
+val messages = MutableSharedFlow<String>()
+messages.emit("Not your item")
+ViewModel
+before rotation
+after: shows nothing
+Nobody was listening. The message is gone.
+Kept in the state
+data class Content(…, val refused: ChangeResult?)
+lastResult.value = markReturned(itemId)
+ViewModel
+before rotation
+after: shows it
+refused = NotYours
+The new screen reads it and shows it.
+vs
+Android’s guide: “Do not send events from the ViewModel to the UI.” Strongly recommended.
+```
+
+Lecturer: The ViewModel wants to tell the user something: this is not your item. Two ways to write it. On the left, an event: a MutableSharedFlow of strings, the ViewModel emits and the screen collects. It works on your desk every time. Now rotate at the wrong moment. The old screen is gone, the new one is not collecting yet, and the message falls between them. Nobody was listening, and a SharedFlow does not keep anything. The user tapped, and nothing happened. On the right, the result is a field in the state: refused equals NotYours. It is not sent, it is true. It stays true until the next action changes it. The new screen starts, reads the state, and shows the line under the button. Nothing can get lost, because nothing is moving. This is in Android’s architecture recommendations, marked strongly recommended: do not send events from the ViewModel to the UI. Agents write the left version all the time, because the internet is full of it. In our standards it is rule A3.
+
+#### Slide 26: Delete, then go back
+
+On the slide:
+
+```text
+Round 3 · 30 seconds
+written by an agent
+ItemDetailScreen(
+    detail = detail,
+    onDelete = {
+        viewModel.onEvent(Delete)
+        navigator.goBack()
+    },
+)
+Next week the list moves into a database, so a delete takes a few milliseconds. You tap Delete.
+A
+It is deleted, every time
+B
+It is never deleted
+C
+It is sometimes not deleted
+D
+The app crashes
+```
+
+Lecturer: Round three. This code is from an agent, it is short and it reads like English: on delete, tell the ViewModel to delete, then go back. It works today, because our list is in memory. Next week the list moves into a database, and a delete takes a few milliseconds. You tap Delete. What happens to the item? A, deleted every time. B, never. C, sometimes not. D, the app crashes. Thirty seconds. A hint: remember what happens to the indigo bar when you press Back.
+
+#### Slide 27: C: sometimes not deleted
+
+On the slide:
+
+```text
+Round 3 · reveal
+onEvent(Delete)
+a coroutine starts in viewModelScope
+goBack()
+the entry leaves the back stack
+onCleared()
+nobody can come back, so the ViewModel is cleared
+cancelled
+the delete stops, if it had not finished
+The fix: leave when the state says that it happened
+nav/LostFoundApp.kt (shortened)
+LaunchedEffect(detail) {
+    val gone = detail as? ItemDetailUiState.Gone
+    if (gone?.deletedHere == true) navigator.goBack()
+}
+Ask with an event.
+Leave because of the state.
+The screen goes away after the item is really gone. If the delete is refused, you stay, and you can read why.
+```
+
+Lecturer: C, sometimes not. Follow the four boxes. onEvent starts a coroutine in viewModelScope. goBack pops the entry in the same moment. The entry is gone, so onCleared runs, and viewModelScope is cancelled, and everything that still runs in it stops. If the database was faster, the item is deleted. If the phone was busy, it is not. The worst kind of bug: it works on your desk and fails for one user in fifty. The fix is one sentence: ask with an event, leave because of the state. The screen sends Delete and stays. When the item is really gone, the state becomes Gone with deletedHere true, and then we navigate. And if the rule refuses the delete, we are still here and can show why. Two lines next to each other in an onClick, onEvent and then goBack: that is what you look for in a review.
+
+#### Slide 28: Not everything moves
+
+On the slide:
+
+```text
+02 · The ViewModel
+Stays in the composable
+rememberSaveable
+Is the delete dialog open?
+How far did I scroll?
+Which field has the focus?
+An animation in progress
+Moves to the ViewModel
+uiState
+The query and the filter
+The item, and is it mine?
+Why was my tap refused?
+Are we still loading?
+Does a rule or the data need to know it? ViewModel. Only the drawing? Leave it where it is.
+```
+
+Lecturer: A warning before the checkpoint, because people overdo it, and agents overdo it even more. Not every remember has to move. Is the dialog open? How far did I scroll? Which field has the focus? Only the drawing cares, so it stays in the composable, with rememberSaveable if it should survive a rotation. The query and the filter move, because they decide which data you see. Is it mine, and why was my tap refused: that is the rule speaking. The test is one question: does a rule or the data need to know it? Then it is the ViewModel’s business. If only the drawing needs it, leave it. In doubt, start in the composable and move it up on the day a second reader appears. That is state hoisting from lecture 5, one floor higher.
+
+#### Slide 29: Move the Feed into a ViewModel
+
+On the slide:
+
+```text
+Checkpoint 1 · 10 minutes
+Prompt C1.1 · Agent
+> Move the Feed's query, filter and list into a FeedViewModel: one FeedUiState, one onEvent(event), a read-only StateFlow out. Keep query and filter in SavedStateHandle. The screen gets state and lambdas only. Plan first.
+Expect · A new FeedViewModel.kt, and a FeedScreen with no logic left in it.
+Done when
+FeedScreen has no logic
+It gets state and lambdas. It never sees the ViewModel.
+Rotate and it is all there
+The query, the chip and the list.
+You can name six parts
+Button, wheels, window, motor, card, cable.
+No emulator today? Read home/FeedViewModel.kt in the end zip and point at the six parts.
+```
+
+Lecturer: Checkpoint one, ten minutes, in pairs, on the start zip. One prompt, and it says Plan first, so read the plan before you say yes. Prompt C1.1, Agent: Move the Feed’s query, filter and list into a FeedViewModel: one FeedUiState, one onEvent(event), a read-only StateFlow out. Keep query and filter in SavedStateHandle. The screen gets state and lambdas only. Plan first. Expected: FeedViewModel with a private MutableStateFlow or a combine(…).stateIn(…), FeedUiState and a sealed FeedEvent, and FeedScreen(state, onEvent, onItemClick). The plan names two new dependencies, androidx.lifecycle viewmodel-compose and viewmodel-navigation3, and the ViewModelStore decorator in NavigationState. The end zip has the reference version in home/FeedViewModel.kt. What it can get wrong: Keeps rememberSaveable in the screen as well, so the query has two owners. Exposes a MutableStateFlow. Passes the ViewModel down into FeedScreen. Forgets the ViewModelStore decorator, so every entry shares one ViewModel. While it runs, find the six parts on paper: which line is the window, which one is the button. When you are done, rotate the emulator with a word in the search box. If you finish early, run it again without the sentence about the screen, and look at what moves into FeedScreen. Then we take a break.
+
+### Act: 03 Layers
+
+#### Slide 30: Layers
+
+On the slide:
+
+```text
+03
+One home for the data, and one place that builds the objects. Every screen agrees.
+```
+
+Lecturer: Act three, layers. Up to now we looked at one screen. An app has many, and they talk about the same things. In the picture there are two glass floors. Upstairs, phones and their ViewModels: everything about showing. Downstairs, one cyan cube: the data, once. Two questions in this act. Who owns the list? And who builds the objects? You will answer the first one wrong in a minute, and that is fine, because every team on earth has shipped that bug.
+
+#### Slide 31: What does the Feed say?
+
+On the slide:
+
+```text
+Round 4 · 30 seconds
+item/ItemViewModel.kt
+class ItemViewModel : ViewModel() {
+    private val repository = ItemsRepository()
+    fun markReturned() { repository.save(…) }
+}
+home/FeedViewModel.kt
+class FeedViewModel : ViewModel() {
+    private val repository = ItemsRepository()
+    val items = repository.items
+}
+You mark the backpack as returned and press Back.
+A
+Returned
+B
+Found
+C
+Found, until you rotate the phone
+D
+It crashes
+```
+
+Lecturer: Round four. Two ViewModels, both written by the same agent on the same afternoon. The detail screen saves, the Feed shows the list. You open the backpack, you mark it as returned, the button turns grey, everything looks right. You press Back. What does the Feed say about the backpack? A, Returned. B, Found. C, Found until you rotate the phone. D, it crashes. Thirty seconds, in pairs. Read the second line of each class.
+
+#### Slide 32: B: Found. Two truths.
+
+On the slide:
+
+```text
+Round 4 · reveal
+B: Found.
+Two truths.
+Two calls, two lists
+ItemsRepository() runs once in each ViewModel.
+C is wrong too
+Rotation keeps the same ViewModel, and the same wrong list.
+Do not add a refresh
+It hides the bug. Build the repository once, and share it.
+```
+
+Lecturer: B, it says Found. Watch the picture. Each ViewModel called the constructor, so there are two repositories and two lists. The detail screen changed its own copy, and the Feed is looking at the other one. Two truths. C is the popular wrong answer: a rotation keeps the same FeedViewModel, with the same repository and the same wrong list, forever. And now the important part, what does an agent do when you report this bug? Very often it adds a refresh, load the list again in onResume. With two lists a refresh changes nothing, so next it writes a global object, or an event bus. All of that hides the bug. The fix is at the end of the loop: the two cubes become one. Build it once, and share it. The user finds this one within a minute. The compiler and thirty-five green tests did not.
+
+#### Slide 33: Layers
+
+On the slide:
+
+```text
+03 · Layers · rung 6 of 7
+The data moves out, to one repository. The graph in di/ builds everything.
+Fixes
+Every screen sees the same list.
+Still hurts
+The rule still sits in one ViewModel. The next screen copies it.
+```
+
+Lecturer: Rung six, layers. Two more cubes move. The cyan one, data, leaves the ViewModel and gets a floor of its own, inside a repository. The lavender one, build, leaves every screen and stands on the right in a folder called di. Watch a tap: the detail ViewModel saves, down the orange arrow. The repository changes the list, and the list goes up along both cyan arrows. The Feed hears about it, and nobody told the Feed. This is the architecture that Google recommends: a UI layer and a data layer, and the UI talks to the data only through a repository. For many apps you can stop here, and for A3 and A4 you can stop here. What still hurts? One orange cube is still upstairs, in one ViewModel. The day a second screen can mark an item, somebody copies the rule. That is the last rung.
+
+#### Slide 34: One owner: a flow out, commands in
+
+On the slide:
+
+```text
+03 · Layers
+domain/ItemRepository.kt: the promise
+interface ItemRepository {
+    val items: Flow<List<Item>>
+    suspend fun find(id: Int): Item?
+    suspend fun save(item: Item)
+    suspend fun delete(id: Int)
+}
+data/InMemoryItemRepository.kt: who keeps it
+class InMemoryItemRepository(…) : ItemRepository {
+    private val _items = MutableStateFlow(initial)
+    override val items = _items.asStateFlow()
+    override suspend fun save(item: Item) = …
+}
+use case
+repository
+one list
+Feed
+Mine
+Profile
+save(item)
+items
+Nobody asks “did it change?”. The new list arrives.
+out
+in
+```
+
+Lecturer: What is a repository? The one owner of a kind of data. Everybody else asks. Look at the interface first, because it is a promise. One thing comes out: items, a Flow of the whole list. It sends the list now, and again after every change. Three things go in: find, save and delete, all suspend, because one day they will take time. Below it, the class that keeps the promise today: a private MutableStateFlow, the same backing field you know from the ViewModel, and save replaces one item in it. Nothing else. In lecture 8 this class becomes Room and Ktor, and the interface doesn’t move. On the right you see why items is a Flow and not a function called getItems. One save goes in, and three screens hear it. With getItems, every screen has to remember to ask again, and one of them always forgets. That was the bug of round four, solved for good.
+
+#### Slide 35: Swap the data, test the brain
+
+On the slide:
+
+```text
+03 · Layers
+testing/FakeItemRepository.kt (shortened)
+class FakeItemRepository(vararg start: Item) : ItemRepository {
+    override val items = MutableStateFlow(start.toList())
+    override suspend fun save(item: Item) = items.update { … }
+}
+home/FeedViewModelTest.kt
+@Test
+fun `a change made on another screen arrives by itself`() = runTest {
+    val viewModel = FeedViewModel(repository, SavedStateHandle())
+    repository.save(item(id = 1, returned = true))
+    assertTrue(viewModel.loaded().items.first { it.id == 1 }.returned)
+}
+FeedViewModelTest
+shows every item, and counts the found ones
+typing filters the list
+query and filter survive process death
+a change made on another screen arrives by itself
+58
+tests, 0.4 seconds,
+no phone
+The finished class app, test time only.
+```
+
+Lecturer: The first prize for that interface: you can swap the data. FakeItemRepository keeps the same promise with a plain list. It is a fake, not a mock. A fake really works, only simpler: you save, and the item is there. So the test asks what the list looks like afterwards, not which functions were called, and you can rewrite the inside without rewriting the tests. Read the test at the bottom. It builds a FeedViewModel with a fake repository, somebody else saves an item, and the ViewModel already shows it as returned. That is round four as a test, and the bad version cannot pass it, because you can’t hand it a repository at all. The finished class app has fifty-eight tests like this. Together they need four tenths of a second, without an emulator. When a check is that cheap, your agent can run it after every change, and it should.
+
+#### Slide 36: Ask, don’t build
+
+On the slide:
+
+```text
+03 · Layers
+It builds. Nobody can swap it.
+class FeedViewModel : ViewModel() {
+    private val repository = ItemsRepository()
+}
+It asks. A test can give a fake.
+class FeedViewModel(
+    repository: ItemRepository,
+) : ViewModel()
+That is all of dependency injection: a class gets what it needs through its constructor.
+one repository
+di/AppGraph
+calls every constructor
+Feed
+ViewModel
+Mine
+ViewModel
+Detail
+ViewModel
+```
+
+Lecturer: The second question of this act: who builds the objects? Top left, the ViewModel builds its own repository. One line, and it costs you three things. You can’t share the repository, you can’t swap it in a test, and if its constructor changes you edit every ViewModel. Below it, the same class asks: a repository, please, in the constructor. That is all of dependency injection. The big words come later. A class gets what it needs through its constructor, and it doesn’t care where it came from. But then somebody has to call that constructor. On the right, that somebody is the graph. It has one job, it calls every constructor in the app, in the right order. Look at the cyan cubes: one repository goes in, and the same one goes to Feed, to Mine and to Detail. Round four can’t happen any more, because no ViewModel is able to make a second one.
+
+#### Slide 37: Four ways to build the graph
+
+On the slide:
+
+```text
+03 · Layers
+You write | A missing part shows up | Good to know
+By hand | you call every constructor | When you build | One new parameter, many edits
+Koin | a module { } in Kotlin | When you build, with its plugin. Without it: when the screen opens | Kotlin Multiplatform, easy to read
+Hilt | @HiltViewModel, @Module | When you build | Google’s guide names it, agents know it best
+Metro | @DependencyGraph, @Inject | When you build | A Kotlin compiler plugin. Young, so write your rules down
+The same idea four times. The class app and your final project use Metro. At work you will meet the others.
+```
+
+Lecturer: Four ways to build that graph, and the idea is the same four times. By hand: you create the repository in the Application class and pass it down. It is honest and it works, and for three screens it is enough. Koin: you write a module in plain Kotlin. If you add its compiler plugin, a missing part is a build error; with the classic setup you find it when the screen opens, and it is a crash. Hilt: Google’s own guide recommends it, and your agent has read a million lines of it. It works with annotations and generates code while you build. Metro is a Kotlin compiler plugin, the youngest of the four. No generated Java to read, and a very good error message, you see it on the next slide. We use Metro in the class app, and it is what your final project uses, criterion two asks for it. The price is that agents know it less, so they fall back to Hilt annotations in the middle of a Metro project. Remember that for act five: the younger your tool, the more you have to write down. Why show you the other three? Because at work the project will already have one of them, and now you know what to look for.
+
+#### Slide 38: Metro: the class says what it is
+
+On the slide:
+
+```text
+03 · Layers
+three files of the class app (shortened)
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class InMemoryItemRepository(…) : ItemRepository
+
+@AssistedInject
+class FeedViewModel(
+    repository: ItemRepository,
+    @Assisted private val saved: SavedStateHandle,
+) : ViewModel()
+
+@DependencyGraph(AppScope::class)
+interface AppGraph : ViewModelGraph { … }
+you can build me
+only once per app
+I am the repository
+from the graph
+from the screen
+everything meets here
+Forget one annotation, and the build tells you
+compileKotlin, real output
+[Metro/MissingBinding]
+No binding found
+for ItemRepository
+
+ItemRepository is injected at
+…home.FeedViewModel
+    .Factory.create()
+A red build on your desk, not a crash on the user’s phone.
+```
+
+Lecturer: This is all the Metro you need to read. The repository says three things about itself. Inject: you can build me, my constructor is enough. SingleIn AppScope: only once per app, which is the line that kills the bug of round four. ContributesBinding: when somebody asks for an ItemRepository, that’s me. The ViewModel asks for two things from two places. The repository comes from the graph. The SavedStateHandle belongs to this one screen, so the screen has to give it, and that is what assisted means: a human, or a screen, assists. And the graph is the place where everything meets. It is an interface; Metro writes the class. On the right, I removed one line, ContributesBinding, and built the project. This is the real message, shortened: no binding found for ItemRepository, and it tells you who asked for it. Paste that to your agent, and it knows where to look. A red build on your desk instead of a crash on a phone.
+
+### Act: 04 Clean
+
+#### Slide 39: Clean Architecture
+
+On the slide:
+
+```text
+04
+The rule moves to the middle, and every arrow points at it.
+```
+
+Lecturer: Act four, the top of the ladder: Clean Architecture. Look at the platform. In the middle there is one white cube, an Item. Around it the orange cubes, your rules. And on the outer ring everything that can change: the screens, the database, the network, the library that builds the objects. The name comes from Robert Martin, and there are books and diagrams with four rings and a lot of words. You need one sentence of it, and it is on the next slide.
+
+#### Slide 40: Clean
+
+On the slide:
+
+```text
+04 · Clean Architecture · rung 7 of 7
+The rule gets a home in the middle. It imports nothing from Android and nothing from the database.
+Fixes
+Swap the database, and the rule does not notice.
+The price
+More files. Worth it when a rule is shared or must be proven.
+```
+
+Lecturer: Rung seven. The orange cube leaves the ViewModel and lands in the middle. Now read the arrows, and remember that an arrow is an import. The ViewModel imports the rule. The rule imports the Item. The repository class on the right imports the interface, the socket. Nothing in the middle imports anything from the ring. That is the whole dependency rule: source code dependencies point inward. Then watch the swap. The InMemory room slides away, Room slides in, and nothing on the orange disc moves. Not one file. You see it for real next week, in lecture 8. What does it cost? Files. An interface with one class behind it, a class for each rule, a graph that connects them. That price is worth it in two cases: when more than one place needs the rule, or when you must be able to prove the rule. If neither is true, rung six is the better architecture.
+
+#### Slide 41: The same three boxes, one arrow flipped
+
+On the slide:
+
+```text
+04 · Clean Architecture
+Android’s guide
+The domain layer is optional.
+UI
+screens, ViewModels
+Domain
+use cases
+Data
+repositories
+Clean Architecture
+The domain knows nobody.
+UI
+screens, ViewModels
+Domain
+rules and interfaces
+Data
+keeps the promise
+domain/ItemRepository.kt
+interface ItemRepository {
+    val items: Flow<List<Item>>
+}
+data/InMemoryItemRepository.kt
+import dev.talzion.lostfound.domain.ItemRepository
+
+class InMemoryItemRepository(…) : ItemRepository
+this line is the arrow
+```
+
+Lecturer: You will read two sources, and they seem to disagree. Android’s guide says: UI, then an optional domain layer, then data, and the arrows go from left to right. Clean Architecture has the same three boxes, but the last arrow points the other way: data depends on domain. How can that be? The domain has to save an item, so it needs the data layer, doesn’t it? The trick is who owns the interface. The domain writes down what it needs: somebody who can find and save items. That is the file on the left, and it lives in domain. The data layer comes and says, I can do that, and to say it, it must import the interface. That import line is the arrow. It is not a drawing, it is line four of a real file, and that is why a machine can check it. So when somebody says domain layer, ask which one. In Android’s guide it is a place for reusable logic between the UI and the data, and you may skip it. In Clean Architecture it is the center, and everybody points at it. We use the second one. The reason is in decision record one of the class app.
+
+#### Slide 42: One rule, one class, four answers
+
+On the slide:
+
+```text
+04 · Clean Architecture
+domain/MarkReturnedUseCase.kt (shortened)
+class MarkReturnedUseCase(
+    private val items: ItemRepository,
+    private val session: Session,
+) {
+    suspend operator fun invoke(itemId: Int): ChangeResult {
+        val item = items.find(itemId) ?: return Gone
+        if (item.reportedBy != session.userName) return NotYours
+        if (item.returned) return AlreadyReturned
+        items.save(item.copy(returned = true))
+        return Returned
+    }
+}
+MarkReturnedUseCaseTest
+Gone
+a deleted item is gone
+NotYours
+someone else is refused and nothing changes
+AlreadyReturned
+the second time says it is already returned
+Returned
+the finder marks the item returned
+The ViewModel calls it like a function: markReturned(itemId). It takes two interfaces and imports no Android.
+```
+
+Lecturer: Here is the rule from the warm-up: only the person who reported it, and only once. It has one home, a class called MarkReturnedUseCase. The name is a verb, a noun and the words use case. It asks for two things, a place that has items and a session that knows who you are, and both are interfaces. Read the body from top to bottom, it is almost English. No such item: Gone. Not your item: NotYours. Already marked: AlreadyReturned. Otherwise, save a changed copy: Returned. Four answers, and on the right there are four tests, one for each line. If somebody deletes a line, the test with that name turns red, and the name tells you which rule you broke. Operator fun invoke means that you call the object like a function: markReturned of itemId. And notice what it returns. It isn’t a sentence for the user, and it isn’t an exception. It is a type, ChangeResult. The words for the user live in strings.xml, in the UI, because the domain doesn’t know languages.
+
+#### Slide 43: The core owns the shape of the slot
+
+On the slide:
+
+```text
+04 · Clean Architecture
+UI and ViewModel
+Plugged in from outside.
+domain/
+The console. It runs without Android.
+three use cases
+Three chips, one rule in each.
+ItemRepository
+The slot, an interface.
+What fits in
+In memory today
+Room lecture 8
+A fake in every test
+```
+
+Lecturer: One picture for the whole act: a game console. The grey box is the domain. Inside there are three orange chips, one for each rule: mark as returned, delete a report, get my reports. On top there is a slot. And the point of the slide is who decides the shape of that slot. Not the cartridge. The console does. The slot is the interface ItemRepository. Now watch the cartridges. The blue one with the chip is our in-memory list, today. The one with the database is Room, lecture 8. The green one is the fake, and it plugs into the same slot in every test. Three very different things, and the console can’t tell which one is inside. That is what we mean by the dependency points inward: the cartridge was cut to fit the console. On the left the phone is plugged in from outside, like a controller. Unplug it, and the console still works. That is what a unit test does: a console without a screen.
+
+#### Slide 44: One tap, all the way
+
+On the slide:
+
+```text
+04 · Clean Architecture
+1
+onEvent(MarkReturned)
+The screen says what you did.
+2
+markReturned(itemId)
+The ViewModel asks the rule.
+3
+Yours? Still open?
+The use case decides.
+4
+items.save(…)
+The repository has a new list.
+5
+items → uiState
+Every screen hears about it.
+```
+
+Lecturer: Follow one tap through the finished app, five steps. One: you press the button, and the screen says what happened, onEvent MarkReturned. It decides nothing. Two: the ViewModel starts a coroutine and asks the use case. Three: the use case checks, whose item is it, is it still open? Four: it saves, and the repository has a new list. Five: the list flows out. The detail says Back with its owner, the card on the Feed says Returned, the card on Mine says Returned, and the number on the Profile goes from nine to ten. Nobody told them. Compare this with the first scene of today, the one where the button did everything. The same tap, the same result on the screen. The difference is that now you can point at each step and say its name, and each step can change without the others. This is also the exercise at the end of the lecture: write this path yourself, from memory, and let the agent check you.
+
+#### Slide 45: Which of these needs a use case?
+
+On the slide:
+
+```text
+Round 5 · 30 seconds
+A
+Mark an item as returned
+MarkReturnedUseCase
+B
+“My reports”, asked by Mine and Profile
+GetMyReportsUseCase
+C
+Get all the items for the Feed
+GetItemsUseCase
+D
+Filter the Feed by what I typed
+FilterItemsUseCase
+An agent proposes four classes for domain/. Hands up for each one you would keep.
+```
+
+Lecturer: Round five, a vote. We now have a hammer called use case, and agents love this hammer: ask for Clean Architecture and you get twenty of them. Four candidates. A, mark an item as returned. B, my reports, a question that the Mine tab and the Profile both ask. C, get all the items for the Feed. D, filter the Feed by what I typed. Which of these deserves a class of its own in the domain? More than one can be right. Thirty seconds, then hands up for every letter.
+
+#### Slide 46: A rule, or a question asked twice
+
+On the slide:
+
+```text
+Round 5 · reveal
+A
+Mark an item as returned
+MarkReturnedUseCase
+Yes
+It is a rule: only yours, only once.
+B
+“My reports”, asked by Mine and Profile
+GetMyReportsUseCase
+Yes
+Two screens, one question, one answer.
+C
+Get all the items for the Feed
+GetItemsUseCase
+No
+It would only forward a call. The ViewModel can ask the repository.
+D
+Filter the Feed by what I typed
+FilterItemsUseCase
+No
+One screen needs it. A plain function is enough: matching(query).
+Anything else is one more file to read. Decision 0001 says it: no use case that only forwards a call.
+```
+
+Lecturer: A, yes. It is a rule, and a rule in a button is skipped by the next button. B, yes, and it is the interesting one: there is no rule here, only a filter. But two screens ask the same question, and if they answer it separately, one day the Mine tab shows ten and the profile says nine. C, no. GetItemsUseCase would have one line that calls the repository. A class that adds nothing is one more file to open. Let the ViewModel ask the repository, that arrow is allowed. D, no. Only the Feed filters by text, so a plain function next to the ViewModel is enough, and a function is just as easy to test. So the test has two halves: is it a rule, or is it a question that more than one screen asks? If your agent gives you a use case that only forwards, ask it to delete the class.
+
+#### Slide 47: Later, the compiler guards the arrow
+
+On the slide:
+
+```text
+04 · Clean Architecture
+Our app: one module
+home/  item/  mine/  profile/
+domain/
+data/
+di/
+Folders. A wrong import compiles, so a test has to catch it.
+A bigger app: many modules
+:app
+:feature:home
+:feature:item
+:core:domain
+:core:data
+Gradle knows who may see whom.
+The compiler
+Unresolved
+reference
+'android'
+In :core:domain there is no Android to import. The arrow became a compile error.
+We stay with one module and a test. Modules come back in the last lecture.
+```
+
+Lecturer: One look ahead, because you will see it in every company. On the left, our app: one Gradle module, and the layers are folders. Kotlin doesn’t care about folders. If somebody imports the database in domain, it compiles. So we wrote a test that reads the import lines, you will see it in act five. In the middle, a bigger app. Each layer is a Gradle module, and each feature too. The domain module is a pure Kotlin module: there is no Android in it at all. Now write import android.content.Context in the domain, and you don’t get a review comment, you get a red line: unresolved reference. The rule became physics. Modules also build in parallel, and two teams don’t step on each other. The price is a build file for every module and more waiting for Gradle to sync. For four students and a handful of screens, a folder and a test are the better deal.
+
+#### Slide 48: Which rung do you need?
+
+On the slide:
+
+```text
+04 · Clean Architecture
+One screen
+MVC
+MVP
+MVVM
+UDF
+Layers
+Clean
+A prototype, a demo
+Today works. Tomorrow is not planned.
+Screens that share data
+Most apps. A3, A4 and your final project.
+Rules you must prove
+Money, health, permissions, a team.
+What Clean costs us
+11
+small files
+191
+lines
+domain/ 7 files, data/ 2, di/ 2. For three rules, and tests that prove them.
+Skip the rung you do not need, and write down why.
+```
+
+Lecturer: So which rung do you need? The highest one is not the best one. A prototype or a demo for Thursday: one screen, and no shame. Several screens that look at one kind of data: layers, rung six. That is most apps in the store, it is A3 and A4, and it is the minimum for your final project. Clean, when rules are shared between screens, or when you have to prove them: money, health, permissions, or simply a team where not everybody knows every rule. The price is on the right, and I counted it in the class app: eleven small files, a hundred and ninety-one lines, for three rules. If you have no rules, that is a hundred and ninety-one lines of ceremony. Why did we do it in the class app then? Because two lectures from now the data comes from a server, a database and another user’s phone, and I want you to see that the orange files don’t change. Architecture is insurance. Pay for the risk you have. And write down what you decided and why, because your agent will ask you, or worse, it will not ask.
+
+#### Slide 49: Vote again, then draw your arrows
+
+On the slide:
+
+```text
+Checkpoint 2 · 10 minutes
+Prompt C2.1 · Ask
+> Draw our app as it is today, as a Mermaid graph: screens, ViewModels, use cases, repositories, data sources. One arrow for every import between them. Mark in red every arrow that points out of the domain. Change no code.
+Expect · One graph you can defend line by line, and a short list of wrong arrows.
+Done when
+One graph per team
+Class app or your own project.
+Three arrows checked
+Open the file, read the import line.
+The wrong ones listed
+With file and line, not “mostly fine”.
+First the warm-up again: onClick, ViewModel, repository or a class of its own? Count who moved.
+```
+
+Lecturer: Before the prompt, one minute: the warm-up again. Where does Mark as returned go? A, onClick. B, the ViewModel. C, the repository. D, a class of its own. Hands up, and compare with the four numbers on the board. If you moved, tell the person next to you why. My answer: D, and B if only one screen will ever need it. Then the checkpoint, ten minutes, in your project team. Prompt C2.1, Ask: Draw our app as it is today, as a Mermaid graph: screens, ViewModels, use cases, repositories, data sources. One arrow for every import between them. Mark in red every arrow that points out of the domain. Change no code. Expected: A flowchart with one node per class and one arrow per import, and a list of the arrows that break the dependency rule with file and line. For a project that has only a PRD so far, it draws the planned classes from the PRD and says that they do not exist yet. What it can get wrong: Draws the architecture it expects instead of the one in the files: check three arrows against the import lines. Marks UI to domain as wrong, which is the correct direction. Take the graph seriously: it is the drawing you need for stage two of the final project. After this we take the second break.
+
+### Act: 05 Context
+
+#### Slide 50: Context and standards
+
+On the slide:
+
+```text
+05
+Write the decisions where
+your agent reads them,
+and let the machine check
+what it can.
+```
+
+Lecturer: Act five. You know where code goes. Your agent doesn’t. In the picture there is a terminal in the middle and eight files standing around it, and that is the whole idea of this act: an agent is as good as the files it can read in your project. Everything you decided in the last two hours, the rule in the middle, one door in, messages as state, is in your head right now. We write it down, short, in the right places, and we let the machine check the part a machine can check.
+
+#### Slide 51: One prompt, no context
+
+On the slide:
+
+```text
+05 · Context and standards
+Prompt 5.1 · Plain
+> Add "mark as returned" for my items. Move the logic out of the screen into a ViewModel.
+Expect · A button that works, on an architecture that nobody chose.
+It compiles
+On the first try.
+35 old tests pass
+None of them knows the new button.
+The demo looks right
+Tap, grey button, done.
+Who chose this architecture?
+Nobody did. It is the average of a million projects.
+```
+
+Lecturer: Here is the button from the warm-up as a request. Prompt 5.1, Plain: Add “mark as returned” for my items. Move the logic out of the screen into a ViewModel. Expected: It compiles and the happy path works. A typical result is review/architecture-bad-run.diff in the starter: a repository built inside each ViewModel, a Context in one of them, a public MutableStateFlow, GlobalScope, a message sent as an event, and the ownership rule in the button. The old 35 tests still pass. What it can get wrong: That is the point of the run. The user sees one of the eight within a minute: mark an item returned, go back, and the Feed still says Found. Look at the three green cards. It compiles. The thirty-five old tests pass, because none of them knows about the new button. The demo looks right. If you only look at those three, you merge it. So the question on the right is the question of this act. Who chose the architecture? Not you, you never said a word about it. The agent filled the gap with what is most common on the internet: a repository inside every ViewModel, a Toast through a SharedFlow, a Context because it was handy. Not stupid. Average. On the next slide you find out how average.
+
+#### Slide 52: Eight things are wrong. Find four.
+
+On the slide:
+
+```text
+Spot it · 2 minutes
+home/FeedViewModel.kt
+class FeedViewModel : ViewModel() {
+    private val repository = ItemsRepository()
+    val items =
+        MutableStateFlow(repository.getItems())
+}
+home/FeedScreen.kt
+val items by viewModel.items.collectAsState()
+item/ItemDetailScreen.kt
+if (item.reportedBy == SampleProfile.name
+        && !item.returned) {
+    Button(onClick = { viewModel.markReturned() }…
+}
+item/ItemViewModel.kt
+import …lostfound.data.ItemsRepository
+
+class ItemViewModel(
+    private val context: Context,
+) : ViewModel() {
+    var item by mutableStateOf<Item?>(null)
+    val message = MutableSharedFlow<String>()
+
+    fun markReturned() {
+        GlobalScope.launch(Dispatchers.Main) {
+            item = item!!.copy(returned = true)
+            repository.update(item!!)
+            message.emit(context.getString(…))
+        }
+    }
+```
+
+Lecturer: This is what came back, shortened to the lines that matter. The full file is in the starter: review/architecture-bad-run.diff. Eight things in here break a rule from today, and I want four from every pair. Two minutes. Use the order you learned: constructors and imports first, then the public members, then the bodies. Say the reason, not only the line: this leaks, this gets lost, this has two owners. I put these lines together from the mistakes that agents make again and again in this kind of task, so it is a typical result, not a recording of one run.
+
+#### Slide 53: The user sees one. The tests see none.
+
+On the slide:
+
+```text
+Spot it · reveal
+home/FeedViewModel.kt
+class FeedViewModel : ViewModel() {
+    private val repository = ItemsRepository()
+    val items =
+        MutableStateFlow(repository.getItems())
+}
+A5
+A2
+home/FeedScreen.kt
+val items by viewModel.items.collectAsState()
+A8
+item/ItemDetailScreen.kt
+if (item.reportedBy == SampleProfile.name
+        && !item.returned) {
+    Button(onClick = { viewModel.markReturned() }…
+}
+A4
+item/ItemViewModel.kt
+import …lostfound.data.ItemsRepository
+
+class ItemViewModel(
+    private val context: Context,
+) : ViewModel() {
+    var item by mutableStateOf<Item?>(null)
+    val message = MutableSharedFlow<String>()
+
+    fun markReturned() {
+        GlobalScope.launch(Dispatchers.Main) {
+            item = item!!.copy(returned = true)
+            repository.update(item!!)
+            message.emit(context.getString(…))
+        }
+    }
+A7
+A1
+A3
+A6
+```
+
+Lecturer: One by one, with their ids. A1, on the right: a Context in a ViewModel. It outlives the Activity, so it leaks it, and no plain unit test can build this class. A2: a public MutableStateFlow, every screen can write into it. A3: a second stream for messages, the one that gets lost when you rotate. A4: the rule sits in the button, and the ViewModel would mark anybody’s item. A5: each ViewModel builds its own repository, that is round four, and it is the only one the user can see within a minute: go back, and the Feed still says Found. A6: GlobalScope, work that nobody can stop. A7: the UI imports a class from data, so next week every ViewModel changes. A8: collectAsState without the lifecycle, so it keeps working in the background. Eight findings, thirty-five green tests, one visible bug. And here is the thing: the agent did not break your rules. You had none.
+
+#### Slide 54: Your agent cannot see decisions. It sees files.
+
+On the slide:
+
+```text
+Your agent cannot see decisions.
+It sees files.
+In your head
+In the repository
+We use Metro, not Hilt
+docs/decisions/0002-metro.md
+Only the reporter may change an item
+docs/standards.md · A4
+A message is state, not an event
+docs/decisions/0003-messages-are-state.md
+Run the tests after every edit
+CLAUDE.md
+```
+
+Lecturer: If you remember one sentence from this act, take this one. Your agent cannot see decisions. It sees files. You chose Metro in a meeting. You agreed that only the reporter may change an item, over a coffee. You know that messages are state because you lost one last month. None of that exists for the agent. In a new session it starts from zero, every time, and it doesn’t know what it doesn’t know. So each of these sentences gets a home in the repository, and we’ll go through the homes one by one. By the way, this is not only for the agent. A new teammate has the same problem, and so have you, in three months. The difference is that a teammate asks. The agent guesses, and it guesses with confidence.
+
+#### Slide 55: What the agent has read
+
+On the slide:
+
+```text
+05 · Context and standards
+Always
+CLAUDE.md. Every session pays for every line of it.
+When a file matches
+.claude/rules/*.md, with a paths: line on top.
+When it asks
+Standards, decisions, skills. CLAUDE.md says where they are.
+/context shows you what is in it.
+```
+
+Lecturer: Watch what the agent really reads. Three shelves on the left, and a glass box in the middle, the context window. A session starts: CLAUDE.md flies in, always. Fifty lines. The agent opens a ViewModel, and because that file matches a path, one small rule file joins. It wonders why messages are state, and it reads one decision. It opens a file in domain, and the domain rules join. That is a hundred lines out of twelve hundred and seventy-two that we wrote. The rest stays on the shelf and costs nothing. Then it adds a wrong import, and something comes back from the code in red: exit 2. That is a hook, and we get to it. Why not put everything in CLAUDE.md? Because the context window is not a library, it is a desk. Every line competes with your code and your question, and a rule on line three hundred gets less attention than one on line ten. Claude Code’s own advice is to stay under two hundred lines. Type slash context in your session, and look at what is on the desk.
+
+#### Slide 56: Which of these can you break?
+
+On the slide:
+
+```text
+Round 6 · 30 seconds
+A
+Write clean, maintainable code.
+B
+No Context, View or Compose type in a ViewModel.
+C
+Follow best practices for architecture.
+D
+The UI collects with collectAsStateWithLifecycle().
+E
+Be careful with state.
+F
+Only di/ names an implementation.
+You meet sentences like these in many rule files. Three of the six do nothing.
+```
+
+Lecturer: Round six. Six sentences, the kind that people commit to their rule files every day. Three of them do nothing at all. The question is: which of these can you break? If I give you a file and one of these sentences, can you say with certainty, yes, this file breaks it, on that line? Thirty seconds, write down three letters.
+
+#### Slide 57: One file must be able to prove it broken
+
+On the slide:
+
+```text
+Round 6 · reveal
+A
+Write clean, maintainable code.
+A wish
+Nobody can point at the line that breaks it.
+B
+No Context, View or Compose type in a ViewModel.
+A rule
+Read the imports.
+C
+Follow best practices for architecture.
+A wish
+Whose? The agent has a million of them.
+D
+The UI collects with collectAsStateWithLifecycle().
+A rule
+Search for collectAsState(.
+E
+Be careful with state.
+A wish
+Say what careful means: private, one writer.
+F
+Only di/ names an implementation.
+A rule
+Read the imports, again.
+A wish becomes a rule when you name the thing: a type, a folder, a function, a number.
+```
+
+Lecturer: B, D and F are rules. A, C and E are wishes. The test: one file must be able to prove it broken. B, read the imports, done. D, search for collectAsState with an open bracket, done. F, imports again. You don’t need taste or experience for that, and that means that an agent can check it, and sometimes a ten-line script can. Write clean code: everybody agrees, nobody can point at the line. It costs context in every session and changes nothing. Follow best practices: whose? The agent read a million best practices, and they contradict each other. Be careful with state is the interesting one, because there is a real rule inside it. Ask careful how: state is private and has one writer. Now it’s A2. So when you catch yourself writing a wish, name the thing: a type, a folder, a function, a number.
+
+#### Slide 58: Every sentence has one home
+
+On the slide:
+
+```text
+05 · Context and standards
+You want to say | Its home | When it is read
+What is always true here | CLAUDE.md | In every session
+A rule, with an id | docs/standards.md | Before a change and in a review
+A reminder for some files | .claude/rules/viewmodel.md | When a matching file is opened
+Why we chose it | docs/decisions/0002-metro.md | Before proposing something else
+How to do it, step by step | .claude/skills/new-screen/ | When the task matches
+Who checks the work | .claude/agents/reviewer.md | After the builder
+It must never happen | a hook and a test | Every edit, every build
+One rule, one home, one id, one checker. A copy will disagree with the original within a month.
+```
+
+Lecturer: Seven kinds of sentences, seven homes. Read it from left to right: what do you want to say, where does it live, and when does the agent read it. Always true, like the build commands and the direction of the arrows: CLAUDE.md. A rule somebody can break: standards, with an id. Something that only matters for some files: a rule file with a path. Why we chose it: a decision. How to do it, in steps: a skill, you built five of those in lectures five and six. Who checks: the reviewer. And the last row is the strong one. If it must never happen, a sentence is not enough. A sentence is advice, and Claude Code’s own documentation says it: CLAUDE.md is context, not enforced configuration. What must never happen needs a hook or a test. The line at the bottom is the rule about rules. One home. If the same rule is in CLAUDE.md and in a skill, one of them changes and the other one doesn’t, and then the agent picks.
+
+#### Slide 59: CLAUDE.md: 110 lines became 50
+
+On the slide:
+
+```text
+05 · Context and standards
+Before: 110 lines
+CLAUDE.md
+50 lines, what is always true
+docs/standards.md
+49 rules with ids
+docs/architecture.md
+the map of the folders
+Commands, direction of the arrows, where to read what.
+Lifecycle, UI, state, lists, navigation: read when they matter, named in a review.
+```
+
+Lecturer: This is the class app’s real CLAUDE.md, line by line. After six lectures it had a hundred and ten lines, because every lecture added a section: lifecycle rules, UI rules, state rules, navigation rules. All of them good, and all of them on the desk in every session, also when you only change a string. Now watch the colours. The orange lines are always true, and they stay, shorter: how to build and test, which way the arrows point, what is not part of the app, and a small table that says, to know this, read that. The cyan lines are rules about one kind of code. They moved to docs/standards.md and got ids, so a review can say S4 instead of a paragraph. The layout went to the architecture page. Nothing was deleted. That is the part to check when an agent does it for you. The result is fifty lines, and you can read it in a minute, which means that you will also keep it true.
+
+#### Slide 60: Let it interview you
+
+On the slide:
+
+```text
+05 · Context and standards
+Prompt 5.2 · Plan
+> Interview me about this project's architecture: one question at a time, at most eight. Then write docs/architecture.md (the layers, what each may import, the path of one tap) and one file per decision in docs/decisions: context, decision, price, so do not. No Kotlin.
+Expect · Questions first. Then one page and a few short decision files.
+Prompt 5.3 · Agent
+> Write docs/standards.md as one table: id, rule, why, checked by. Every rule must be checkable by reading one file. Take the rules from docs/architecture.md and from the code as it is. List separately what the code does not follow yet.
+Expect · Rules with ids (A1, A2, …) and an honest list of gaps.
+```
+
+Lecturer: How do you get those files without spending a weekend? You let the agent interview you. Two prompts. Prompt 5.2, Plan: Interview me about this project’s architecture: one question at a time, at most eight. Then write docs/architecture.md (the layers, what each may import, the path of one tap) and one file per decision in docs/decisions: context, decision, price, so do not. No Kotlin. Expected: Up to eight questions (who owns the data, who may change it, what survives a rotation, which DI library and why, what is allowed to import what), then docs/architecture.md under a page with a graph of the layers, and three or four decision files. Compare with docs/ in the end zip. What it can get wrong: Writes a textbook chapter about Clean Architecture instead of this project’s choices. Decisions with no price, or without the “so do not” part, which is the part an agent can follow. Notice the order: questions first. If you say write an architecture document, you get a chapter from a textbook. If it has to ask, you get your project. And notice the last part of every decision, so do not. We look at that in two slides. The second one turns the text into rules. Prompt 5.3, Agent: Write docs/standards.md as one table: id, rule, why, checked by. Every rule must be checkable by reading one file. Take the rules from docs/architecture.md and from the code as it is. List separately what the code does not follow yet. Expected: A table with an id per rule, grouped by area, and a second list with file and line of what does not follow the rules yet. The reference file has 49 rules in seven groups; the eight architecture rules are A1 to A8. What it can get wrong: Rules that nobody can check (“write clean code”), rules copied from the internet that this project does not follow, and a checked-by column that names a tool the project does not have. The sentence I like most is the last one: list separately what the code does not follow yet. An honest list of gaps is worth more than a perfect document, because a document that lies is worse than none.
+
+#### Slide 61: A rule, its reason and its checker
+
+On the slide:
+
+```text
+05 · Context and standards
+Id | Rule | Why | Checked by
+A1 | No Context, View, resource or Compose type in a ViewModel. | It outlives the Activity, and it must run in a unit test. | test
+A2 | Mutable state is private. The UI gets a read-only StateFlow. | One writer: you know where a wrong value came from. | reviewer
+A4 | Who may do what, and when, is decided in domain/. | The next button forgets the if. | reviewer | test
+A7 | Dependencies point inward: UI → domain/ ← data/. | Room can come and go without touching a screen. | test | hook
+49 rules in 7 groups, one line each. A rule that nobody checks is a wish.
+```
+
+Lecturer: Four real rows from the class app’s docs/standards.md. Four columns, and each one does something. The id: a review comment becomes two characters, breaks A2, and a prompt can say, follow A1 to A8. The rule: something one file can prove broken. The reason, one line. Never leave it out, because an agent that knows why will also do the right thing in a case you didn’t think of. And the last column is what makes this file different from every style guide you have ignored in your life: who checks it. A test, a hook, or the reviewer agent and then a person. If nobody checks it, it is a wish, and you can delete it. Forty-nine rules sounds like a lot. They are in seven groups, and nobody reads all of them. The builder reads the group for the code it is about to touch. Rules with style, like line length, are not here, because a formatter does that better. ktlint and detekt join in lecture ten.
+
+#### Slide 62: Write down the why, once
+
+On the slide:
+
+```text
+05 · Context and standards
+docs/decisions/0003-messages-are-state.md
+# 0003 · A message to the user is state
+
+## Context
+An event that arrives while the screen is
+rotating … is lost, or shown twice.
+
+## Decision
+The ViewModel puts it in the UiState …, and
+the screen reacts to the state.
+
+## Price
+An event back ("shown"), so it can be cleared.
+
+## So do not
+- No SharedFlow or Channel from a ViewModel
+  to a screen.
+Context
+What hurt. One paragraph.
+Decision
+One sentence you can quote.
+Price
+What you gave up. No price, no decision.
+So do not
+The line an agent can follow. Without it the file is only history.
+Write one when you choose between two good options: Metro or Hilt, one module or five, Room or DataStore.
+```
+
+Lecturer: A rule says what. A decision says why, and it is the file that saves you from having the same discussion three times, twice with teammates and once with your agent. One page, four parts. Context: what hurt. Decision: one sentence that you can quote. Price: what you gave up, and if there is no price, it was not a decision, it was an opinion. And the last part, So do not. You won’t find it in the classic template, and it is the part that works on agents. A description of the past doesn’t stop anybody. No SharedFlow or Channel from a ViewModel to a screen: that is something the agent can follow, and the reviewer can check. When do you write one? When you choose between two good options. Metro or Hilt, one module or five. Not for every small thing. The class app has three after seven lectures. In your project, start with two: Metro, so that the agent stops offering you Hilt, and one choice that is really yours, for example what your app can do offline. In the industry these are called ADRs, architecture decision records.
+
+#### Slide 63: Move the lines, then arm the rules
+
+On the slide:
+
+```text
+05 · Context and standards
+Prompt 5.4 · Agent
+> CLAUDE.md is too long. Move every line to its home: a rule about some files to .claude/rules with paths, a procedure to a skill, a decision to docs/decisions. Show me a table of what moves where before you edit. Keep CLAUDE.md under 60 lines.
+Expect · A table first. Then a short file that points to the others.
+Prompt 5.5 · Agent
+> Make A1, A6 and A7 check themselves. Write an ArchitectureTest that reads the import lines, with no new library, and a PostToolUse hook that rejects a wrong import in domain/. Prove both: break the rule, show me the red output, then undo it.
+Expect · Two checkers, and the output of both failing on purpose.
+```
+
+Lecturer: Two more prompts, for projects that already have a CLAUDE.md, so for all of you. Prompt 5.4, Agent: CLAUDE.md is too long. Move every line to its home: a rule about some files to .claude/rules with paths, a procedure to a skill, a decision to docs/decisions. Show me a table of what moves where before you edit. Keep CLAUDE.md under 60 lines. Expected: A move table (line, new home, why), then CLAUDE.md with the commands, the few rules that always apply and a table of what to read before writing what. In the class app it goes from 110 lines to 50. What it can get wrong: Deletes rules instead of moving them, or keeps a copy in both places. Two copies of one rule will disagree within a month. Ask for the table before the edit, because moving text is exactly the kind of work where a line gets lost and nobody notices. Then the second one. Prompt 5.5, Agent: Make A1, A6 and A7 check themselves. Write an ArchitectureTest that reads the import lines, with no new library, and a PostToolUse hook that rejects a wrong import in domain/. Prove both: break the rule, show me the red output, then undo it. Expected: ArchitectureTest.kt, .claude/hooks/check-layers.sh and an entry in .claude/settings.json, then the failing test output and the hook’s message, then a clean run. Reference versions are in the end zip. What it can get wrong: A test that can never fail: that is why the prompt asks to see it red. A hook script that is not executable (chmod +x), or that exits 1 instead of 2, so Claude never sees the message. The last sentence is the important one: prove both. A check that you have never seen red may be a check that can’t fail. That is rule T4 in our standards, and it is true for every test an agent writes for you.
+
+#### Slide 64: Two checks that never get tired
+
+On the slide:
+
+```text
+05 · Context and standards
+ArchitectureTest, on the bad run
+no Context, View or Compose type in a ViewModel
+  item/ItemViewModel.kt imports
+    android.content.Context
+viewModelScope, never GlobalScope
+  item/ItemViewModel.kt imports
+    kotlinx.coroutines.GlobalScope
+UI packages use domain/ interfaces,
+never data/ or di/
+  home/FeedViewModel.kt imports
+    dev.talzion.lostfound.data.ItemsRepository
+.claude/settings.json
+"PostToolUse": [{ "matcher": "Edit|Write", … }]
+check-layers.sh says
+exit 2
+domain/ is pure Kotlin (A7, docs/architecture.md).
+These imports in ItemRepository.kt do not belong
+there:
+3:import android.content.Context
+Move the code that needs them to data/ or to the
+UI, and give the domain an interface instead.
+The test is for everybody, on every build. It reads import lines, no library needed.
+The hook is for Claude, in the same second. It reads the message and fixes its own file.
+```
+
+Lecturer: Both outputs on this slide are real. On the left I ran the architecture test on the bad run. It found three of the eight, A1, A6 and A7, in milliseconds, and it names the file and the import. The test is one small Kotlin file, it opens every source file and reads the lines that start with import. No library. If you want one, look at Konsist, it does the same with more comfort. On the right is a Claude Code hook. After every Edit or Write, Claude Code runs a small script. The script looks at the one file that changed. If a file in domain has a wrong import, it prints this message and exits with code 2, and exit code 2 means: give this text back to Claude. So the agent gets the review comment one second after the mistake, and it fixes its own file before you have even looked. Two practical things. The script must be executable, chmod plus x, and on Windows it needs Git Bash. And do both: the hook helps only people who use Claude Code, the test catches everybody.
+
+#### Slide 65: The same button, asked again
+
+On the slide:
+
+```text
+05 · Context and standards
+Prompt 5.6 · Agent
+> Add "mark as returned" for my items. Follow docs/architecture.md and docs/standards.md. Plan first: the files, the layer of each one, and the ids of the rules they touch. Then build it, run the tests, and have the reviewer check the diff by rule id.
+Expect · The same button, inside the architecture you chose.
+The plan you should get
+domain/MarkReturnedUseCase.kt | domain | A4 · A7
+item/ItemDetailViewModel.kt | UI | A1 · A2 · A3 · A6
+item/ItemDetailScreen.kt | UI | A8 · C4
+di/AppGraph.kt | graph | A5
+domain/MarkReturnedUseCaseTest.kt | test | T1 · T2
+```
+
+Lecturer: Now the same button again, in the project that has a memory. Prompt 5.6, Agent: Add “mark as returned” for my items. Follow docs/architecture.md and docs/standards.md. Plan first: the files, the layer of each one, and the ids of the rules they touch. Then build it, run the tests, and have the reviewer check the diff by rule id. Expected: A plan that names MarkReturnedUseCase in domain/, the ViewModel, the screen and the graph, with rule ids; the code; the tests; and a review that lists A1 to A8 with pass or fail and a line number. The end zip is the reference. What it can get wrong: A use case for everything, or the rule written again in the button. The reviewer says pass without a line number: ask for the evidence. Look at the plan at the bottom, that is the shape you want: one line for each file, the layer it is in, and the ids of the rules it touches. You can review this plan in ten seconds, without a line of code. If the use case is missing, or if the button’s file claims A4, you stop it here, where it is free. And notice what is not in the prompt. No word about Metro, about StateFlow, about where the rule goes. The prompt is short because the project is not silent any more.
+
+#### Slide 66: The same request, twice
+
+On the slide:
+
+```text
+05 · Context and standards
+A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8
+Plain prompt
+8 findings
+With context
+0 findings
+Who notices
+test
+reviewer
+reviewer
+reviewer
+reviewer
+test
+test, hook
+reviewer
+The 35 old tests
+Green both times. They cannot tell the two apart.
+The user
+Sees one of the eight within a minute, the rest within a year.
+You
+Two hours of writing, once. Every session after that starts here.
+Illustrative: top row = review/architecture-bad-run.diff, bottom row = the end zip. Your numbers will differ, so count them.
+```
+
+Lecturer: The same request, twice, against the same eight rules. The top row is the bad run that you reviewed. The bottom row is the finished class app. I want to be honest about this slide: these are two examples, not a statistic. I did not run it a hundred times, and your numbers will be different. That is why the prompt asks the reviewer for a list with ids. Count your own. The interesting row is the third one, who notices. Three of the eight are caught by a machine, in seconds, for free, forever. Five need a reader, first the reviewer agent and then you. And the old thirty-five tests are green in both cases, they can’t tell these two projects apart. So what did you buy with two hours of writing? Not a perfect agent. You bought a project where a mistake has a name, and where somebody looks for it.
+
+#### Slide 67: Now you, on paper
+
+On the slide:
+
+```text
+05 · Context and standards
+the button
+?
+?
+?
+?
+?
+the Feed
+You tap Mark as returned. Name every stop until the card on the Feed says Returned. Two minutes, no agent.
+Prompt 5.7 · Ask
+> I wrote the path of one tap on "Mark as returned", from the button to the three screens that change. Check it against the code, step by step, with file and line. Tell me only where I am wrong. My path:
+Expect · File and line for every step you got wrong. Nothing else.
+At the defense I point at one of these boxes and say: go on from here.
+```
+
+Lecturer: Last exercise of the lecture, and it has no agent in it, at first. Two minutes, on paper, alone. You tap Mark as returned. Which stops does it make until the card on the Feed says Returned? The colours are your hint: indigo, orange, cyan, cyan, indigo. If you followed the slide with one tap all the way, you can do it. Then you use the agent for what it is very good at, checking you. Prompt 5.7, Ask: I wrote the path of one tap on “Mark as returned”, from the button to the three screens that change. Check it against the code, step by step, with file and line. Tell me only where I am wrong. My path: Expected: The student pastes a path such as: button, onEvent(MarkReturned), MarkReturnedUseCase, items.save, the items Flow, combine, uiState, recomposition of Feed, Mine and Profile. Claude confirms or corrects single steps with file and line. What it can get wrong: Rewrites the whole path instead of correcting it, so nobody learns where the mistake was. Ask again for the first wrong step only. Only where I am wrong: that sentence keeps the thinking on your side of the table. The solution is ItemDetailViewModel, MarkReturnedUseCase, the repository, its items flow, and FeedViewModel’s uiState. I say it every week, and today it’s an architecture rule: direct the AI, own your code. At the defense I will point at one of these boxes and ask you to go on.
+
+#### Slide 68: Give your project a memory
+
+On the slide:
+
+```text
+Checkpoint 3 · 12 minutes
+Prompt C3.1 · Agent
+> Read lecture-07-llms.txt. In this project, run its prompts 5.2, 5.3 and 5.4, in this order, one commit after each. Then list the rules in docs/standards.md that nothing checks yet, and propose the cheapest check for each one: a lint rule, a test, a hook or the reviewer.
+Expect · Three commits, and a list of rules that need an owner.
+Done when
+Three commits
+Architecture, standards, a shorter CLAUDE.md.
+Every rule has a checker
+Or it is on the list of rules without one.
+You cut something
+At least one wish is gone.
+Save lecture-07-llms.txt in your project first: the Copy button leads to it. Stage 2 builds on these files.
+```
+
+Lecturer: Checkpoint three, twelve minutes, and this one is not on the class app. Open your final project. Prompt C3.1, Agent: Read lecture-07-llms.txt. In this project, run its prompts 5.2, 5.3 and 5.4, in this order, one commit after each. Then list the rules in docs/standards.md that nothing checks yet, and propose the cheapest check for each one: a lint rule, a test, a hook or the reviewer. Expected: docs/architecture.md, docs/decisions/, docs/standards.md and a short CLAUDE.md in the team’s repository, one commit each, and a list of unchecked rules with a proposed check. Criterion 10 of the final project asks for CLAUDE.md and docs/standards.md. What it can get wrong: Copies the class app’s rules, which are in the same file, into a project that works differently. Let it ask about your app first. The prompt names a file, so save it first: the Copy button on the slide leads to the page of today’s llms.txt, and Download is at the top. It has every prompt of this lecture in it. It is a long file, so it belongs in this one session and not in your CLAUDE.md. Twelve minutes will not finish it. It is enough for the interview and the first version of the standards, and the rest is your homework. If your project has no code yet, even better, then the plan comes first for once. Criterion ten of the final project, skills and standards, is fifteen points, and it starts with two of these files: CLAUDE.md and docs/standards.md. The commit history shows if they were there before the code, or were written the night before the deadline.
+
+### Act: Close
+
+#### Slide 69: Your to-do list
+
+On the slide:
+
+```text
+Before the next lecture
+1
+Finish checkpoint 3
+docs/architecture.md, docs/standards.md and one decision, in your team’s repository.
+2
+Stage 2: application design
+Due before lecture 9. Your graph from checkpoint 2 is half of it.
+3
+Assignment 3 is out
+One Activity, navigation, a ViewModel for every screen.
+4
+Break a rule on purpose
+Delete one line of MarkReturnedUseCase, run the tests, read which name turns red.
+Next time · Lecture 8
+The data layer
+Room, DataStore and Ktor. The repository gets a new inside, and not one screen changes.
+The trap: a schema that an agent designed, and nobody read before the migration.
+```
+
+Lecturer: Before next week, four things. Finish checkpoint three in your team’s repository: architecture, standards, one decision. Stage two of the final project, the application design, is due before lecture nine, and the graph you drew in checkpoint two is half of it. Assignment three is out today: one Activity, navigation between screens, dialogs and pickers, and a ViewModel for every screen, which you can now write. Like all assignments, it is due at the end of the semester. And a small one that takes five minutes: open MarkReturnedUseCase in the end zip, delete the line that checks the owner, run the tests, and read the name that turns red. Then put it back. Next week the cyan cube gets real: Room, DataStore and Ktor. If we did our job today, the repository gets a completely new inside, and not one screen, not one ViewModel and not one rule changes. We will count the files.
+
+#### Slide 70: Direct the AI.
+
+On the slide:
+
+```text
+Own your code.
+talzion.dev · @TalZionDev
+Download the PDF
+In the deck: Export at the top right, then PDF.
+llms.txt for your agent
+The whole lecture as text for Claude Code.
+```
+
+Lecturer: That is lecture seven. The sentence on the screen is the same every week, and today it meant two things. You decide where the rule lives, and you write it down where your agent can read it. The link at the bottom takes you back to this deck, where Export gives you a PDF of every slide. Next to it, llms.txt is the same lecture as one text file for your agent, with every prompt from today: download it, drop it in your project, and ask Claude Code about any slide. Thank you.

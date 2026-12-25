@@ -1,0 +1,173 @@
+# SwapCard: architecture
+
+Status: planned (2026-12-25). Today the app has only the theme, the navigation shell and placeholder screens. Everything else here does not exist yet.
+The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
+
+## Layers
+MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
+
+| Package | Holds | May import | Never imports |
+|---|---|---|---|
+| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
+| Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, Ktor |
+| `domain/` | Models, repository interfaces, use cases, shared rules | Kotlin, coroutines `Flow`, `java.time`, Metro annotations | Android, AndroidX, Firebase, Room, Ktor, `data/`, any UI package |
+| `data/` | Repository implementations, Room, Firestore, Firebase Auth, Ktor | `domain/`, Room, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
+| `di/` | The Metro graph | Anything it has to connect | nothing is forbidden |
+| `navigation/` | Keys, back stacks, `NavDisplay` | Navigation 3, feature packages, `ui/` | `data/` |
+| `ui/` | Theme and shared composables | Compose, Material 3 | `domain/`, `data/`, feature packages |
+
+Room entities and Firestore documents stay in `data/` and are mapped to `domain/` models.
+
+## Data
+| What | Remote | On the phone | Read by screens from |
+|---|---|---|---|
+| Listings | Firestore | Room | Room |
+| Seller name and picture | Firestore | Room | Room |
+| Photos | Cloudinary; Firestore holds the URL | to be decided after lecture 8 | Coil loads them |
+| Account and session | Firebase Auth | Firebase Auth | the session repository |
+| Card search and market price | TCGdex | not stored | the card repository |
+
+Firestore offline persistence is off. A listing carries its card's name, set, version and image URL, so showing its text needs no TCGdex call.
+
+## Who decides what
+| Use case | Called by | Rule |
+|---|---|---|
+| Publish listing | Create listing | Card and version chosen, every field filled, price above zero, card source reachable |
+| Edit listing | Edit listing | Owner, not sold, same field rules as publish (written once) |
+| Delete listing | My listings, Listing details | Owner |
+| Mark as sold | My listings, Listing details | Owner, not already sold |
+
+Everything else goes from the ViewModel straight to a repository interface.
+
+## The path of one tap: "Mark as sold" on My listings
+1. The user confirms the dialog. The screen sends one event with the listing id and decides nothing.
+2. The My listings ViewModel starts a coroutine and calls the mark-as-sold use case.
+3. The use case checks: is this the signed-in user's listing, and is it still unsold?
+4. The listing repository runs a Firestore transaction. Security rules check the owner again.
+5. Only after the transaction succeeds, the repository updates the listing in Room.
+6. Room's flow emits. My listings shows Sold, Listing details shows Sold, and the Feed's query leaves the listing out.
+7. On a refusal or no network, Room is not touched. The result goes into the UiState, the screen shows the message and reports it as shown.
+
+## Planned graph
+Solid arrow: uses. Dotted arrow: implements. All boxes are **planned**; the screens exist only as placeholders.
+
+```mermaid
+flowchart LR
+  subgraph S["Screens (planned)"]
+    SLogin[Login]
+    SSignUp[SignUp]
+    SFeed[Feed]
+    SDetails[ListingDetails]
+    SCreate[CreateListing]
+    SPick[PickCard]
+    SMine[MyListings]
+    SEdit[EditListing]
+    SProfile[Profile]
+  end
+
+  subgraph V["ViewModels (planned)"]
+    VLogin[LoginViewModel]
+    VSignUp[SignUpViewModel]
+    VFeed[FeedViewModel]
+    VDetails[ListingDetailsViewModel]
+    VCreate[CreateListingViewModel]
+    VPick[PickCardViewModel]
+    VMine[MyListingsViewModel]
+    VEdit[EditListingViewModel]
+    VProfile[ProfileViewModel]
+  end
+
+  subgraph U["domain: use cases (planned)"]
+    UPublish[PublishListingUseCase]
+    UEdit[EditListingUseCase]
+    UDelete[DeleteListingUseCase]
+    USold[MarkAsSoldUseCase]
+  end
+
+  subgraph I["domain: repository interfaces (planned)"]
+    IListing[ListingRepository]
+    IProfile[ProfileRepository]
+    ISession[SessionRepository]
+    ICard[CardRepository]
+  end
+
+  subgraph R["data: implementations (planned)"]
+    RListing[ListingRepositoryImpl]
+    RProfile[ProfileRepositoryImpl]
+    RSession[SessionRepositoryImpl]
+    RCard[CardRepositoryImpl]
+  end
+
+  subgraph D["Data sources (planned)"]
+    Room[(Room)]
+    Firestore[(Firestore)]
+    Auth[Firebase Auth]
+    Cloudinary[Cloudinary via Ktor]
+    TCGdex[TCGdex via Ktor]
+  end
+
+  SLogin --> VLogin
+  SSignUp --> VSignUp
+  SFeed --> VFeed
+  SDetails --> VDetails
+  SCreate --> VCreate
+  SPick --> VPick
+  SMine --> VMine
+  SEdit --> VEdit
+  SProfile --> VProfile
+
+  VLogin --> ISession
+  VSignUp --> ISession
+  VSignUp --> IProfile
+  VFeed --> IListing
+  VDetails --> IListing
+  VDetails --> IProfile
+  VDetails --> ICard
+  VDetails --> ISession
+  VDetails --> UDelete
+  VDetails --> USold
+  VCreate --> IListing
+  VCreate --> UPublish
+  VPick --> ICard
+  VPick --> IListing
+  VMine --> IListing
+  VMine --> UDelete
+  VMine --> USold
+  VEdit --> IListing
+  VEdit --> UEdit
+  VProfile --> IProfile
+  VProfile --> ISession
+
+  UPublish --> IListing
+  UPublish --> ICard
+  UPublish --> ISession
+  UEdit --> IListing
+  UEdit --> ISession
+  UDelete --> IListing
+  UDelete --> ISession
+  USold --> IListing
+  USold --> ISession
+
+  RListing -.-> IListing
+  RProfile -.-> IProfile
+  RSession -.-> ISession
+  RCard -.-> ICard
+
+  RListing --> Room
+  RListing --> Firestore
+  RListing --> Cloudinary
+  RProfile --> Room
+  RProfile --> Firestore
+  RProfile --> Cloudinary
+  RSession --> Auth
+  RCard --> TCGdex
+```
+
+## Open questions
+1. **Search and filter (S3, S4).** Decide after lecture 9. Either way, screens read only from Room and search goes through the listing repository.
+   - Option 1: online, the repository queries Firestore for matches and writes them into Room; offline it covers saved listings only. Price: extra queries and Firestore indexes.
+   - Option 2: a Room query over the loaded listings only. Price: an older match is missed until it has been scrolled to, so "no results" can be wrong.
+2. **Listings removed elsewhere.** How does a refresh drop a listing from Room that another phone deleted or sold? Answer before the Feed is built.
+3. **Cache at log out.** Is Room emptied when the user logs out? M1 already blocks the screens. Answer before Account is built.
+4. SPEC.md open question 2 (how to trigger C3.2 and M5) is still open.
+5. **How photos are cached.** Decide after lecture 8. The project brief (llms.txt), point 5, asks for "a cache of both objects and images in a local Room database", and allows Coil for images.
