@@ -15,7 +15,10 @@ class MainActivity : ComponentActivity() {
         val graph = (application as SwapCardApplication).graph
         setContent {
             SwapCardTheme {
-                SwapCardApp(newFeedViewModel = { graph.feedViewModel })
+                SwapCardApp(
+                    newFeedViewModel = { graph.feedViewModel },
+                    newMyListingsViewModel = { graph.myListingsViewModel }
+                )
             }
         }
     }

@@ -10,7 +10,8 @@ data class Listing(
     val condition: CardCondition,
     val priceCents: Long,
     val openToTrade: Boolean,
-    val createdAt: Instant
+    val createdAt: Instant,
+    val sold: Boolean = false
 )
 
 enum class CardVersion { Normal, Holo, Reverse }

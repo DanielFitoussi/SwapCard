@@ -497,7 +497,7 @@ Components
 - TopAppBar: Title My listings.
 - NavigationBar: Listings, My listings, Profile.
 - Card: One own listing with its status.
-- AssistChip: Active or Sold status.
+- Surface (non-clickable tag): Active or Sold status. A status is information, not an action.
 - OutlinedButton / TextButton: Edit, Mark as sold, Delete; a sold listing offers Delete only (user decision).
 - AlertDialog: Confirm delete and confirm mark as sold.
 - Snackbar: Published, delete failed, mark as sold failed.
@@ -506,7 +506,7 @@ Components
 States
 | State | When it appears | UI text | Component | Leaves by |
 |---|---|---|---|---|
-| Content | The user has listings (C5.1). | Sample row (active): "Charizard" / "Base Set · Holo" / "Near Mint · $120.00"<br>Tag: "Active"<br>Button: "Edit"<br>Button: "Mark as sold"<br>Button: "Delete"<br>Sample row (sold): "Pikachu" / "Base Set · Normal" / "Lightly Played · $4.50"<br>Tag: "Sold"<br>Button: "Delete" | Card, AssistChip, OutlinedButton, TextButton | Tap a title to open SCR4; Edit opens SCR8; the other buttons open dialogs. |
+| Content | The user has listings (C5.1). | Sample row (active): "Charizard" / "Base Set · Holo" / "Near Mint · $120.00"<br>Tag: "Active"<br>Button: "Edit"<br>Button: "Mark as sold"<br>Button: "Delete"<br>Sample row (sold): "Pikachu" / "Base Set · Normal" / "Lightly Played · $4.50"<br>Tag: "Sold"<br>Button: "Delete" | Card, Surface (non-clickable tag), OutlinedButton, TextButton | Tap a title to open SCR4; Edit opens SCR8; the other buttons open dialogs. |
 | Loading | First load (C9.1). | Loading text: "Loading your listings…" | CircularProgressIndicator | Listings arrive or loading fails. |
 | Empty | The user posted nothing (C5.2). | Title: "You have not posted any listings"<br>Text: "Listings you post show here."<br>Button: "Create a listing" | Text in a Card, Button | Create a listing opens SCR5. |
 | Load error | Loading failed (C9.2). | Message: "Could not load your listings."<br>Button: "Retry" | Card (errorContainer), Button | Retry loads again. |

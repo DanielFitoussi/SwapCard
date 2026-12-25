@@ -32,23 +32,21 @@ import com.danielfitoussi.swapcard.editlisting.EditListingScreen
 import com.danielfitoussi.swapcard.feed.FeedScreen
 import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsScreen
-import com.danielfitoussi.swapcard.mylistings.MyListingsEvent
+import com.danielfitoussi.swapcard.mylistings.MyListingsNavigation
 import com.danielfitoussi.swapcard.mylistings.MyListingsScreen
+import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
 import com.danielfitoussi.swapcard.pickcard.PickCardScreen
 import com.danielfitoussi.swapcard.profile.ProfileScreen
 import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 
-// Temporary: stands for the tapped listing until the screens show real listings.
-private const val TEMPORARY_LISTING_ID = "temporary-listing"
-
 @Composable
-fun SwapCardApp(newFeedViewModel: () -> FeedViewModel) {
+fun SwapCardApp(newFeedViewModel: () -> FeedViewModel, newMyListingsViewModel: () -> MyListingsViewModel) {
     val state = rememberNavigationState()
     val navigator = remember(state) { Navigator(state) }
     val provider = entryProvider<NavKey> {
         loggedOutEntries(navigator)
-        tabEntries(navigator, newFeedViewModel)
+        tabEntries(navigator, newFeedViewModel, newMyListingsViewModel)
         listingEntries(navigator)
     }
 
@@ -101,7 +99,22 @@ private fun FeedEntry(
     )
 }
 
-private fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator, newFeedViewModel: () -> FeedViewModel) {
+@Composable
+private fun MyListingsEntry(newViewModel: () -> MyListingsViewModel, navigation: MyListingsNavigation) {
+    val myListingsViewModel = viewModel { newViewModel() }
+    val uiState by myListingsViewModel.uiState.collectAsStateWithLifecycle()
+    MyListingsScreen(
+        uiState = uiState,
+        onEvent = myListingsViewModel::onEvent,
+        navigation = navigation
+    )
+}
+
+private fun EntryProviderScope<NavKey>.tabEntries(
+    navigator: Navigator,
+    newFeedViewModel: () -> FeedViewModel,
+    newMyListingsViewModel: () -> MyListingsViewModel
+) {
     entry<Feed> {
         FeedEntry(
             newViewModel = newFeedViewModel,
@@ -110,13 +123,14 @@ private fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator, newFeedV
         )
     }
     entry<MyListings> {
-        MyListingsScreen(onEvent = { event ->
-            when (event) {
-                MyListingsEvent.CreateListing -> navigator.navigate(CreateListing)
-                MyListingsEvent.OpenListing -> navigator.navigate(ListingDetails(TEMPORARY_LISTING_ID))
-                MyListingsEvent.Edit -> navigator.navigate(EditListing(TEMPORARY_LISTING_ID))
-            }
-        })
+        MyListingsEntry(
+            newViewModel = newMyListingsViewModel,
+            navigation = MyListingsNavigation(
+                onCreateListing = { navigator.navigate(CreateListing) },
+                onOpenListing = { listingId -> navigator.navigate(ListingDetails(listingId)) },
+                onEditListing = { listingId -> navigator.navigate(EditListing(listingId)) }
+            )
+        )
     }
     entry<Profile> {
         ProfileScreen(onEvent = { navigator.showLoggedOut() })

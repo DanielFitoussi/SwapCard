@@ -253,3 +253,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the reviewer agent.
 - Fix: a test written first and seen red, then Retry sets a flag that the next load uses up.
 - Rule: a known flaw is reported in the hand-off, even when the agent thinks it is acceptable.
+
+## 37 · A planned signature that broke detekt's parameter limit (step 3.4)
+- Generated: a plan that gave MyListingsScreen a UiState, onEvent, three navigation lambdas and a Modifier.
+- Why wrong: that is six parameters, and detekt's LongParameterList allows five, so the screen as planned could not pass CI.
+- Found by: the first detekt run of the build.
+- Fix: the three lambdas are grouped in MyListingsNavigation; the detekt settings are unchanged.
+- Rule: count a planned signature against detekt's limits before showing the plan.
+
+## 38 · Slices that could not compile separately (step 3.4)
+- Generated: a plan with the ViewModel and its tests in one slice and the screen in the next.
+- Why wrong: the placeholder screen's MyListingsEvent enum had the same name as the new event type, so the ViewModel slice could not compile without the new screen.
+- Found by: the agent, when it reached the ViewModel slice.
+- Fix: the two slices were built and checked together.
+- Rule: a slice that reuses a placeholder's type name also replaces the placeholder.
+
+## 39 · A status tag that opened the listing (step 3.4)
+- Generated: an Active or Sold AssistChip on SCR7 that opened the listing when tapped, under the comment "A tag, not an action".
+- Why wrong: SCR7 allows that move only from the title, and a screen reader did not hear the action that touch had.
+- Found by: the reviewer agent (R1, N7). The agent had listed it in the hand-off as odd and left it in.
+- Fix: the tag is a non-clickable Surface, and docs/ux/EXPERIENCE.md names it for SCR7.
+- Rule: a tag that only states something is not built from a clickable component.

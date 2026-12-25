@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-25). The app has the theme, the navigation shell and the Feed slice (domain, in-memory data, Metro graph, FeedViewModel); the other screens are placeholders. The rest here is still planned.
+Status: in progress (2026-12-25). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel) and the My listings screen (list, loading, empty and load error); the other screens are placeholders. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -8,13 +8,14 @@ MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
 
 | Package | Holds | May import | Never imports |
 |---|---|---|---|
-| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
+| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, `listingtext/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
 | Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, Ktor |
 | `domain/` | Models, repository interfaces, use cases, shared rules | Kotlin, coroutines `Flow`, `java.time`, Metro annotations | Android, AndroidX, Firebase, Room, Ktor, `data/`, `di/`, any UI package |
 | `data/` | Repository implementations, Room, Firestore, Firebase Auth, Ktor | `domain/`, Room, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
 | `di/` | The Metro graph | Anything it has to connect | nothing is forbidden |
 | `navigation/` | Keys, back stacks, `NavDisplay` | Navigation 3, feature packages, `ui/` | `data/` |
-| `ui/` | Theme and shared composables | Compose, Material 3 | `domain/`, `data/`, feature packages |
+| `ui/` | Theme and shared composables | Compose, Material 3 | `domain/`, `data/`, `listingtext/`, feature packages |
+| `listingtext/` | The words for a listing's values, shared by screens | `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, feature packages, Firebase, Room, Ktor |
 
 Room entities and Firestore documents stay in `data/` and are mapped to `domain/` models.
 
@@ -62,7 +63,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed boxes exist: the Feed screen, FeedViewModel and ListingRepository, with an in-memory repository standing in for ListingRepositoryImpl and its data sources. The rest is **planned**; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed and My listings boxes exist: both screens, FeedViewModel, MyListingsViewModel and ListingRepository, with an in-memory repository standing in for ListingRepositoryImpl and its data sources. The delete and mark-as-sold use cases are not built. The rest is **planned**; the other screens are placeholders.
 
 ```mermaid
 flowchart LR

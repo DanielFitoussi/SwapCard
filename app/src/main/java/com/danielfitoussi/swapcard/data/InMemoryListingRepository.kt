@@ -43,5 +43,32 @@ class InMemoryListingRepository : ListingRepository {
         )
     ).sortedByDescending { it.createdAt }
 
+    // Stands for the signed-in user's listings until there is sign-in.
+    private val mySamples = listOf(
+        Listing(
+            id = "sample-my-blastoise",
+            cardName = "Blastoise",
+            setName = "Base Set",
+            version = CardVersion.Holo,
+            condition = CardCondition.NearMint,
+            priceCents = 6_500,
+            openToTrade = false,
+            createdAt = Instant.parse("2026-12-22T10:00:00Z")
+        ),
+        Listing(
+            id = "sample-my-snorlax",
+            cardName = "Snorlax",
+            setName = "Jungle",
+            version = CardVersion.Normal,
+            condition = CardCondition.LightlyPlayed,
+            priceCents = 850,
+            openToTrade = false,
+            createdAt = Instant.parse("2026-12-15T10:00:00Z"),
+            sold = true
+        )
+    ).sortedByDescending { it.createdAt }
+
     override fun listings(): Flow<List<Listing>> = flowOf(samples)
+
+    override fun myListings(): Flow<List<Listing>> = flowOf(mySamples)
 }

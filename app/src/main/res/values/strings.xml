@@ -25,6 +25,17 @@
     <string name="feed_load_error">Could not load listings.</string>
     <string name="action_retry">Retry</string>
 
+    <!-- My listings (docs/ux/EXPERIENCE.md, SCR7) -->
+    <string name="my_listings_loading">Loading your listings…</string>
+    <string name="my_listings_empty_title">You have not posted any listings</string>
+    <string name="my_listings_empty_text">Listings you post show here.</string>
+    <string name="my_listings_create">Create a listing</string>
+    <string name="my_listings_load_error">Could not load your listings.</string>
+    <string name="my_listings_active">Active</string>
+    <string name="my_listings_sold">Sold</string>
+    <string name="action_edit">Edit</string>
+    <string name="my_listings_edit_description">Edit %1$s</string>
+
     <!-- Listing row -->
     <string name="listing_set_and_version">%1$s · %2$s</string>
     <string name="listing_condition_and_price">%1$s · %2$s</string>
@@ -43,7 +54,6 @@
     <string name="temporary_log_in">Temporary: log in</string>
     <string name="temporary_create_account">Temporary: create account</string>
     <string name="temporary_log_out">Temporary: log out</string>
-    <string name="temporary_create_listing">Temporary: create listing</string>
     <string name="temporary_open_listing">Temporary: open listing</string>
     <string name="temporary_edit">Temporary: edit</string>
     <string name="temporary_choose_card">Temporary: choose card</string>
