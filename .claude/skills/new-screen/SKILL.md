@@ -51,18 +51,20 @@ Under `app/src/main/java/com/danielfitoussi/swapcard/`:
 - `<feature>/<Name>ViewModel.kt`
 - `<feature>/<Name>Screen.kt`: replaces the placeholder, and its temporary Event enum goes.
 - `<feature>/<Name>States.kt`: only when detekt's `TooManyFunctions` needs the split.
-- `domain/` and `data/`: only for a repository that does not exist yet. A new method goes on the existing one.
+- A repository (interface in `domain/`, implementation in `data/`): only when it does not exist yet. A new method goes on the existing one.
+- A use case in `domain/`: wherever A4 requires one, even when the repository exists.
 - `app/src/test/java/com/danielfitoussi/swapcard/testing/Fake<Repository>.kt`
 
 ## 4. Wire it
 
 - `di/AppGraph.kt`: an accessor for the ViewModel, and a `@Provides` for a new repository (A5).
 - `navigation/SwapCardApp.kt`: an entry composable like `FeedEntry`. It gets the ViewModel with `viewModel {}`, collects with `collectAsStateWithLifecycle` (A8) and passes the screen the state, `onEvent` and the navigation lambdas, never the Navigator.
-- `MainActivity.kt`: passes the factory lambda, so `navigation/` does not import `di/` (A7).
+- `MainActivity.kt`: passes the factory lambda, as for the Feed. In the layers table of `docs/architecture.md`, `navigation/` may import Navigation 3, feature packages and `ui/`, and never imports `data/` (A7).
 
-Two things the Feed does not show. Name them in the plan:
+Three things the Feed does not show. Name them in the plan:
 - A ViewModel that needs the key's id (SCR4, SCR8) cannot be a plain accessor. The `navigation3` skill's recipe for it may need a dependency the project does not have, so ask before choosing.
 - `SwapCardApp.kt` grows with every screen. If detekt complains, splitting it is a plan change, not a `@Suppress`.
+- SL7 applies to the create and edit listing forms (SCR5, SCR8). Name what goes in `SavedStateHandle`.
 
 ## 5. Strings
 

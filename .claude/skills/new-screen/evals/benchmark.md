@@ -31,6 +31,8 @@ The one failure with the skill on eval 1: Offline has a row in the state table b
 - One run per cell.
 - Held-out means no run had seen eval 4's assertions. They were written from the same "The plan names" list the skill contains, so they show that the list is followed, not that the plan is good beyond it.
 - The blinding was incomplete: `tool-calls.txt` showed the grader which runs used `new-screen`, in both rounds.
+- A second leak: the skill files were copied in with no commit, and some with-skill replies mentioned the uncommitted files, which also showed the grader which arm wrote them.
+- The runs measured `SKILL.md` before the R2, A7 and SL7 edits of the review.
 - Profile assertion 1 and Edit assertion 2 were judged strictly: the first allows no deferred Offline state, and the second fails a Loading case even when the plan raises the gap and asks.
 
 ## Open for the Edit listing step
