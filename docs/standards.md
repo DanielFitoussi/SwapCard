@@ -14,7 +14,7 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 | A4 | Owner, sold and field rules are decided in `domain/` use cases, never in a composable or ViewModel. No use case that only forwards a call to a repository. | The next button forgets the check. | reviewer |
 | A5 | Outside `data/`, only `di/` names a repository implementation. Dependencies arrive through the constructor, with Metro: no Hilt or Koin. | An implementation can be shared, and replaced in a test. | ArchitectureTest, reviewer |
 | A6 | No `GlobalScope`, `runBlocking` or raw `Thread` in app code. | Nobody can cancel that work. | ArchitectureTest, reviewer |
-| A7 | Each file is in a feature package, `domain/`, `data/`, `di/`, `listingtext/`, `navigation/` or `ui/` (`MainActivity` excepted), and imports nothing in the "Never imports" column of [architecture.md](architecture.md). | Dependencies point inward, so Room or Firebase can change without touching a screen. | ArchitectureTest, check-layers, reviewer |
+| A7 | Each file is in a feature package, `domain/`, `data/`, `di/`, `listingtext/`, `loading/`, `navigation/` or `ui/` (`MainActivity` excepted), and imports nothing in the "Never imports" column of [architecture.md](architecture.md). | Dependencies point inward, so Room or Firebase can change without touching a screen. | ArchitectureTest, check-layers, reviewer |
 | A8 | The UI collects with `collectAsStateWithLifecycle()`, never `collectAsState(`. | Collection stops in the background. | ArchitectureTest, reviewer |
 
 ## Data

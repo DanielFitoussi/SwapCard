@@ -55,6 +55,8 @@ Under `app/src/main/java/com/danielfitoussi/swapcard/`:
 - A use case in `domain/`: wherever A4 requires one, even when the repository exists.
 - `app/src/test/java/com/danielfitoussi/swapcard/testing/Fake<Repository>.kt`
 
+Before ordering the slices (build-feature step 3), compare the type names in the placeholder with the new ones; a slice that declares one of them also replaces the placeholder (REVIEW_LOG 38, 41).
+
 ## 4. Wire it
 
 - `di/AppGraph.kt`: an accessor for the ViewModel, and a `@Provides` for a new repository (A5).
