@@ -16,7 +16,7 @@ class ArchitectureTest {
     private val featurePackages = setOf(
         "auth", "createlisting", "editlisting", "feed", "listingdetails", "mylistings", "pickcard", "profile",
     )
-    private val layers = setOf("domain", "data", "di", "listingtext", "navigation", "ui")
+    private val layers = setOf("domain", "data", "di", "listingtext", "loading", "navigation", "ui")
 
     private class Source(val path: String, text: String) {
         val name = path.substringAfterLast('/')
@@ -119,6 +119,17 @@ class ArchitectureTest {
             it.startsWithAny(*outside) ||
                 it.startsWith("$APP.") && it != "$APP.R" && !it.startsWithAny("$APP.domain.", "$APP.ui.")
         }
+        forbid("A7 loading", { it.layer == "loading" }) {
+            it.startsWithAny("android.", "androidx.", "com.google.firebase.", "io.ktor.") ||
+                it.startsWith("$APP.") && !it.startsWith("$APP.loading.")
+        }
+    }
+
+    @Test
+    fun `A7 only ViewModels and di import loading`() {
+        forbid("A7 loading user", { it.layer != "loading" && it.layer != "di" && !it.isFeatureViewModel() }) {
+            it.startsWith("$APP.loading.")
+        }
     }
 
     @Test
@@ -171,6 +182,8 @@ class ArchitectureTest {
     private fun assertNone(rule: String, wrong: List<String>) {
         assertTrue("$rule:\n${wrong.joinToString("\n")}", wrong.isEmpty())
     }
+
+    private fun Source.isFeatureViewModel() = layer in featurePackages && isViewModel
 
     private fun String.startsWithAny(vararg prefixes: String) = prefixes.any { startsWith(it) }
 

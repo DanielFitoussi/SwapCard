@@ -295,3 +295,31 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the agent noticed it and put it off; the reviewer agent rated it a Blocker (R1).
 - Fix: log out resets the form before it leaves the screen, and a running save is cancelled.
 - Rule: a flaw that shows one user's input to the next is fixed in the step that adds it.
+
+## 43 · A test that hung instead of failing (step 3.4)
+- Generated: a test for the shared loading code that collected the whole flow to see a non-IOException thrown.
+- Why wrong: the flow never completes, so with the rethrow removed the test hung for a minute and failed on a timeout, not on an assertion.
+- Found by: the agent, when it broke the logic on purpose (TC3).
+- Fix: the test takes only the first state, and fails at once on its assertion.
+- Rule: a test of a flow that never completes reads a fixed number of values.
+
+## 44 · Checks run with the code still broken (step 3.4)
+- Generated: an edit that should have restored a deliberate break in RetryableLoad.kt, followed in the same turn by all the checks.
+- Why wrong: the edit did not match the file, so the checks ran on broken code.
+- Found by: the agent, from the failed edit, 3 failed tests and detekt reporting `loading` as unused.
+- Fix: the line was restored from the file's real content, and all the checks were run again.
+- Rule: after a deliberate break, see that the restore succeeded before running the checks.
+
+## 45 · A private val left behind by the move (step 3.4)
+- Generated: three ViewModels that kept `private val repository` after only the property initializer used it.
+- Why wrong: the property is only used as a constructor parameter, which detekt rejects (UnusedPrivateProperty).
+- Found by: detekt, in the first full check run.
+- Fix: `repository` is a plain constructor parameter in all three.
+- Rule: when code moves out of a class, check whether each constructor property is still a property.
+
+## 46 · The doc allowed what the test forbids (step 3.4)
+- Generated: `loading/` added to "May import" in the architecture.md row that covers both ViewModels and UiState.
+- Why wrong: the new ArchitectureTest rule lets only ViewModels and di/ import it, so a UiState file that followed the doc would fail the test.
+- Found by: the reviewer agent, noted as not covered by a rule.
+- Fix: the cell says ViewModels only.
+- Rule: a new import rule is checked against every file kind its architecture.md row covers.

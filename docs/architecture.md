@@ -9,7 +9,8 @@ MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
 | Package | Holds | May import | Never imports |
 |---|---|---|---|
 | Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, `listingtext/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
-| Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, Ktor |
+| Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, `loading/` (ViewModels only), lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, Ktor |
+| `loading/` | The load and Retry logic the ViewModels share; only ViewModels and `di/` import it | Kotlin, coroutines, `java.io` | Android, AndroidX (so Compose), Firebase, Ktor, any other package of the app |
 | `domain/` | Models, repository interfaces, use cases, shared rules | Kotlin, coroutines `Flow`, `java.time`, Metro annotations | Android, AndroidX, Firebase, Room, Ktor, `data/`, `di/`, any UI package |
 | `data/` | Repository implementations, Room, Firestore, Firebase Auth, Ktor | `domain/`, Room, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
 | `di/` | The Metro graph | Anything it has to connect | nothing is forbidden |

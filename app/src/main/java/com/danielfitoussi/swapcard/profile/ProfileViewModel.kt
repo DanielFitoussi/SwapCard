@@ -5,43 +5,36 @@ import androidx.lifecycle.viewModelScope
 import com.danielfitoussi.swapcard.domain.Profile
 import com.danielfitoussi.swapcard.domain.ProfileRepository
 import com.danielfitoussi.swapcard.domain.SaveProfileUseCase
+import com.danielfitoussi.swapcard.loading.RetryableLoad
+import com.danielfitoussi.swapcard.loading.STOP_TIMEOUT_MILLIS
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-private const val STOP_TIMEOUT_MILLIS = 5000L
-
 @Inject
 class ProfileViewModel(
-    private val repository: ProfileRepository,
+    repository: ProfileRepository,
     private val saveProfile: SaveProfileUseCase
 ) : ViewModel() {
     // What the user has done to the form. A null name means the field shows the saved name.
     private data class Edit(val name: String? = null, val isSaving: Boolean = false, val error: SaveError? = null)
 
     private val edit = MutableStateFlow(Edit())
-    private val retries = MutableStateFlow(0)
-
-    // Set by Retry and used up by the load it starts, so a later restart keeps what is shown.
-    private var showLoading = false
+    private val load = RetryableLoad(ProfileUiState.Loading, ProfileUiState.LoadError) {
+        repository.profile().map<Profile, ProfileUiState> { ProfileUiState.Form(it.name) }
+    }
 
     private var saveJob: Job? = null
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<ProfileUiState> = combine(retries.flatMapLatest { load() }, edit, ::withEdit)
+    val uiState: StateFlow<ProfileUiState> = combine(load.states, edit, ::withEdit)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ProfileUiState.Loading)
 
     fun onEvent(event: ProfileEvent) {
@@ -49,25 +42,9 @@ class ProfileViewModel(
             is ProfileEvent.NameChanged -> changeName(event.name)
             ProfileEvent.Save -> save()
             ProfileEvent.ResetForm -> resetForm()
-            ProfileEvent.Retry -> {
-                showLoading = true
-                retries.update { it + 1 }
-            }
+            ProfileEvent.Retry -> load.retry()
         }
     }
-
-    private fun load(): Flow<ProfileUiState> = repository.profile()
-        .map<Profile, ProfileUiState> { ProfileUiState.Form(it.name) }
-        .onStart {
-            if (showLoading) {
-                showLoading = false
-                emit(ProfileUiState.Loading)
-            }
-        }
-        .catch { cause ->
-            if (cause !is IOException) throw cause
-            emit(ProfileUiState.LoadError)
-        }
 
     private fun withEdit(loaded: ProfileUiState, edit: Edit): ProfileUiState =
         if (loaded is ProfileUiState.Form) {
