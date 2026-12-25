@@ -109,7 +109,7 @@ docs/navigation.md section 1 says SwapCard's dialogs and the version choice are 
 | `currentBackStackEntryAsState()` | `state.backStacks[state.topLevelRoute].last()` |
 | `destination.hierarchy.any { it.hasRoute(...) }` for the selected tab | `key == state.topLevelRoute` |
 | `NavBackStackEntry` as `LifecycleOwner`, ViewModel scope | `LocalLifecycleOwner.current` inside the entry, and `rememberViewModelStoreNavEntryDecorator()` |
-| `previousBackStackEntry.savedStateHandle` result | `ResultEventBus` (1.2), or a repository event as SwapCard does |
+| `previousBackStackEntry.savedStateHandle` result | In SwapCard, a value held as state in a repository and read into the UiState (docs/decisions/0006). No `ResultEventBus`, no repository event |
 | `navDeepLink { }` | `UriDeepLinkMatcher` (SwapCard has no deep links) |
 | Route type is `@Serializable` only | also `: NavKey` |
 
