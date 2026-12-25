@@ -225,3 +225,31 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: reading builder.md before changing it.
 - Fix: entry 30 corrected, and the rule added to builder.md.
 - Rule: a quote from a file is checked in the file, not taken from a log.
+
+## 33 · A Metro version chosen without checking the compiler (step 3.3e)
+- Generated: a plan that chose Metro 0.6.5 from the Kotlin 2.2.10 written in libs.versions.toml.
+- Why wrong: AGP 9 brings its own Kotlin, so the version in the file may not be the compiler the build uses, and Metro depends on the exact compiler.
+- Found by: Claude in the project thread, reading the plan; the user passed it on.
+- Fix: buildEnvironment was run before choosing; kotlin-gradle-plugin resolves to 2.2.10, so 0.6.5 stayed and Kotlin was not raised.
+- Rule: a version that another library depends on is read from the resolved build, not from the version file.
+
+## 34 · Events the ViewModel ignored (step 3.3e)
+- Generated: FeedEvent with CreateListing and OpenListing, which FeedViewModel.onEvent answered with Unit.
+- Why wrong: an event the ViewModel ignores is a door that leads nowhere, and navigation is not the ViewModel's job.
+- Found by: Claude in the project thread, at the write prompt for FeedUiState.kt; the user passed it on.
+- Fix: FeedEvent keeps only Retry; FeedScreen takes onCreateListing and onOpenListing(id); SL1 in docs/standards.md was reworded to match.
+- Rule: a ViewModel event type holds only what the ViewModel acts on (SL1).
+
+## 35 · Strings planned for removal that were still used (step 3.3e)
+- Generated: a plan that removed temporary_create_listing and temporary_open_listing with the Feed placeholder.
+- Why wrong: MyListingsScreen still uses both, so removing them would break the build.
+- Found by: the agent, searching for the two names during the build.
+- Fix: both strings stay, and the line in docs/plans/C9-feed-skeleton.md was corrected.
+- Rule: search for every use before planning to remove a name.
+
+## 36 · A Loading flash seen and not reported (step 3.3e)
+- Generated: a FeedViewModel that, after one Retry, showed Loading again on every later restart. The agent noticed this while writing it, judged it acceptable and left it out of the hand-off.
+- Why wrong: coming back to the Feed would lose the list and the scroll position, and the user could not decide about a problem nobody told them of.
+- Found by: the reviewer agent.
+- Fix: a test written first and seen red, then Retry sets a flag that the next load uses up.
+- Rule: a known flaw is reported in the hand-off, even when the agent thinks it is acceptable.

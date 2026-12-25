@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.danielfitoussi.swapcard.di.SwapCardApplication
 import com.danielfitoussi.swapcard.navigation.SwapCardApp
 import com.danielfitoussi.swapcard.ui.theme.SwapCardTheme
 
@@ -11,9 +12,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val graph = (application as SwapCardApplication).graph
         setContent {
             SwapCardTheme {
-                SwapCardApp()
+                SwapCardApp(newFeedViewModel = { graph.feedViewModel })
             }
         }
     }

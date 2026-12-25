@@ -11,10 +11,13 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -26,8 +29,8 @@ import com.danielfitoussi.swapcard.auth.SignUpScreen
 import com.danielfitoussi.swapcard.createlisting.CreateListingEvent
 import com.danielfitoussi.swapcard.createlisting.CreateListingScreen
 import com.danielfitoussi.swapcard.editlisting.EditListingScreen
-import com.danielfitoussi.swapcard.feed.FeedEvent
 import com.danielfitoussi.swapcard.feed.FeedScreen
+import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsScreen
 import com.danielfitoussi.swapcard.mylistings.MyListingsEvent
 import com.danielfitoussi.swapcard.mylistings.MyListingsScreen
@@ -40,12 +43,12 @@ import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 private const val TEMPORARY_LISTING_ID = "temporary-listing"
 
 @Composable
-fun SwapCardApp() {
+fun SwapCardApp(newFeedViewModel: () -> FeedViewModel) {
     val state = rememberNavigationState()
     val navigator = remember(state) { Navigator(state) }
     val provider = entryProvider<NavKey> {
         loggedOutEntries(navigator)
-        tabEntries(navigator)
+        tabEntries(navigator, newFeedViewModel)
         listingEntries(navigator)
     }
 
@@ -81,14 +84,30 @@ private fun EntryProviderScope<NavKey>.loggedOutEntries(navigator: Navigator) {
     }
 }
 
-private fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator) {
+@Composable
+private fun FeedEntry(
+    newViewModel: () -> FeedViewModel,
+    onCreateListing: () -> Unit,
+    onOpenListing: (String) -> Unit
+) {
+    // Scoped to the entry by the ViewModelStore decorator.
+    val feedViewModel = viewModel { newViewModel() }
+    val uiState by feedViewModel.uiState.collectAsStateWithLifecycle()
+    FeedScreen(
+        uiState = uiState,
+        onEvent = feedViewModel::onEvent,
+        onCreateListing = onCreateListing,
+        onOpenListing = onOpenListing
+    )
+}
+
+private fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator, newFeedViewModel: () -> FeedViewModel) {
     entry<Feed> {
-        FeedScreen(onEvent = { event ->
-            when (event) {
-                FeedEvent.CreateListing -> navigator.navigate(CreateListing)
-                FeedEvent.OpenListing -> navigator.navigate(ListingDetails(TEMPORARY_LISTING_ID))
-            }
-        })
+        FeedEntry(
+            newViewModel = newFeedViewModel,
+            onCreateListing = { navigator.navigate(CreateListing) },
+            onOpenListing = { listingId -> navigator.navigate(ListingDetails(listingId)) }
+        )
     }
     entry<MyListings> {
         MyListingsScreen(onEvent = { event ->

@@ -1,0 +1,19 @@
+package com.danielfitoussi.swapcard.di
+
+import com.danielfitoussi.swapcard.data.InMemoryListingRepository
+import com.danielfitoussi.swapcard.domain.ListingRepository
+import com.danielfitoussi.swapcard.feed.FeedViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+
+@DependencyGraph(AppScope::class)
+interface AppGraph {
+    // A new instance on each read; the navigation entry keeps it.
+    val feedViewModel: FeedViewModel
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideListingRepository(): ListingRepository = InMemoryListingRepository()
+}

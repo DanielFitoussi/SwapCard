@@ -65,7 +65,7 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 
 | Id | Rule | Why | Checked by |
 |---|---|---|---|
-| SL1 | A screen is stateless: it takes its UiState, one `onEvent` lambda and a `Modifier`. The lowest common parent owns the state. | It can be previewed with any state. | reviewer |
+| SL1 | A screen is stateless: it takes its UiState, one `onEvent` lambda for what the ViewModel handles, a lambda for each navigation it starts, and a `Modifier`. The lowest common parent owns the state. | It can be previewed with any state. | reviewer |
 | SL2 | A UiState holds only `val`s and read-only collections (`List`, not `MutableList`). Replace, don't mutate. | Compose sees every change. | detekt, reviewer |
 | SL3 | No I/O, sorting or filtering in a composable body: use `remember(keys)` or a pure function outside it. | The body runs again often. | reviewer |
 | SL4 | A side effect runs only in an effect API (`LaunchedEffect`, `DisposableEffect` ...) with the right key. | Recomposition would repeat it. | reviewer |

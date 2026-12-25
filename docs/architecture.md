@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: planned (2026-12-25). Today the app has only the theme, the navigation shell and placeholder screens. Everything else here does not exist yet.
+Status: in progress (2026-12-25). The app has the theme, the navigation shell and the Feed slice (domain, in-memory data, Metro graph, FeedViewModel); the other screens are placeholders. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -62,7 +62,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. All boxes are **planned**; the screens exist only as placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed boxes exist: the Feed screen, FeedViewModel and ListingRepository, with an in-memory repository standing in for ListingRepositoryImpl and its data sources. The rest is **planned**; the other screens are placeholders.
 
 ```mermaid
 flowchart LR
