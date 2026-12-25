@@ -55,9 +55,11 @@ Build only on a feature branch, as llms.txt point 9 requires. If git branch --sh
 
 For each slice: write the code and its tests together, then run `.\gradlew.bat test` and `.\gradlew.bat assembleDebug`, and fix what breaks before the next slice. Read the screen's state table in `docs/ux/EXPERIENCE.md` and use its text exactly.
 
+For a slice that adds or replaces a screen, follow the `new-screen` skill; its steps 2 to 7 go in the step 3 plan.
+
 Stay inside the plan. If a file not in the plan is needed, add it to the plan and list it in the hand-off. A file in a different folder or under a different name than the plan is a plan change too: list it in the hand-off. If a new dependency is needed, it is a plan change: stop and ask.
 
-Once the logic is in, show that its tests can fail: break one line of the logic, run the tests, see them fail, restore the line, run again. Do this for the core logic of each ViewModel, not for every test. If you skip it, it goes under "Not run".
+Once the logic is in, meet TC3 in `docs/standards.md`: break the logic, run the tests, see them fail, restore it, run again. Any test you did not see fail goes under "Not run".
 
 A file that exists only on the user's machine and is kept out of git (for example `google-services.json`) is a blocker to report. Never create or fake it.
 
