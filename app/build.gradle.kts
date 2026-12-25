@@ -43,6 +43,13 @@ detekt {
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
 }
 
+// ArchitectureTest reads the source files, so a change that compiles to the same classes
+// (an unused import) must still run it again.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/test").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

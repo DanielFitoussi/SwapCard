@@ -28,6 +28,9 @@ jobs:
           cache-provider: basic
       - name: detekt
         run: ./gradlew detekt
+      # Some rules (K1, L4, L5) need type resolution, which plain detekt does not have.
+      - name: detekt with types
+        run: ./gradlew detektMain detektTest --continue
       - name: Build
         run: ./gradlew assembleDebug
       - name: Unit tests

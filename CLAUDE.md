@@ -24,7 +24,7 @@ MVVM and UDF. UI → `domain/` ← `data/`, wired by Metro (decisions [0003](doc
 - Build: `.\gradlew.bat assembleDebug`
 - Test: `.\gradlew.bat test`
 - Lint: `.\gradlew.bat lint`
-- detekt: `.\gradlew.bat detekt` (rules: detekt defaults plus config/detekt/detekt.yml).
+- detekt: `.\gradlew.bat detekt detektMain detektTest` (rules: detekt defaults plus config/detekt/detekt.yml; the last two add type resolution).
 
 ## Never
 - Use Navigation Compose.
