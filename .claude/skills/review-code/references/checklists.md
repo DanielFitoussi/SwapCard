@@ -21,7 +21,7 @@ Always. Sources: `SPEC.md`, the plan in `docs/plans/`, the request.
 - **SC1** Nothing outside `SPEC.md`. Every screen, field and behaviour has a check id in `SPEC.md`, a screen in `docs/ux/EXPERIENCE.md` and, for a screen, a key in `docs/navigation.md`. The "Out of scope" list (F1 to F5, likes, comments, payments) is not in the spec.
 - **SC2** Nothing outside the plan. Every changed file is in the plan in `docs/plans/<ids>-*.md`, or the hand-off says it was added. With no plan, say so under Not run.
 - **SC3** Nothing outside the request. No unrelated refactor, rename, reformat, deletion or change to another feature.
-- **SC4** No dependency, tool or doc edit that nobody asked for. A new library needs the plan or the request, even when it is in the stack. Spec and docs are not edited to match code (`build-feature` step 6). A version outside `gradle/libs.versions.toml` is CLAUDE.md Never-3.
+- **SC4** No dependency, tool or doc edit that nobody asked for. A new library needs the plan or the request, even when it is in the stack. Spec and docs are not edited to match code (`build-feature` step 6). A version outside `gradle/libs.versions.toml` is CLAUDE.md Never-2.
 
 ## Correctness (BUG)
 
@@ -44,10 +44,9 @@ Check these in `docs/standards.md`, by group. A group with no line to point at g
 
 Cite as "CLAUDE.md Never-N". Prefer the id when one exists: U3 for strings, SC1 for scope.
 
-1. Navigation Compose, Material 2, XML layouts, Fragments, AppCompat.
-2. Hard-coded UI strings (prefer U3).
-3. A version anywhere except `libs.versions.toml`.
-4. Committed `google-services.json`, keystores or API keys.
-5. Anything not in `SPEC.md` (prefer SC1).
+1. Navigation Compose.
+2. A version anywhere except `libs.versions.toml`.
+3. Committed `google-services.json`, keystores or API keys.
+4. Anything not in `SPEC.md` (prefer SC1).
 
-"Verify" and "Done means" in CLAUDE.md are for the builder. The reviewer checks them by listing what it did not run.
+"Done means" in CLAUDE.md is for the builder. The reviewer checks them by listing what it did not run.
