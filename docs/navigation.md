@@ -23,8 +23,8 @@ One type-safe key per screen. A screen that shows one listing takes only the lis
 | SCR9 | Profile | none | none |
 
 - SCR4 loads the listing by `listingId`. A deleted listing, or a sold listing opened by someone who is not the owner, shows Unavailable (M7.2, S1.2).
-- No key carries a card, a version, a price or a flag. SCR5 and SCR6 do not share a ViewModel: each has its own (A1). The card and version chosen on SCR6 go into a create-listing draft in the data layer, a StateFlow that SCR6 writes and SCR5 reads through the repository, like the published event below. The draft is cleared when the listing is published or when SCR5 leaves the stack. Nothing is passed through navigation.
-- The "published" message is not passed through navigation either. The listings repository sends it as a one-time event, and the MyListings ViewModel (SCR7) collects it.
+- No key carries a card, a version, a price or a flag. SCR5 and SCR6 do not share a ViewModel: each has its own (A1). The card and version chosen on SCR6 go into a create-listing draft in the data layer, a StateFlow that SCR6 writes and SCR5 reads through the repository, like the published message below. The draft is cleared when the listing is published or when SCR5 leaves the stack. Nothing is passed through navigation. The draft is in memory, so SCR5's ViewModel also keeps the typed text, condition, Open to trade switch, photo reference and the chosen card's id and version in `SavedStateHandle`, and restores the draft from them after the app is killed (decisions/0007).
+- The "published" message is not passed through navigation either. It is state, not an event: the listings repository holds "just published", the MyListings ViewModel (SCR7) puts it in its UiState, and SCR7 reports it as shown so it is cleared (decisions/0006).
 - Dialogs (delete, mark as sold) and the SCR6 Version choice are states of their screen. They are not keys.
 
 ## 2. Graph
@@ -129,8 +129,8 @@ Status: SPEC.md open question 1 is answered: Navigation 3 (library 1.2.x). This 
 - Moves: push is `add`. Pop is `removeLastOrNull`. Clear is `clear()` then `add(root)` on the same stack, never a new list. Tab switching changes the current tab. The stack changes only in an event lambda or a `LaunchedEffect`, never in a composable's body.
 - Back: `onBack` calls the `Navigator`, which applies the section 4 rules, including SCR7 and SCR9 going to SCR3.
 - ViewModels: one per screen (A1), scoped to its entry. This needs `rememberViewModelStoreNavEntryDecorator()` in `entryDecorators`, after `rememberSaveableStateHolderNavEntryDecorator()`. Without it, `viewModel()` is scoped to the Activity.
-- Create-listing draft: SCR5 and SCR6 do not share a ViewModel (section 1). SCR5's ViewModel clears the draft in `onCleared()`, which runs when SCR5 is popped.
-- Published event: the listings repository exposes a one-time event. The MyListings ViewModel collects it and SCR7 shows the Published snackbar. No navigation argument or result is involved.
+- Create-listing draft: SCR5 and SCR6 do not share a ViewModel (section 1). SCR5's ViewModel clears the draft in `onCleared()`, which runs when SCR5 is popped. After process death it restores the draft from its `SavedStateHandle` (section 1).
+- Published message: the listings repository holds "just published" as state. The MyListings ViewModel puts it in its UiState, SCR7 shows the Published snackbar and sends an event that it was shown. No `SharedFlow`, `Channel`, navigation argument or result is involved.
 - Session end: the state holder clears every stack and shows Login in state Session ended (section 2).
 - Dependency injection: Metro passes the key to the entry's ViewModel with assisted injection (`assistedMetroViewModel`, nav3-recipes Metro recipe). Check it against the course before building.
 - Dialogs are state in the screen's UiState, not entries.
