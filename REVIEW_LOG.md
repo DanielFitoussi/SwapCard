@@ -274,3 +274,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the reviewer agent (R1, N7). The agent had listed it in the hand-off as odd and left it in.
 - Fix: the tag is a non-clickable Surface, and docs/ux/EXPERIENCE.md names it for SCR7.
 - Rule: a tag that only states something is not built from a clickable component.
+
+## 40 · Four form states, and nothing about the field after an error (step 3.4)
+- Generated: a Profile plan with four UiState cases (Content, Saving, Empty name, Save failed) that each carried the name, and no word on what the name field shows after Empty name or Save failed.
+- Why wrong: the four states share one form, so they belong in one Form state; without the field's content, the user could not approve what they would see after an error.
+- Found by: the user, reading the plan.
+- Fix: one Form(name, isSaving, error) state with a sealed error type, and the plan says the field keeps the typed text.
+- Rule: states that show the same fields are one state, and a plan says what each field shows after an error.
+
+## 41 · The placeholder name clash again (step 3.4)
+- Generated: a Profile plan with the ViewModel and its tests in one slice and the screen in the next, while the placeholder still had a ProfileEvent enum.
+- Why wrong: it repeats entry 38: the new ProfileEvent type had the same name, so the ViewModel slice could not compile without the new screen.
+- Found by: the agent, while building.
+- Fix: the two slices were built and checked together.
+- Rule: before ordering slices, check the placeholder's type names against the new ones (entry 38).
+
+## 42 · A surviving draft put off to a later step (step 3.4)
+- Generated: a Profile screen whose typed name and error survived a log out; the agent listed it in the hand-off and put it off to step 5.1.
+- Why wrong: the next log in would see the draft, and with real accounts that could be another user.
+- Found by: the agent noticed it and put it off; the reviewer agent rated it a Blocker (R1).
+- Fix: log out resets the form before it leaves the screen, and a running save is cancelled.
+- Rule: a flaw that shows one user's input to the next is fixed in the step that adds it.

@@ -36,6 +36,17 @@
     <string name="action_edit">Edit</string>
     <string name="my_listings_edit_description">Edit %1$s</string>
 
+    <!-- Profile (docs/ux/EXPERIENCE.md, SCR9) -->
+    <string name="profile_picture_description">Your profile picture</string>
+    <string name="profile_name_label">Name</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_log_out">Log out</string>
+    <string name="profile_loading">Loading profile…</string>
+    <string name="profile_saving">Saving…</string>
+    <string name="profile_load_error">Could not load your profile.</string>
+    <string name="profile_empty_name">The name cannot be empty. Your old name is kept.</string>
+    <string name="profile_save_failed">Could not save. Your old picture and name are kept.</string>
+
     <!-- Listing row -->
     <string name="listing_set_and_version">%1$s · %2$s</string>
     <string name="listing_condition_and_price">%1$s · %2$s</string>
@@ -53,7 +64,6 @@
     <string name="placeholder_listing_id">Listing id: %1$s</string>
     <string name="temporary_log_in">Temporary: log in</string>
     <string name="temporary_create_account">Temporary: create account</string>
-    <string name="temporary_log_out">Temporary: log out</string>
     <string name="temporary_open_listing">Temporary: open listing</string>
     <string name="temporary_edit">Temporary: edit</string>
     <string name="temporary_choose_card">Temporary: choose card</string>
