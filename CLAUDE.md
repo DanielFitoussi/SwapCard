@@ -4,13 +4,21 @@ SwapCard is a marketplace for buying and selling Pokemon cards. A seller posts a
 This is a solo project, with approval for a solo submission, so the team-of-3 items (map, GPS) do not apply.
 
 ## Stack
-Kotlin, Jetpack Compose with Material 3, Navigation 3 (SPEC.md open question 1, answered), ViewModel and StateFlow, Room, Ktor, Metro for DI, Firebase Authentication, Coil for images only. Use only what the course taught. Versions live only in `gradle/libs.versions.toml`.
+Kotlin, Jetpack Compose with Material 3, Navigation 3, ViewModel and StateFlow, Ktor, Metro for DI, Firebase Authentication, Coil for images only. Use only what the course taught.
+Data lives in Firestore, images in Cloudinary, and Room is the local store (decisions [0001](docs/decisions/0001-firestore-and-cloudinary.md), [0002](docs/decisions/0002-screens-read-from-room.md)).
 
 UI language: English.
-The UI is English only and always left-to-right (supportsRtl="false"), with no Hebrew previews.
 
 ## Architecture
-MVVM and UDF: one UiState per screen, data through a repository. Details are in `docs/standards.md`.
+MVVM and UDF. UI → `domain/` ← `data/`, wired by Metro (decisions [0003](docs/decisions/0003-thin-domain-layer.md), [0008](docs/decisions/0008-metro.md)).
+
+## Read before writing
+| Before you write | Read |
+|---|---|
+| Any code | [docs/standards.md](docs/standards.md), [docs/architecture.md](docs/architecture.md) |
+| Navigation | [docs/navigation.md](docs/navigation.md) |
+| A feature | [SPEC.md](SPEC.md) |
+| A change to an earlier choice | [docs/decisions/](docs/decisions/) |
 
 ## Commands (Windows PowerShell)
 - Build: `.\gradlew.bat assembleDebug`
@@ -19,17 +27,13 @@ MVVM and UDF: one UiState per screen, data through a repository. Details are in 
 - detekt: `.\gradlew.bat detekt` (rules: detekt defaults plus config/detekt/detekt.yml).
 
 ## Never
-- Use Navigation Compose, Material 2, XML layouts, Fragments or AppCompat.
-- Hard-code UI strings.
-- Put a version anywhere except `libs.versions.toml`.
+- Use Navigation Compose.
+- Put a version anywhere except `gradle/libs.versions.toml`.
 - Commit `google-services.json`, keystores or API keys.
 - Build anything that is not in `SPEC.md`.
 
-## Verify
-Verify what you write. Build it and check it. Do not claim it works until you have.
-
 ## Done means
-It builds, the user ran it on the emulator (the builder lists those checks under Not run), tests pass, and you listed every file you changed. CI (.github/workflows/ci.yml) runs detekt, the build, the tests and lint on every push to main and every pull request; it must be green.
+It builds, the user ran it on the emulator (the builder lists those checks under Not run), tests pass, and you listed every file you changed. Do not claim it works until you have checked it.
 main is protected: every change goes through a pull request, and it merges only when CI is green.
 
 ## When unsure
