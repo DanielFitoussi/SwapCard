@@ -42,7 +42,7 @@ Do not choose for the user, do not label a guess `[ASSUMPTION]` to get past it, 
 
 Plan first, as llms.txt point 9 requires. In the main session, write the plan in plan mode; if the session is not in plan mode, ask the user to switch to it. In a subagent, write the plan in your reply and stop. The plan has:
 - The feature and every check id it covers.
-- **Files:** each path, new or changed, one line on why. Follow the package rules in `docs/standards.md` (A6).
+- **Files:** each path, new or changed, one line on why. Follow the package rules in `docs/standards.md` (A7).
 - **Tests:** each test file and the check ids it covers. Every ViewModel has tests (TC1). A check that needs a human, an emulator or a second phone is not a unit test; list it separately with how it will be checked. Start each test name with the check id it covers (for example c1_2_shortPassword_isInvalid). A test for a state that has no check id starts with extra_, and the plan says why it is needed.
 - **Slices:** the build order, each slice small enough to compile on its own (for example data, then ViewModel and UiState, then screen, then navigation).
 - **Docs:** which docs change in step 6.

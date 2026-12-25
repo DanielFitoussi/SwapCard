@@ -7,7 +7,7 @@ The whole final message. Keep the order. Write "none" for an empty section, and 
 
 ### R1 · <Blocker | Major | Minor> · <short title>
 - Where: <path>:<line>   (also: <path>:<line>, ...)
-- Rule: <id: A, K, L, U, SL, TC, N, SC or BUG, or "CLAUDE.md Never-N">   (Also: <id>, only if the fix differs)
+- Rule: <id: A, DA, K, L, U, SL, TC, N, SC or BUG, or "CLAUDE.md Never-N">   (Also: <id>, only if the fix differs)
 - Evidence: `<the code quoted>`, <what it does, one clause>
 - Fix: <one or two sentences, in words>
 
@@ -17,7 +17,7 @@ The whole final message. Keep the order. Write "none" for an empty section, and 
 - <a problem no id covers that is not a BUG, one line each, or "none">
 
 ### Checked
-- <groups with no finding, by ids, for example "U1 to U12, L1 to L5: no finding">
+- <groups with no finding, by ids, for example "U1 to U6, U8 to U13, L1, L3 to L5: no finding">
 
 ### Not run
 - <each command or check you could not run, with the reason>

@@ -44,7 +44,7 @@ Library facts below come from the sources, and `docs/navigation.md` section 5 wa
 - pop: `backStack.removeLastOrNull()`
 - clear and set a new root: `backStack.clear(); backStack.add(Root)`. Keep the same instance. You cannot assign a new list to a `val` that `rememberNavBackStack` returned, and rebuilding the instance loses the saved state. "Clear" in docs/navigation.md means this, not a new list.
 - replace the top: `removeLastOrNull(); add(key)`
-- a screen never touches the stack. It calls a lambda (`onOpenListing(id)`), and the one `Navigator` class from `references/recipes.md` changes the stack (UDF, standards A1).
+- a screen never touches the stack. It calls a lambda (`onOpenListing(id)`), and the one `Navigator` class from `references/recipes.md` changes the stack (UDF, standards SL1, A2).
 - Never change the stack while composing. A call like `navigator.navigate(...)` or `backStack.add(...)` directly in a composable's body runs on every recomposition. Change the stack only in an event lambda (`onClick`) or, for a state that forces a move (for example a listing that is gone), in a `LaunchedEffect` keyed on that state.
 - Guard against double taps: wrap click handlers that navigate in `dropUnlessResumed { ... }` (`androidx.lifecycle.compose`), as the recipes do.
 

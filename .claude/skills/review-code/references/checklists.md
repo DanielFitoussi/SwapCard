@@ -8,7 +8,7 @@ Go through all seven when the change touches navigation. Sources: `docs/navigati
 
 - **N1** Navigation 3 keys, no string routes. Every destination is a `@Serializable` `NavKey`. No `NavHost`, `NavController`, `composable("...")` or route string, and no `navigation-compose` dependency. Also CLAUDE.md Never-1. See `navigation3` "Ground rules" and "Keys".
 - **N2** Keys carry ids, not objects. A key holds a small primitive such as `listingId` (SPEC T3.1, `docs/navigation.md` section 1). A whole `Listing`, JSON, a price or a flag in a key or route fails.
-- **N3** Screens get lambdas. No composable takes a `NavController`, a `NavBackStack` or the `Navigator`. It gets lambdas such as `onOpenListing(id)`. See `navigation3` "Back stack" and A1.
+- **N3** Screens get lambdas. No composable takes a `NavController`, a `NavBackStack` or the `Navigator`. It gets lambdas such as `onOpenListing(id)`. See `navigation3` "Back stack" and SL1.
 - **N4** No navigation in the body. The stack changes only in an event lambda or in a `LaunchedEffect` keyed on the state that forces the move. See `docs/navigation.md` section 5 "Moves", `navigation3` "Back stack" and SL4.
 - **N5** One stack per tab. Listings, My listings and Profile each keep their own back stack. Switching tab does not push a key. See `docs/navigation.md` sections 2 and 4.
 - **N6** Dialogs and sheets are state or a key, and Back closes them. In SwapCard a dialog is state in the screen's `UiState` that survives rotation (so not a plain `remember`), and its buttons do what the move table says (`docs/navigation.md` sections 1, 3 and 5). If a dialog is a key, it uses `DialogSceneStrategy`.
@@ -33,12 +33,12 @@ Always.
 
 Check these in `docs/standards.md`, by group. A group with no line to point at gets no finding.
 
-- **State and screens**: SL1 to SL6, A1, A2, K2.
-- **UI**: U1 to U12.
-- **Lifecycle**: L1 to L5.
-- **Kotlin**: K1 to K6.
-- **Architecture and data**: A3 to A6.
-- **Tests**: TC1 (every ViewModel has tests). TC2 only once CI exists.
+- **State and screens**: SL1 to SL7, A2, A3, K2.
+- **UI**: U1 to U6, U8 to U13.
+- **Lifecycle**: L1, L3 to L5.
+- **Kotlin**: K1 to K3, K5 to K7.
+- **Architecture and data**: A1, A4 to A8, DA1, DA2.
+- **Tests**: TC1 to TC3.
 
 ## CLAUDE.md "Never", by position
 
