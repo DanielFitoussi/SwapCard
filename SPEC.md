@@ -65,7 +65,7 @@ Covers M2, M3, M4, M5.
 - M5.1 I try to publish while the card source is unreachable: publishing is blocked and my input stays.
 - M5.2 The card source is back, I retry, and it publishes without retyping.
 
-### Feed (Must, not started)
+### Feed (Must, in progress)
 Covers M6, C9, C10. C9 applies to every screen that loads content.
 
 **M6. See other users' listings**

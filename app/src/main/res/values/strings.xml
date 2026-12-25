@@ -17,6 +17,27 @@
     <string name="screen_edit_listing_title">Edit listing</string>
     <string name="screen_profile_title">Profile</string>
 
+    <!-- Feed (docs/ux/EXPERIENCE.md, SCR3) -->
+    <string name="feed_new_listing">New listing</string>
+    <string name="feed_loading">Loading listings…</string>
+    <string name="feed_empty_title">No listings yet</string>
+    <string name="feed_empty_text">Listings from other collectors will show here.</string>
+    <string name="feed_load_error">Could not load listings.</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Listing row -->
+    <string name="listing_set_and_version">%1$s · %2$s</string>
+    <string name="listing_condition_and_price">%1$s · %2$s</string>
+    <string name="listing_open_to_trade">Open to trade</string>
+    <string name="version_normal">Normal</string>
+    <string name="version_holo">Holo</string>
+    <string name="version_reverse">Reverse</string>
+    <string name="condition_near_mint">Near Mint</string>
+    <string name="condition_lightly_played">Lightly Played</string>
+    <string name="condition_moderately_played">Moderately Played</string>
+    <string name="condition_heavily_played">Heavily Played</string>
+    <string name="condition_damaged">Damaged</string>
+
     <!-- Temporary placeholder content, removed step by step (docs/plans/T3-navigation-shell.md) -->
     <string name="placeholder_listing_id">Listing id: %1$s</string>
     <string name="temporary_log_in">Temporary: log in</string>
