@@ -48,6 +48,19 @@ Everything else goes from the ViewModel straight to a repository interface.
 6. Room's flow emits. My listings shows Sold, Listing details shows Sold, and the Feed's query leaves the listing out.
 7. On a refusal or no network, Room is not touched. The result goes into the UiState, the screen shows the message and reports it as shown.
 
+## Layers at a glance
+Arrows are imports. Every arrow that touches `domain/` points into it, and nothing in `domain/` points out.
+
+```mermaid
+flowchart LR
+  Screens[Screens] --> ViewModels[ViewModels]
+  ViewModels --> UseCases[domain use cases]
+  ViewModels --> Interfaces[domain repository interfaces]
+  UseCases --> Interfaces
+  Impl[data implementations] -. implements .-> Interfaces
+  Impl --> Sources[data sources]
+```
+
 ## Planned graph
 Solid arrow: uses. Dotted arrow: implements. All boxes are **planned**; the screens exist only as placeholders.
 
