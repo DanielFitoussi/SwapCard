@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-25). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel) and the My listings screen (list, loading, empty and load error); the other screens are placeholders. The rest here is still planned.
+Status: in progress (2026-12-25). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error) and the Profile screen (name editing and log out, with an in-memory profile); the other screens are placeholders. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -37,6 +37,7 @@ Firestore offline persistence is off. A listing carries its card's name, set, ve
 | Edit listing | Edit listing | Owner, not sold, same field rules as publish (written once) |
 | Delete listing | My listings, Listing details | Owner |
 | Mark as sold | My listings, Listing details | Owner, not already sold |
+| Save profile | Profile | The name is trimmed and must not be blank |
 
 Everything else goes from the ViewModel straight to a repository interface.
 
@@ -63,7 +64,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed and My listings boxes exist: both screens, FeedViewModel, MyListingsViewModel and ListingRepository, with an in-memory repository standing in for ListingRepositoryImpl and its data sources. The delete and mark-as-sold use cases are not built. The rest is **planned**; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed, My listings and Profile boxes exist: the three screens, their ViewModels, ListingRepository, ProfileRepository and SaveProfileUseCase, with in-memory repositories standing in for ListingRepositoryImpl, ProfileRepositoryImpl and their data sources. The delete and mark-as-sold use cases are not built, and neither is SessionRepository. The rest is **planned**; the other screens are placeholders.
 
 ```mermaid
 flowchart LR
@@ -96,6 +97,7 @@ flowchart LR
     UEdit[EditListingUseCase]
     UDelete[DeleteListingUseCase]
     USold[MarkAsSoldUseCase]
+    USaveProfile[SaveProfileUseCase]
   end
 
   subgraph I["domain: repository interfaces (planned)"]
@@ -151,6 +153,8 @@ flowchart LR
   VEdit --> UEdit
   VProfile --> IProfile
   VProfile --> ISession
+  VProfile --> USaveProfile
+  USaveProfile --> IProfile
 
   UPublish --> IListing
   UPublish --> ICard

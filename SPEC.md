@@ -34,7 +34,7 @@ Covers C1, C2, C3, C4, M1. Sign up and log in use Firebase Authentication (llms.
 - M1.1 I open the app while logged out and it asks me to log in or sign up.
 - M1.2 I open the app logged out with no network and see no listing, not even one loaded earlier.
 
-### Profile (Must, not started)
+### Profile (Must, in progress)
 Covers C8.
 
 **C8. Edit picture and name**

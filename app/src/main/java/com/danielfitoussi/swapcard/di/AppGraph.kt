@@ -1,9 +1,12 @@
 package com.danielfitoussi.swapcard.di
 
 import com.danielfitoussi.swapcard.data.InMemoryListingRepository
+import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
 import com.danielfitoussi.swapcard.domain.ListingRepository
+import com.danielfitoussi.swapcard.domain.ProfileRepository
 import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
+import com.danielfitoussi.swapcard.profile.ProfileViewModel
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
@@ -14,8 +17,13 @@ interface AppGraph {
     // A new instance on each read; the navigation entry keeps it.
     val feedViewModel: FeedViewModel
     val myListingsViewModel: MyListingsViewModel
+    val profileViewModel: ProfileViewModel
 
     @Provides
     @SingleIn(AppScope::class)
     fun provideListingRepository(): ListingRepository = InMemoryListingRepository()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideProfileRepository(): ProfileRepository = InMemoryProfileRepository()
 }

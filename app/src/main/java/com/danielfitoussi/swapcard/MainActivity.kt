@@ -17,7 +17,8 @@ class MainActivity : ComponentActivity() {
             SwapCardTheme {
                 SwapCardApp(
                     newFeedViewModel = { graph.feedViewModel },
-                    newMyListingsViewModel = { graph.myListingsViewModel }
+                    newMyListingsViewModel = { graph.myListingsViewModel },
+                    newProfileViewModel = { graph.profileViewModel }
                 )
             }
         }

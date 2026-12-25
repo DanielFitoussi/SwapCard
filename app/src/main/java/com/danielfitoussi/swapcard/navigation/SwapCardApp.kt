@@ -37,16 +37,21 @@ import com.danielfitoussi.swapcard.mylistings.MyListingsScreen
 import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
 import com.danielfitoussi.swapcard.pickcard.PickCardScreen
 import com.danielfitoussi.swapcard.profile.ProfileScreen
+import com.danielfitoussi.swapcard.profile.ProfileViewModel
 import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 
 @Composable
-fun SwapCardApp(newFeedViewModel: () -> FeedViewModel, newMyListingsViewModel: () -> MyListingsViewModel) {
+fun SwapCardApp(
+    newFeedViewModel: () -> FeedViewModel,
+    newMyListingsViewModel: () -> MyListingsViewModel,
+    newProfileViewModel: () -> ProfileViewModel
+) {
     val state = rememberNavigationState()
     val navigator = remember(state) { Navigator(state) }
     val provider = entryProvider<NavKey> {
         loggedOutEntries(navigator)
-        tabEntries(navigator, newFeedViewModel, newMyListingsViewModel)
+        tabEntries(navigator, newFeedViewModel, newMyListingsViewModel, newProfileViewModel)
         listingEntries(navigator)
     }
 
@@ -110,10 +115,22 @@ private fun MyListingsEntry(newViewModel: () -> MyListingsViewModel, navigation:
     )
 }
 
+@Composable
+private fun ProfileEntry(newViewModel: () -> ProfileViewModel, onLogOut: () -> Unit) {
+    val profileViewModel = viewModel { newViewModel() }
+    val uiState by profileViewModel.uiState.collectAsStateWithLifecycle()
+    ProfileScreen(
+        uiState = uiState,
+        onEvent = profileViewModel::onEvent,
+        onLogOut = onLogOut
+    )
+}
+
 private fun EntryProviderScope<NavKey>.tabEntries(
     navigator: Navigator,
     newFeedViewModel: () -> FeedViewModel,
-    newMyListingsViewModel: () -> MyListingsViewModel
+    newMyListingsViewModel: () -> MyListingsViewModel,
+    newProfileViewModel: () -> ProfileViewModel
 ) {
     entry<Feed> {
         FeedEntry(
@@ -133,7 +150,7 @@ private fun EntryProviderScope<NavKey>.tabEntries(
         )
     }
     entry<Profile> {
-        ProfileScreen(onEvent = { navigator.showLoggedOut() })
+        ProfileEntry(newViewModel = newProfileViewModel, onLogOut = { navigator.showLoggedOut() })
     }
 }
 
