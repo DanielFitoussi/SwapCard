@@ -2,7 +2,7 @@
 
 In a review, cite a rule by its id (for example K1). The UI is English only. Retired ids are not reused.
 
-Checked by: **reviewer** is the reviewer agent and then a person. **detekt** runs in CI (.github/workflows/ci.yml). A name ending in **Test** is a unit test. **ArchitectureTest** is planned (step 3.3d); until it exists the reviewer checks its rules.
+Checked by: **reviewer** is the reviewer agent and then a person. **detekt** runs in CI (.github/workflows/ci.yml). A name ending in **Test** is a unit test. **check-layers** is a Claude Code hook (.claude/hooks/check-layers.sh) that checks `domain/` after each Edit or Write. **ArchitectureTest** reads only import lines, file names and folders, and detekt covers only part of some rules, so the reviewer stays on those rows. A new feature package is added to the list in ArchitectureTest.
 
 ## Architecture
 
@@ -10,12 +10,12 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 |---|---|---|---|
 | A1 | No ViewModel, `object` or companion object holds an Activity, Context or View. A ViewModel imports no `R` class and no Compose type. | It leaks the Activity, and a ViewModel must run in a unit test. | ArchitectureTest, reviewer |
 | A2 | One ViewModel and one UiState per screen. Mutable state is private; the UI gets a read-only `StateFlow`. `uiState` is built with `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ...)`. | One writer, and the upstream flows stop when nobody is watching. | reviewer |
-| A3 | A message to the user is a value in the UiState, cleared when the screen reports it as shown: no `SharedFlow` or `Channel` to a screen. A screen leaves after a delete only when the state says it happened, never on the line after the event. | An event is lost during a rotation, and a delete can fail. | reviewer |
+| A3 | A message to the user is a value in the UiState, cleared when the screen reports it as shown: no `SharedFlow` or `Channel` to a screen. A screen leaves after a delete only when the state says it happened, never on the line after the event. | An event is lost during a rotation, and a delete can fail. | ArchitectureTest, reviewer |
 | A4 | Owner, sold and field rules are decided in `domain/` use cases, never in a composable or ViewModel. No use case that only forwards a call to a repository. | The next button forgets the check. | reviewer |
-| A5 | Outside `data/`, only `di/` names a repository implementation. Dependencies arrive through the constructor, with Metro: no Hilt or Koin. | An implementation can be shared, and replaced in a test. | reviewer |
+| A5 | Outside `data/`, only `di/` names a repository implementation. Dependencies arrive through the constructor, with Metro: no Hilt or Koin. | An implementation can be shared, and replaced in a test. | ArchitectureTest, reviewer |
 | A6 | No `GlobalScope`, `runBlocking` or raw `Thread` in app code. | Nobody can cancel that work. | ArchitectureTest, reviewer |
-| A7 | Each file is in a feature package, `domain/`, `data/`, `di/`, `navigation/` or `ui/` (`MainActivity` excepted), and imports nothing in the "Never imports" column of [architecture.md](architecture.md). | Dependencies point inward, so Room or Firebase can change without touching a screen. | ArchitectureTest, reviewer |
-| A8 | The UI collects with `collectAsStateWithLifecycle()`, never `collectAsState(`. | Collection stops in the background. | reviewer |
+| A7 | Each file is in a feature package, `domain/`, `data/`, `di/`, `navigation/` or `ui/` (`MainActivity` excepted), and imports nothing in the "Never imports" column of [architecture.md](architecture.md). | Dependencies point inward, so Room or Firebase can change without touching a screen. | ArchitectureTest, check-layers, reviewer |
+| A8 | The UI collects with `collectAsStateWithLifecycle()`, never `collectAsState(`. | Collection stops in the background. | ArchitectureTest, reviewer |
 
 ## Data
 
@@ -28,10 +28,10 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 
 | Id | Rule | Why | Checked by |
 |---|---|---|---|
-| K1 | No `!!`. Handle the null or change the type. | It crashes. | reviewer |
+| K1 | No `!!`. Handle the null or change the type. | It crashes. | detekt, reviewer |
 | K2 | A model is a data class. A value that is one of several cases is a sealed type or an enum. | The compiler checks that every case is handled. | reviewer |
 | K3 | No `catch` that is empty, swallows the exception or catches a generic type. | The failure vanishes. | detekt, reviewer |
-| K5 | JSON only through kotlinx.serialization. | One library for one job. | reviewer |
+| K5 | JSON only through kotlinx.serialization. | One library for one job. | ArchitectureTest, reviewer |
 | K6 | A point in time is a `java.time.Instant`, never a `String`. | It sorts and compares correctly. | reviewer |
 | K7 | A function stays within the default threshold of detekt's `LongMethod`. | A short function can be read and tested. | detekt |
 
@@ -41,8 +41,8 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 |---|---|---|---|
 | L1 | Every register or add-listener call has its unregister in `onStopOrDispose` or `onDispose`. | The listener leaks. | reviewer |
 | L3 | The manifest declares no dangerous permission unless its screen has a rationale and a denied state. | Least permission. | reviewer |
-| L4 | No call to a deprecated API, and no `@Suppress("DEPRECATION")`. | A deprecated API can be removed. | reviewer |
-| L5 | Network, database, file and image-decoding functions are `suspend` or return a `Flow`. A blocking call runs off the main thread, on an injected dispatcher. | The UI freezes. | reviewer |
+| L4 | No call to a deprecated API, and no `@Suppress("DEPRECATION")`. | A deprecated API can be removed. | detekt, reviewer |
+| L5 | Network, database, file and image-decoding functions are `suspend` or return a `Flow`. A blocking call runs off the main thread, on an injected dispatcher. | The UI freezes. | detekt, reviewer |
 
 ## UI
 
@@ -51,7 +51,7 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 | U1 | Outside `ui/theme/`: no `Color(...)`, font size, font weight or corner shape. They come from `MaterialTheme`. | One theme changes the whole app. | reviewer |
 | U2 | Outside `ui/theme/`: spacing comes from `MaterialTheme.spacing`, and text has no fixed height. | Large fonts are not cut off. | reviewer |
 | U3 | No user-visible string literal; strings are in resources, and counts use plurals. | One place for text. | reviewer |
-| U4 | Material 3 only: no layout XML, View Binding, Fragment or AppCompat. | The course stack. | reviewer |
+| U4 | Material 3 only: no layout XML, View Binding, Fragment or AppCompat. | The course stack. | ArchitectureTest, reviewer |
 | U5 | `start` and `end`, never `left` and `right`; directional icons are autoMirrored. | The layout stays correct if right-to-left is ever turned on. | reviewer |
 | U6 | `clickable` comes before `padding`; a touch target is at least 48 dp. | It is easy to tap. | reviewer |
 | U8 | The app has its own light and dark color schemes, generated from a seed color. | Brief point 8. | ColorSchemeTest, reviewer |
@@ -59,14 +59,14 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 | U10 | Dynamic color on Android 12 and later, with our own schemes on older versions. | Brief point 8. | reviewer |
 | U11 | Every screen and shared component has a `@ThemePreviews` preview. | Both themes are seen before a run. | reviewer |
 | U12 | Every icon and image has a `contentDescription` from a resource, or `null` with a comment saying what names it. | Screen readers. | reviewer |
-| U13 | No `androidx.compose.material:material` dependency and no `androidx.compose.material.` import. | Brief point 8 forbids Material 2. | reviewer |
+| U13 | No `androidx.compose.material:material` dependency and no `androidx.compose.material.` import. | Brief point 8 forbids Material 2. | ArchitectureTest, reviewer |
 
 ## Screens and lists
 
 | Id | Rule | Why | Checked by |
 |---|---|---|---|
 | SL1 | A screen is stateless: it takes its UiState, one `onEvent` lambda and a `Modifier`. The lowest common parent owns the state. | It can be previewed with any state. | reviewer |
-| SL2 | A UiState holds only `val`s and read-only collections (`List`, not `MutableList`). Replace, don't mutate. | Compose sees every change. | reviewer |
+| SL2 | A UiState holds only `val`s and read-only collections (`List`, not `MutableList`). Replace, don't mutate. | Compose sees every change. | detekt, reviewer |
 | SL3 | No I/O, sorting or filtering in a composable body: use `remember(keys)` or a pure function outside it. | The body runs again often. | reviewer |
 | SL4 | A side effect runs only in an effect API (`LaunchedEffect`, `DisposableEffect` ...) with the right key. | Recomposition would repeat it. | reviewer |
 | SL5 | A list whose size comes from data is lazy, with `key` and, for mixed rows, `contentType`. | Only visible rows are built, and each keeps its state. | reviewer |
@@ -77,7 +77,7 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 
 | Id | Rule | Why | Checked by |
 |---|---|---|---|
-| TC1 | Every `XViewModel.kt` has an `XViewModelTest.kt`. | Its logic stays checked. | reviewer |
+| TC1 | Every `XViewModel.kt` has an `XViewModelTest.kt`. | Its logic stays checked. | ArchitectureTest, reviewer |
 | TC2 | `ci.yml` runs detekt, the build, the tests and lint. | Nothing merges unchecked. | reviewer |
 | TC3 | Every new test was seen failing once with its logic broken, and the PR description says so. | A test that cannot fail checks nothing (brief point 9). | reviewer |
 

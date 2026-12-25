@@ -1,3 +1,27 @@
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
+
+# The ids are rules in docs/standards.md. Some of these rules need type resolution,
+# so CI also runs detektMain and detektTest.
+potential-bugs:
+  UnsafeCallOnNullableType: # K1
+    active: true
+  Deprecation: # L4
+    active: true
+
+coroutines:
+  InjectDispatcher: # L5
+    active: true
+  SleepInsteadOfDelay: # L5
+    active: true
+
+style:
+  # A preview is called by Android Studio only. detekt does not see the @Preview inside @ThemePreviews.
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['ThemePreviews']
+  ForbiddenSuppress: # L4
+    active: true
+    rules: ['DEPRECATION']
+  DataClassShouldBeImmutable: # SL2
+    active: true

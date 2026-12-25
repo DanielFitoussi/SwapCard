@@ -63,7 +63,7 @@ A file that exists only on the user's machine and is kept out of git (for exampl
 
 ## 5. Verify
 
-Run, with the commands from CLAUDE.md: `.\gradlew.bat test`, `.\gradlew.bat assembleDebug`, `.\gradlew.bat lint` and `.\gradlew.bat detekt`. CI runs the same four on every push and pull request (CLAUDE.md, Done means). Read the output. A failure is fixed or reported with its first error line, never summarized as "mostly passing".
+Run, with the commands from CLAUDE.md: `.\gradlew.bat test`, `.\gradlew.bat assembleDebug`, `.\gradlew.bat lint` and `.\gradlew.bat detekt detektMain detektTest`. CI runs the same four on every push and pull request (CLAUDE.md, Done means). Read the output. A failure is fixed or reported with its first error line, never summarized as "mostly passing".
 
 You do not run an emulator. List every emulator check under Not run, by id, so the user can run it.
 
