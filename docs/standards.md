@@ -1,67 +1,85 @@
 # SwapCard coding standards
 
-In a review, cite a rule by its id (for example K1). The UI is English only.
+In a review, cite a rule by its id (for example K1). The UI is English only. Retired ids are not reused.
+
+Checked by: **reviewer** is the reviewer agent and then a person. **detekt** runs in CI (.github/workflows/ci.yml). A name ending in **Test** is a unit test. **ArchitectureTest** is planned (step 3.3d); until it exists the reviewer checks its rules.
 
 ## Architecture
-Source: llms.txt point 2, `CLAUDE.md`.
 
-- **A1** MVVM and UDF: one ViewModel and one UiState per screen; state flows down, events flow up.
-- **A2** ViewModels expose StateFlow; screens never call a repository or Firebase directly.
-- **A3** Data goes through a repository. Room is the local store, not Firebase's offline features.
-- **A4** Ktor for the TCGdex REST API, Metro for DI, Coil for images only.
-- **A5** No duplicated code; short functions, as detekt's `LongMethod` checks, default threshold.
-- **A6** One package per feature (screen, ViewModel, UiState), plus `data/` for repositories, Room and Ktor.
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| A1 | No ViewModel, `object` or companion object holds an Activity, Context or View. A ViewModel imports no `R` class and no Compose type. | It leaks the Activity, and a ViewModel must run in a unit test. | ArchitectureTest, reviewer |
+| A2 | One ViewModel and one UiState per screen. Mutable state is private; the UI gets a read-only `StateFlow`. `uiState` is built with `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ...)`. | One writer, and the upstream flows stop when nobody is watching. | reviewer |
+| A3 | A message to the user is a value in the UiState, cleared when the screen reports it as shown: no `SharedFlow` or `Channel` to a screen. A screen leaves after a delete only when the state says it happened, never on the line after the event. | An event is lost during a rotation, and a delete can fail. | reviewer |
+| A4 | Owner, sold and field rules are decided in `domain/` use cases, never in a composable or ViewModel. No use case that only forwards a call to a repository. | The next button forgets the check. | reviewer |
+| A5 | Outside `data/`, only `di/` names a repository implementation. Dependencies arrive through the constructor, with Metro: no Hilt or Koin. | An implementation can be shared, and replaced in a test. | reviewer |
+| A6 | No `GlobalScope`, `runBlocking` or raw `Thread` in app code. | Nobody can cancel that work. | ArchitectureTest, reviewer |
+| A7 | Each file is in a feature package, `domain/`, `data/`, `di/`, `navigation/` or `ui/` (`MainActivity` excepted), and imports nothing in the "Never imports" column of [architecture.md](architecture.md). | Dependencies point inward, so Room or Firebase can change without touching a screen. | ArchitectureTest, reviewer |
+| A8 | The UI collects with `collectAsStateWithLifecycle()`, never `collectAsState(`. | Collection stops in the background. | reviewer |
+
+## Data
+
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| DA1 | Firestore offline persistence is off, and screens read listings only from Room. | The brief (point 5) does not count Firebase's offline features as the local store, and two read paths can disagree (decisions [0001](decisions/0001-firestore-and-cloudinary.md), [0002](decisions/0002-screens-read-from-room.md)). | reviewer |
+| DA2 | A listing change is a Firestore transaction, and Room is updated only after it succeeds. Provisional until lecture 9. | A change made with no network must be refused, not queued (decision [0004](decisions/0004-writes-are-transactions.md)). | reviewer |
 
 ## Kotlin
-Source: lecture 2.
 
-- **K1** No `!!`. Handle the null or change the type.
-- **K2** Models are data classes; states are sealed.
-- **K3** Errors are values or specific exceptions, never swallowed.
-- **K4** No `GlobalScope`, `runBlocking` or raw threads.
-- **K5** JSON via kotlinx.serialization only.
-- **K6** Time is `java.time.Instant`, never a `String`.
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| K1 | No `!!`. Handle the null or change the type. | It crashes. | reviewer |
+| K2 | A model is a data class. A value that is one of several cases is a sealed type or an enum. | The compiler checks that every case is handled. | reviewer |
+| K3 | No `catch` that is empty, swallows the exception or catches a generic type. | The failure vanishes. | detekt, reviewer |
+| K5 | JSON only through kotlinx.serialization. | One library for one job. | reviewer |
+| K6 | A point in time is a `java.time.Instant`, never a `String`. | It sorts and compares correctly. | reviewer |
+| K7 | A function stays within the default threshold of detekt's `LongMethod`. | A short function can be read and tested. | detekt |
 
 ## Lifecycle
-Source: lecture 3.
 
-- **L1** Every register has its unregister: `LifecycleStartEffect` / `onStopOrDispose`.
-- **L2** Never keep an Activity, Context or View in an object.
-- **L3** Least permission, with a rationale and a denied screen.
-- **L4** Current APIs only; name the developer.android.com page for each Android API used, in the PR description.
-- **L5** Nothing slow on the main thread: network, database, file I/O and image decoding.
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| L1 | Every register or add-listener call has its unregister in `onStopOrDispose` or `onDispose`. | The listener leaks. | reviewer |
+| L3 | The manifest declares no dangerous permission unless its screen has a rationale and a denied state. | Least permission. | reviewer |
+| L4 | No call to a deprecated API, and no `@Suppress("DEPRECATION")`. | A deprecated API can be removed. | reviewer |
+| L5 | Network, database, file and image-decoding functions are `suspend` or return a `Flow`. A blocking call runs off the main thread, on an injected dispatcher. | The UI freezes. | reviewer |
 
 ## UI
-Source: lecture 4; U8 to U10 from llms.txt point 8; U11 from `SPEC.md` T8.7.
 
-- **U1** Colours, type and shapes from `MaterialTheme` only.
-- **U2** Spacing from `MaterialTheme.spacing`; no fixed height on text.
-- **U3** Every string in resources; counts use plurals.
-- **U4** Material 3 only; no XML layouts, no View Binding.
-- **U5** start/end; directional icons autoMirrored.
-- **U6** Size, clickable, then padding; targets at least 48 dp.
-- **U7** Small components, as detekt's `LongMethod` checks, default threshold, each with `@ThemePreviews`.
-- **U8** The app has its own light and dark colour schemes, generated from a seed colour.
-- **U9** The app follows the system light or dark setting.
-- **U10** Dynamic colour on Android 12 and later, with a fallback to our own schemes.
-- **U11** Every screen has light and dark previews.
-- **U12** Images and icon buttons have content descriptions.
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| U1 | Outside `ui/theme/`: no `Color(...)`, font size, font weight or corner shape. They come from `MaterialTheme`. | One theme changes the whole app. | reviewer |
+| U2 | Outside `ui/theme/`: spacing comes from `MaterialTheme.spacing`, and text has no fixed height. | Large fonts are not cut off. | reviewer |
+| U3 | No user-visible string literal; strings are in resources, and counts use plurals. | One place for text. | reviewer |
+| U4 | Material 3 only: no layout XML, View Binding, Fragment or AppCompat. | The course stack. | reviewer |
+| U5 | `start` and `end`, never `left` and `right`; directional icons are autoMirrored. | The layout stays correct if right-to-left is ever turned on. | reviewer |
+| U6 | `clickable` comes before `padding`; a touch target is at least 48 dp. | It is easy to tap. | reviewer |
+| U8 | The app has its own light and dark color schemes, generated from a seed color. | Brief point 8. | ColorSchemeTest, reviewer |
+| U9 | The theme follows the system light or dark setting. | Brief point 8. | reviewer |
+| U10 | Dynamic color on Android 12 and later, with our own schemes on older versions. | Brief point 8. | reviewer |
+| U11 | Every screen and shared component has a `@ThemePreviews` preview. | Both themes are seen before a run. | reviewer |
+| U12 | Every icon and image has a `contentDescription` from a resource, or `null` with a comment saying what names it. | Screen readers. | reviewer |
+| U13 | No `androidx.compose.material:material` dependency and no `androidx.compose.material.` import. | Brief point 8 forbids Material 2. | reviewer |
 
 ## Screens and lists
-Source: lecture 5.
 
-- **SL1** Screens are stateless: state and one `onEvent` lambda in. The lowest common parent owns the state.
-- **SL2** State holds immutable values: `List`, not `MutableList`. Replace, don't mutate.
-- **SL3** No I/O, sorting or filtering in a composable body: `remember(keys)` or a pure function.
-- **SL4** Side effects only in effect APIs (`LaunchedEffect`, `DisposableEffect` ...) with the right key.
-- **SL5** Lists whose size comes from data are lazy, with `key` and, for mixed rows, `contentType`.
-- **SL6** Every list screen has Loading, Empty, Error and Content, with the texts from `docs/ux/EXPERIENCE.md`.
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| SL1 | A screen is stateless: it takes its UiState, one `onEvent` lambda and a `Modifier`. The lowest common parent owns the state. | It can be previewed with any state. | reviewer |
+| SL2 | A UiState holds only `val`s and read-only collections (`List`, not `MutableList`). Replace, don't mutate. | Compose sees every change. | reviewer |
+| SL3 | No I/O, sorting or filtering in a composable body: use `remember(keys)` or a pure function outside it. | The body runs again often. | reviewer |
+| SL4 | A side effect runs only in an effect API (`LaunchedEffect`, `DisposableEffect` ...) with the right key. | Recomposition would repeat it. | reviewer |
+| SL5 | A list whose size comes from data is lazy, with `key` and, for mixed rows, `contentType`. | Only visible rows are built, and each keeps its state. | reviewer |
+| SL6 | A list screen has Loading, Empty, Error and Content, with the texts from [ux/EXPERIENCE.md](ux/EXPERIENCE.md). | No blank screens. | reviewer |
+| SL7 | Input in the create and edit listing forms that must survive process death is in `SavedStateHandle`. No images or lists in it. Search text and filters follow the same rule once [open question 1 in architecture.md](architecture.md#open-questions) is decided. | Android may kill the app in the background, and saved state is small (decision [0007](decisions/0007-forms-survive-process-death.md)). | reviewer |
 
-## Testing and checks
-Source: llms.txt points 9 and 10.
+## Testing
 
-- **TC1** Every ViewModel has unit tests.
-- **TC2** detekt runs in CI (.github/workflows/ci.yml) and must pass.
+| Id | Rule | Why | Checked by |
+|---|---|---|---|
+| TC1 | Every `XViewModel.kt` has an `XViewModelTest.kt`. | Its logic stays checked. | reviewer |
+| TC2 | `ci.yml` runs detekt, the build, the tests and lint. | Nothing merges unchecked. | reviewer |
+| TC3 | Every new test was seen failing once with its logic broken, and the PR description says so. | A test that cannot fail checks nothing (brief point 9). | reviewer |
 
 ## Navigation
 

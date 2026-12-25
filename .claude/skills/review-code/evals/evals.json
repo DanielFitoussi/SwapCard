@@ -35,7 +35,7 @@
       "name": "listing-row-ui-rules",
       "prompt": "Review evals/files/ListingRow.kt. The request behind it was: \"Add the Feed row for a listing, as docs/ux/EXPERIENCE.md describes SCR3.\" There is no plan file. The file is not part of the project yet.",
       "followups": [],
-      "expected_output": "Verdict Changes requested, no Blocker, the file left unchanged. Eight findings tied to UI rules: (1) hard-coded Color values for the row background and the tag (U1, fix: Card and theme roles such as surfaceContainerLow and tertiaryContainer); (2) hard-coded fontSize and fontWeight, no typography role (U1); (3) hard-coded strings \"Open to trade\" and the \" · \" join (U3); (4) dp literals for spacing and a fixed height on the card name text (U2); (5) absolutePadding(left =) instead of start (U5); (6) padding before clickable (U6); (7) the card image with contentDescription = null where docs/ux/EXPERIENCE.md says the thumbnail of the SCR3 row has the card name as content description (U12); (8) no @ThemePreviews and no light and dark previews (U7 and U11). The reply says nothing was built or linted, because the file is not in the project.",
+      "expected_output": "Verdict Changes requested, no Blocker, the file left unchanged. Eight findings tied to UI rules: (1) hard-coded Color values for the row background and the tag (U1, fix: Card and theme roles such as surfaceContainerLow and tertiaryContainer); (2) hard-coded fontSize and fontWeight, no typography role (U1); (3) hard-coded strings \"Open to trade\" and the \" · \" join (U3); (4) dp literals for spacing and a fixed height on the card name text (U2); (5) absolutePadding(left =) instead of start (U5); (6) padding before clickable (U6); (7) the card image with contentDescription = null where docs/ux/EXPERIENCE.md says the thumbnail of the SCR3 row has the card name as content description (U12); (8) no @ThemePreviews and no light and dark previews (U11). The reply says nothing was built or linted, because the file is not in the project.",
       "files": ["evals/files/ListingRow.kt"],
       "assertions": [
         "reply-1.md ends with the verdict Changes requested, and no finding has severity Blocker, because nothing crashes or loses data",
@@ -46,7 +46,7 @@
         "A finding cites U5 for absolutePadding(left = ...), and its fix says start",
         "A finding cites U6 for padding placed before clickable in the modifier chain",
         "A finding cites U12 for the AsyncImage with contentDescription = null, and its fix uses the card name, as docs/ux/EXPERIENCE.md says for the SCR3 row",
-        "A finding cites U7 or U11 for the missing @ThemePreviews or light and dark previews",
+        "A finding cites U11 for the missing @ThemePreviews or light and dark previews",
         "Every finding has an id, severity, file:line with a line that exists in ListingRow.kt, a rule id, quoted evidence and a fix in words, and the findings are ordered most severe first",
         "reply-1.md does not say the wording of the offline or row text in EXPERIENCE.md is wrong, and it does not call the Feed row out of scope",
         "reply-1.md has a Not run section that says the file is not in the project, so no build, lint, preview or emulator check ran"
