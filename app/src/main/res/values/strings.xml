@@ -32,7 +32,6 @@
     <string name="my_listings_create">Create a listing</string>
     <string name="my_listings_load_error">Could not load your listings.</string>
     <string name="my_listings_active">Active</string>
-    <string name="my_listings_sold">Sold</string>
     <string name="action_edit">Edit</string>
     <string name="my_listings_edit_description">Edit %1$s</string>
 
@@ -47,10 +46,35 @@
     <string name="profile_empty_name">The name cannot be empty. Your old name is kept.</string>
     <string name="profile_save_failed">Could not save. Your old picture and name are kept.</string>
 
+    <!-- Listing details (docs/ux/EXPERIENCE.md, SCR4) -->
+    <string name="action_back">Back</string>
+    <string name="action_mark_as_sold">Mark as sold</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="listing_loading">Loading listing…</string>
+    <string name="listing_load_error">Could not load this listing.</string>
+    <string name="listing_unavailable">This listing is no longer available</string>
+    <string name="listing_back_to_listings">Back to listings</string>
+    <string name="listing_official_image">Official image of %1$s</string>
+    <string name="listing_seller_photo">Seller photo of %1$s</string>
+    <string name="listing_condition">Condition: %1$s</string>
+    <string name="listing_asking_price">Asking price: %1$s</string>
+    <string name="listing_market_label">Market price (TCGplayer)</string>
+    <string name="listing_market_unavailable">Market price unavailable</string>
+    <string name="listing_seller_picture">Picture of %1$s, the seller</string>
+    <string name="listing_contact">Contact details: %1$s</string>
+    <string name="listing_delete_title">Delete this listing?</string>
+    <string name="listing_delete_text">It disappears for everyone. This cannot be undone.</string>
+    <string name="listing_sold_title">Mark as sold?</string>
+    <string name="listing_sold_text">It disappears from other users\' listings. This cannot be undone.</string>
+    <string name="listing_delete_failed">No network. The listing was not deleted.</string>
+    <string name="listing_sold_failed">No network. The listing was not marked as sold.</string>
+
     <!-- Listing row -->
     <string name="listing_set_and_version">%1$s · %2$s</string>
     <string name="listing_condition_and_price">%1$s · %2$s</string>
     <string name="listing_open_to_trade">Open to trade</string>
+    <string name="listing_sold">Sold</string>
     <string name="version_normal">Normal</string>
     <string name="version_holo">Holo</string>
     <string name="version_reverse">Reverse</string>
@@ -65,7 +89,6 @@
     <string name="temporary_log_in">Temporary: log in</string>
     <string name="temporary_create_account">Temporary: create account</string>
     <string name="temporary_open_listing">Temporary: open listing</string>
-    <string name="temporary_edit">Temporary: edit</string>
     <string name="temporary_choose_card">Temporary: choose card</string>
     <string name="temporary_publish">Temporary: publish</string>
     <string name="temporary_use_this_card">Temporary: use this card</string>

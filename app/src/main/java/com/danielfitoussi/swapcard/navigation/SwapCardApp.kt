@@ -31,7 +31,9 @@ import com.danielfitoussi.swapcard.createlisting.CreateListingScreen
 import com.danielfitoussi.swapcard.editlisting.EditListingScreen
 import com.danielfitoussi.swapcard.feed.FeedScreen
 import com.danielfitoussi.swapcard.feed.FeedViewModel
+import com.danielfitoussi.swapcard.listingdetails.ListingDetailsNavigation
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsScreen
+import com.danielfitoussi.swapcard.listingdetails.ListingDetailsViewModel
 import com.danielfitoussi.swapcard.mylistings.MyListingsNavigation
 import com.danielfitoussi.swapcard.mylistings.MyListingsScreen
 import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
@@ -45,14 +47,15 @@ import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 fun SwapCardApp(
     newFeedViewModel: () -> FeedViewModel,
     newMyListingsViewModel: () -> MyListingsViewModel,
-    newProfileViewModel: () -> ProfileViewModel
+    newProfileViewModel: () -> ProfileViewModel,
+    newListingDetailsViewModel: (String) -> ListingDetailsViewModel
 ) {
     val state = rememberNavigationState()
     val navigator = remember(state) { Navigator(state) }
     val provider = entryProvider<NavKey> {
         loggedOutEntries(navigator)
         tabEntries(navigator, newFeedViewModel, newMyListingsViewModel, newProfileViewModel)
-        listingEntries(navigator)
+        listingEntries(navigator, newListingDetailsViewModel)
     }
 
     Scaffold(
@@ -154,11 +157,29 @@ private fun EntryProviderScope<NavKey>.tabEntries(
     }
 }
 
-private fun EntryProviderScope<NavKey>.listingEntries(navigator: Navigator) {
+@Composable
+private fun ListingDetailsEntry(newViewModel: () -> ListingDetailsViewModel, navigation: ListingDetailsNavigation) {
+    val listingDetailsViewModel = viewModel { newViewModel() }
+    val uiState by listingDetailsViewModel.uiState.collectAsStateWithLifecycle()
+    ListingDetailsScreen(
+        uiState = uiState,
+        onEvent = listingDetailsViewModel::onEvent,
+        navigation = navigation
+    )
+}
+
+private fun EntryProviderScope<NavKey>.listingEntries(
+    navigator: Navigator,
+    newListingDetailsViewModel: (String) -> ListingDetailsViewModel
+) {
     entry<ListingDetails> { key ->
-        ListingDetailsScreen(
-            listingId = key.listingId,
-            onEvent = { navigator.navigate(EditListing(key.listingId)) }
+        ListingDetailsEntry(
+            newViewModel = { newListingDetailsViewModel(key.listingId) },
+            navigation = ListingDetailsNavigation(
+                onBack = { navigator.goBack() },
+                onEdit = { navigator.navigate(EditListing(key.listingId)) },
+                onDeleted = { navigator.showMyListings() }
+            )
         )
     }
     entry<CreateListing> {

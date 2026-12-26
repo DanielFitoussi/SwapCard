@@ -81,7 +81,7 @@ Covers M6, C9, C10. C9 applies to every screen that loads content.
 - C10.1 I scroll near the end of the listings and older ones appear.
 - C10.2 Loading more fails: the shown listings stay and I can retry.
 
-### Listing details (Must, not started)
+### Listing details (Must, in progress)
 Covers M7, M8.
 
 **M7. All details**
@@ -119,7 +119,7 @@ Covers C11.
 - C11.1 I turn on airplane mode and previously loaded listings are still shown with their images.
 - C11.2 I open the app with no network and nothing loaded before, and I am told so.
 
-### Sold and trade (Should, not started)
+### Sold and trade (Should, in progress)
 Covers S1, S2.
 
 **S1. Mark as sold**

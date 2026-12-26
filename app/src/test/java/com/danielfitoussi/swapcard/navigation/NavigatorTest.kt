@@ -202,6 +202,19 @@ class NavigatorTest {
         assertAllTabsAtRoot()
     }
 
+    // What happens after a delete on the details screen.
+    @Test
+    fun c7_1_showMyListingsFromDetails_leavesOneRoot_backShowsFeed() {
+        logInAndOpen(MyListings, ListingDetails("a"))
+
+        navigator.showMyListings()
+
+        assertStack(MyListings)
+        assertAllTabsAtRoot()
+        navigator.goBack()
+        assertStack(Feed)
+    }
+
     @Test
     fun extra_sessionEnd_showsOnlyLogin() {
         logInAndOpen(MyListings, EditListing("a"))
