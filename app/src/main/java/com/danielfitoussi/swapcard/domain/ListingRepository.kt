@@ -12,8 +12,10 @@ interface ListingRepository {
     // One listing with its details, or null once it is gone (M7.2).
     fun listing(id: String): Flow<FullListing?>
 
-    // Both throw IOException when the change could not be saved; nothing changes then.
+    // These throw IOException when the change could not be saved; nothing changes then.
     suspend fun delete(id: String)
 
     suspend fun markAsSold(id: String)
+
+    suspend fun update(id: String, changes: ListingChanges)
 }

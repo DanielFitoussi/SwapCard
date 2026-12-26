@@ -20,6 +20,11 @@ class Navigator(private val state: NavigationState) {
         }
     }
 
+    // Pops a screen that is done, for example after a save. Nothing happens once it is no longer on top.
+    fun close(key: NavKey) {
+        if (state.currentStack.lastOrNull() == key) goBack()
+    }
+
     // After log in or sign up.
     fun showLoggedIn() {
         resetAll()

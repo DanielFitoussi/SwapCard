@@ -16,7 +16,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -28,7 +30,9 @@ import com.danielfitoussi.swapcard.auth.LoginScreen
 import com.danielfitoussi.swapcard.auth.SignUpScreen
 import com.danielfitoussi.swapcard.createlisting.CreateListingEvent
 import com.danielfitoussi.swapcard.createlisting.CreateListingScreen
+import com.danielfitoussi.swapcard.editlisting.EditListingNavigation
 import com.danielfitoussi.swapcard.editlisting.EditListingScreen
+import com.danielfitoussi.swapcard.editlisting.EditListingViewModel
 import com.danielfitoussi.swapcard.feed.FeedScreen
 import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsNavigation
@@ -48,14 +52,15 @@ fun SwapCardApp(
     newFeedViewModel: () -> FeedViewModel,
     newMyListingsViewModel: () -> MyListingsViewModel,
     newProfileViewModel: () -> ProfileViewModel,
-    newListingDetailsViewModel: (String) -> ListingDetailsViewModel
+    newListingDetailsViewModel: (String) -> ListingDetailsViewModel,
+    newEditListingViewModel: (String, SavedStateHandle) -> EditListingViewModel
 ) {
     val state = rememberNavigationState()
     val navigator = remember(state) { Navigator(state) }
     val provider = entryProvider<NavKey> {
         loggedOutEntries(navigator)
         tabEntries(navigator, newFeedViewModel, newMyListingsViewModel, newProfileViewModel)
-        listingEntries(navigator, newListingDetailsViewModel)
+        listingEntries(navigator, newListingDetailsViewModel, newEditListingViewModel)
     }
 
     Scaffold(
@@ -168,9 +173,24 @@ private fun ListingDetailsEntry(newViewModel: () -> ListingDetailsViewModel, nav
     )
 }
 
+@Composable
+private fun EditListingEntry(
+    newViewModel: (SavedStateHandle) -> EditListingViewModel,
+    navigation: EditListingNavigation
+) {
+    val editListingViewModel = viewModel { newViewModel(createSavedStateHandle()) }
+    val uiState by editListingViewModel.uiState.collectAsStateWithLifecycle()
+    EditListingScreen(
+        uiState = uiState,
+        onEvent = editListingViewModel::onEvent,
+        navigation = navigation
+    )
+}
+
 private fun EntryProviderScope<NavKey>.listingEntries(
     navigator: Navigator,
-    newListingDetailsViewModel: (String) -> ListingDetailsViewModel
+    newListingDetailsViewModel: (String) -> ListingDetailsViewModel,
+    newEditListingViewModel: (String, SavedStateHandle) -> EditListingViewModel
 ) {
     entry<ListingDetails> { key ->
         ListingDetailsEntry(
@@ -194,7 +214,14 @@ private fun EntryProviderScope<NavKey>.listingEntries(
         PickCardScreen(onEvent = { navigator.goBack() })
     }
     entry<EditListing> { key ->
-        EditListingScreen(listingId = key.listingId)
+        EditListingEntry(
+            newViewModel = { saved -> newEditListingViewModel(key.listingId, saved) },
+            navigation = EditListingNavigation(
+                onClose = { navigator.goBack() },
+                onSaved = { navigator.close(key) },
+                onBackToMyListings = { navigator.showMyListings() }
+            )
+        )
     }
 }
 

@@ -77,6 +77,17 @@ class ListingDetailsViewModelTest {
     }
 
     @Test
+    fun c6_1_editedListing_showsNewValues() = runTest {
+        val edited = own.copy(description = "Edited.")
+        val viewModel = collectedViewModel()
+        answer(own)
+
+        answer(edited)
+
+        assertEquals(ListingDetailsUiState.Content(edited, AllActions), viewModel.uiState.value)
+    }
+
+    @Test
     fun m7_2_missingListing_isUnavailable() = runTest {
         val viewModel = collectedViewModel()
 

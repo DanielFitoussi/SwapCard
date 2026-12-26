@@ -344,3 +344,31 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the agent noted the first part in the hand-off; the reviewer agent found the three untested breaks.
 - Fix: each of the six was seen failing on a break in the ViewModel, and four tests were added for the three breaks and seen failing too.
 - Rule: a ViewModel test counts for TC3 only when a break in the ViewModel makes it fail.
+
+## 50 · Offline put off although the app already had a meaning for it (step 3.4)
+- Generated: an Edit listing plan that deferred the Offline state, "because nothing can detect the network yet", and showed Save failed for an IOException.
+- Why wrong: an IOException means "no network" everywhere else in the app (the load error, and the failed delete and mark as sold on SCR4), so C6.2 and S2.3 could be built and tested now.
+- Found by: the user, reading the plan.
+- Fix: an IOException from the save shows the Offline state, with the tests c6_2_offlineSave_showsOffline_keepsInput and s2_3_offlineSwitch_isNotSaved.
+- Rule: before deferring a state, check how the app already detects its cause.
+
+## 51 · A plan that could overwrite typed input, with a string from nowhere (step 3.4)
+- Generated: an Edit listing plan that did not say the form is filled only once, and that listed the string "Change the card", which is not in SCR8.
+- Why wrong: a later answer of the listing flow could overwrite what the user typed, and UI strings come only from EXPERIENCE.md (U3).
+- Found by: the user, reading the plan.
+- Fix: the form is filled from the first Content only, with the test extra_listingEmitsAgain_keepsTypedPrice; the string was removed and each new string listed with its exact text.
+- Rule: a plan for a form says when it is filled, and each string it lists is found in EXPERIENCE.md.
+
+## 52 · Tests that stayed green with a branch changed (step 3.4)
+- Generated: Edit listing tests in which another user's listing showed Gone with no test, and a fake repository that ignored the listing id it was given.
+- Why wrong: changing either Gone branch to Sold, or loading or saving the wrong id, left every test green.
+- Found by: the reviewer agent.
+- Fix: two ViewModel tests for another user's listing, and the fake records the ids, which the tests assert; each was seen failing.
+- Rule: each branch of a screen's state has a test, and a fake records the arguments it is given.
+
+## 53 · A Save error shown out of sight (step 3.4)
+- Generated: an edit form with the error message at the top of a scrolling column and Save at the bottom.
+- Why wrong: after a refused Save from a scrolled form, the message was above the visible area, so the tap seemed to do nothing (C6.3).
+- Found by: the reviewer agent.
+- Fix: each failed save gets a new id, and the form scrolls to the top when it changes.
+- Rule: when an action fails, its message is in view from where the user started the action, also the second time.

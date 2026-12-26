@@ -4,6 +4,7 @@ import com.danielfitoussi.swapcard.domain.CardCondition
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.FullListing
 import com.danielfitoussi.swapcard.domain.Listing
+import com.danielfitoussi.swapcard.domain.ListingChanges
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,20 @@ class InMemoryListingRepository : ListingRepository {
             stored.map { if (it.listing.id == id) it.copy(listing = it.listing.copy(sold = true)) else it }
         }
     }
+
+    override suspend fun update(id: String, changes: ListingChanges) {
+        all.update { stored -> stored.map { if (it.listing.id == id) it.with(changes) else it } }
+    }
+
+    private fun FullListing.with(changes: ListingChanges) = copy(
+        listing = listing.copy(
+            condition = changes.condition,
+            priceCents = changes.priceCents,
+            openToTrade = changes.openToTrade
+        ),
+        description = changes.description,
+        contactDetails = changes.contactDetails
+    )
 }
 
 private val otherSamples = listOf(

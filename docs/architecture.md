@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-26). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile) and the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline); the other screens are placeholders. The rest here is still planned.
+Status: in progress (2026-12-26). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline) and the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose); the other screens are placeholders. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -66,7 +66,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile and Listing details boxes exist: the four screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository and the use cases for saving a profile and for viewing, deleting and marking a listing as sold, with in-memory repositories standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details and Edit listing boxes exist: the five screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository and the use cases for saving a profile and for viewing, editing, deleting and marking a listing as sold, with in-memory repositories standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
 
 ```mermaid
 flowchart LR
@@ -151,7 +151,7 @@ flowchart LR
   VMine --> IListing
   VMine --> UDelete
   VMine --> USold
-  VEdit --> IListing
+  VEdit --> UView
   VEdit --> UEdit
   VProfile --> IProfile
   VProfile --> ISession

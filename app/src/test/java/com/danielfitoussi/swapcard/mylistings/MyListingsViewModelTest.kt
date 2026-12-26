@@ -75,6 +75,17 @@ class MyListingsViewModelTest {
     }
 
     @Test
+    fun c6_1_editedListing_showsNewValues() = runTest {
+        val edited = listing.copy(priceCents = 900, openToTrade = false)
+        val viewModel = collectedViewModel()
+        repository.emitMine(listOf(listing))
+
+        repository.emitMine(listOf(edited))
+
+        assertEquals(MyListingsUiState.Content(listOf(edited)), viewModel.uiState.value)
+    }
+
+    @Test
     fun c5_2_noListings_isEmpty() = runTest {
         val viewModel = collectedViewModel()
 
@@ -96,7 +107,7 @@ class MyListingsViewModelTest {
     fun c9_2_retry_showsLoadingWhileItWaits() = runTest {
         val viewModel = collectedViewModel()
         repository.failMine()
-        repository.stopAnsweringMine()
+        repository.stopAnswering()
 
         viewModel.onEvent(MyListingsEvent.Retry)
 
@@ -126,7 +137,7 @@ class MyListingsViewModelTest {
         advanceTimeBy(LONGER_THAN_THE_STOP_TIMEOUT_MILLIS)
         runCurrent()
         // The source is slow to answer the second time.
-        repository.stopAnsweringMine()
+        repository.stopAnswering()
 
         val seen = mutableListOf<MyListingsUiState>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.toList(seen) }

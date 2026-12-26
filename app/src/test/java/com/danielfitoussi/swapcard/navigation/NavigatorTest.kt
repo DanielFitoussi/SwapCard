@@ -142,6 +142,34 @@ class NavigatorTest {
     }
 
     @Test
+    fun c6_1_closeEdit_fromDetails_showsDetails() {
+        logInAndOpen(MyListings, ListingDetails("a"), EditListing("a"))
+
+        navigator.close(EditListing("a"))
+
+        assertStack(MyListings, ListingDetails("a"))
+    }
+
+    @Test
+    fun c6_1_closeEdit_fromMyListings_showsMyListings() {
+        logInAndOpen(MyListings, EditListing("a"))
+
+        navigator.close(EditListing("a"))
+
+        assertStack(MyListings)
+    }
+
+    @Test
+    fun extra_closeEditTwice_popsOnce() {
+        logInAndOpen(MyListings, ListingDetails("a"), EditListing("a"))
+
+        navigator.close(EditListing("a"))
+        navigator.close(EditListing("a"))
+
+        assertStack(MyListings, ListingDetails("a"))
+    }
+
+    @Test
     fun extra_backOnMyListings_showsFeed() {
         logInAndOpen(MyListings)
 
