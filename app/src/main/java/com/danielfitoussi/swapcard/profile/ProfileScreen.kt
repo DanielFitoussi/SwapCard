@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.danielfitoussi.swapcard.R
+import com.danielfitoussi.swapcard.ui.InlineError
 import com.danielfitoussi.swapcard.ui.LoadingIndicator
 import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
@@ -80,10 +81,10 @@ private fun ProfileForm(
             modifier = Modifier.fillMaxWidth()
         )
         if (form.isSaving) {
-            LoadingIndicator(text = stringResource(R.string.profile_saving))
+            LoadingIndicator(text = stringResource(R.string.action_saving))
         } else {
             Button(onClick = { onEvent(ProfileEvent.Save) }) {
-                Text(text = stringResource(R.string.profile_save))
+                Text(text = stringResource(R.string.action_save))
             }
         }
         // A second tap during a screen change is ignored. The ViewModel outlives the log out, so it is reset first.

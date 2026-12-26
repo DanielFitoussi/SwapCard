@@ -6,6 +6,7 @@ import com.danielfitoussi.swapcard.data.InMemorySessionRepository
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import com.danielfitoussi.swapcard.domain.ProfileRepository
 import com.danielfitoussi.swapcard.domain.SessionRepository
+import com.danielfitoussi.swapcard.editlisting.EditListingViewModel
 import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsViewModel
 import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
@@ -24,6 +25,9 @@ interface AppGraph {
 
     // The details ViewModel also needs the id from its navigation key.
     val listingDetailsViewModelFactory: ListingDetailsViewModel.Factory
+
+    // The edit ViewModel needs the id and the saved state of its navigation entry.
+    val editListingViewModelFactory: EditListingViewModel.Factory
 
     @Provides
     @SingleIn(AppScope::class)

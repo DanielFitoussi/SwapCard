@@ -4,6 +4,7 @@ import com.danielfitoussi.swapcard.domain.CardCondition
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.FullListing
 import com.danielfitoussi.swapcard.domain.Listing
+import com.danielfitoussi.swapcard.domain.ListingChanges
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -21,9 +22,14 @@ class FakeListingRepository : ListingRepository {
     // What listing(id) answers; a success of null is a listing that is gone.
     val one = MutableStateFlow<Result<FullListing?>?>(null)
 
-    // delete and markAsSold: the ids asked for, whether they fail, and what they wait for.
+    // delete, markAsSold and update: what was asked for, whether it fails, and what it waits for.
     val deleted = mutableListOf<String>()
     val markedSold = mutableListOf<String>()
+    val updated = mutableListOf<ListingChanges>()
+    val updatedIds = mutableListOf<String>()
+
+    // The ids listing(id) was asked for.
+    val loadedIds = mutableListOf<String>()
     var actionsFail = false
     var actionGate: CompletableDeferred<Unit>? = null
 
@@ -31,7 +37,10 @@ class FakeListingRepository : ListingRepository {
 
     override fun myListings(): Flow<List<Listing>> = mine.answers()
 
-    override fun listing(id: String): Flow<FullListing?> = one.answers()
+    override fun listing(id: String): Flow<FullListing?> {
+        loadedIds += id
+        return one.answers()
+    }
 
     override suspend fun delete(id: String) {
         deleted += id
@@ -46,6 +55,24 @@ class FakeListingRepository : ListingRepository {
         one.value = Result.success(full.copy(listing = full.listing.copy(sold = true)))
     }
 
+    override suspend fun update(id: String, changes: ListingChanges) {
+        updated += changes
+        updatedIds += id
+        finishAction(actionGate, actionsFail)
+        val full = one.value?.getOrNull() ?: return
+        one.value = Result.success(
+            full.copy(
+                listing = full.listing.copy(
+                    condition = changes.condition,
+                    priceCents = changes.priceCents,
+                    openToTrade = changes.openToTrade
+                ),
+                description = changes.description,
+                contactDetails = changes.contactDetails
+            )
+        )
+    }
+
     fun emit(listings: List<Listing>) {
         result.value = Result.success(listings)
     }
@@ -54,8 +81,10 @@ class FakeListingRepository : ListingRepository {
         result.value = Result.failure(IOException("fake failure"))
     }
 
+    // The Feed and My listings both wait again.
     fun stopAnswering() {
         result.value = null
+        mine.value = null
     }
 
     fun emitMine(listings: List<Listing>) {
@@ -64,10 +93,6 @@ class FakeListingRepository : ListingRepository {
 
     fun failMine() {
         mine.value = Result.failure(IOException("fake failure"))
-    }
-
-    fun stopAnsweringMine() {
-        mine.value = null
     }
 }
 

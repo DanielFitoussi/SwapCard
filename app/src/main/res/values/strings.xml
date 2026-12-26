@@ -38,10 +38,10 @@
     <!-- Profile (docs/ux/EXPERIENCE.md, SCR9) -->
     <string name="profile_picture_description">Your profile picture</string>
     <string name="profile_name_label">Name</string>
-    <string name="profile_save">Save</string>
+    <string name="action_save">Save</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_loading">Loading profile…</string>
-    <string name="profile_saving">Saving…</string>
+    <string name="action_saving">Saving…</string>
     <string name="profile_load_error">Could not load your profile.</string>
     <string name="profile_empty_name">The name cannot be empty. Your old name is kept.</string>
     <string name="profile_save_failed">Could not save. Your old picture and name are kept.</string>
@@ -70,6 +70,22 @@
     <string name="listing_delete_failed">No network. The listing was not deleted.</string>
     <string name="listing_sold_failed">No network. The listing was not marked as sold.</string>
 
+    <!-- Edit listing (docs/ux/EXPERIENCE.md, SCR8) -->
+    <string name="action_close">Close</string>
+    <string name="edit_fixed_card">%1$s · %2$s · %3$s</string>
+    <string name="edit_fixed_card_note">The card and version cannot be changed.</string>
+    <string name="edit_condition_label">Condition</string>
+    <string name="edit_price_label">Price (USD)</string>
+    <string name="edit_description_label">Description</string>
+    <string name="edit_contact_label">Contact details</string>
+    <string name="edit_incomplete">Some fields are empty. Fill in every field to save. The old listing stays.</string>
+    <string name="edit_invalid_price">Enter a price above zero. The old listing stays.</string>
+    <string name="edit_offline">No network. Nothing was saved. Buyers still see the old listing.</string>
+    <string name="edit_save_failed">Could not save. The old listing stays.</string>
+    <string name="edit_sold_title">This listing is sold</string>
+    <string name="edit_sold_text">A sold listing cannot be edited.</string>
+    <string name="listing_back_to_my_listings">Back to my listings</string>
+
     <!-- Listing row -->
     <string name="listing_set_and_version">%1$s · %2$s</string>
     <string name="listing_condition_and_price">%1$s · %2$s</string>
@@ -85,7 +101,6 @@
     <string name="condition_damaged">Damaged</string>
 
     <!-- Temporary placeholder content, removed step by step (docs/plans/T3-navigation-shell.md) -->
-    <string name="placeholder_listing_id">Listing id: %1$s</string>
     <string name="temporary_log_in">Temporary: log in</string>
     <string name="temporary_create_account">Temporary: create account</string>
     <string name="temporary_open_listing">Temporary: open listing</string>

@@ -32,7 +32,7 @@ These four rules hold on every screen. Each screen section adds only what is spe
 | SCR5 | Create listing | M4, M5, M3, S2, T5.1 | UC2 | FAB on SCR3 |
 | SCR6 | Pick card and version | M2, M3, C9, T4.1 | UC2 | Choose card on SCR5 |
 | SCR7 | My listings | C5, C7, S1, C9, C11, T4.1, T5.2, T5.3 | UC2, UC4, UC6 | My listings in the nav bar; after publishing on SCR5 |
-| SCR8 | Edit listing | C6, S2 | UC4 | Edit on SCR4 or SCR7 (owner, active listing) |
+| SCR8 | Edit listing | C6, S2, C9 | UC4 | Edit on SCR4 or SCR7 (owner, active listing) |
 | SCR9 | Profile | C8, C4, C9, T4.1 | UC1 | Profile in the nav bar |
 
 Navigation: a bottom NavigationBar with Listings (SCR3), My listings (SCR7) and Profile (SCR9) shows on those three screens. SCR1 and SCR2 form the logged-out part and have no bar. SCR4, SCR5, SCR6 and SCR8 are full-screen with a back or close arrow; a FAB on SCR3 opens SCR5. Back returns to the previous screen; after log out, back never returns to a listing (C4.2). Delete is an AlertDialog on SCR4 and SCR7.
@@ -187,8 +187,8 @@ Precondition: signed in, online
 
 Main flow
 1. User taps My listings in the nav bar on SCR3; now SCR7 in state Loading, then Content (C5.1).
-2. User taps Edit on an active listing on SCR7; now SCR8 in state Content.
-3. User changes the text, photo or Open to trade and taps Save on SCR8; SCR8 shows Saving, then SCR7 Content with the changes (C6.1, S2.2).
+2. User taps Edit on an active listing on SCR7; now SCR8 in state Loading, then Content (C9.1).
+3. User changes the text, photo or Open to trade and taps Save on SCR8; SCR8 shows Saving, then the screen that opened it, here SCR7 Content, with the changes (C6.1, S2.2).
 4. User taps Delete on a listing on SCR7; now SCR7 in state Confirm delete.
 5. User taps Delete in the dialog; now SCR7 in state Content without that listing (C7.1).
 6. User taps Listings in the nav bar on SCR7; now SCR3 in state Content, where the deleted listing no longer shows.
@@ -524,7 +524,7 @@ Accessibility notes
 - Status is shown as text, never by colour alone. Sold uses surfaceContainerHighest with onSurfaceVariant; Active and Open to trade use tertiaryContainer.
 
 ### SCR8. Edit listing
-Serves: C6, S2
+Serves: C6, S2, C9
 Use cases: UC4
 Purpose: Change the photo, text, price, condition and open-to-trade mark of one's own listing.
 
@@ -537,14 +537,15 @@ Components
 - Switch: Open to trade.
 - Button: Save.
 - Card: Inline messages with the errorContainer role.
-- CircularProgressIndicator: Save wait.
+- CircularProgressIndicator: Listing load and save wait.
 
 States
 | State | When it appears | UI text | Component | Leaves by |
 |---|---|---|---|---|
-| Content | The form is filled with the current listing. | Fixed card: "Charizard · Base Set · Holo"<br>Fixed card note: "The card and version cannot be changed."<br>Button: "Change photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Save" | OutlinedTextField, Switch, Button | Save returns to SCR7. |
-| Saving | After tapping Save. | Loading text: "Saving…" | CircularProgressIndicator | Success goes to SCR7; failure goes to an error state. |
-| Loading | Cannot occur | cannot occur: the form is filled from the listing already shown | cannot occur | none |
+| Content | The form is filled with the current listing. | Fixed card: "Charizard · Base Set · Holo"<br>Fixed card note: "The card and version cannot be changed."<br>Button: "Change photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Save" | OutlinedTextField, Switch, Button | Save returns to the screen that opened SCR8 (SCR4 or SCR7). |
+| Saving | After tapping Save. | Loading text: "Saving…" | CircularProgressIndicator | Success goes to the screen that opened SCR8; failure goes to an error state. |
+| Loading | The listing is being loaded: the screen gets only its id (C9.1). | Loading text: "Loading listing…" | CircularProgressIndicator | The listing arrives (Content) or loading fails (Load error). |
+| Load error | Loading the listing failed (C9.2). | Message: "Could not load this listing."<br>Button: "Retry" | Card (errorContainer), Button | Retry loads again. |
 | Empty | Cannot occur | cannot occur: a form is not a list | cannot occur | none |
 | Incomplete | A field is empty (C6.3). | Message: "Some fields are empty. Fill in every field to save. The old listing stays."<br>Fixed card: "Charizard · Base Set · Holo"<br>Fixed card note: "The card and version cannot be changed."<br>Button: "Change photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Save" | Card (errorContainer), form | The user fills the field. |
 | Invalid price | The price is not above zero. | Message: "Enter a price above zero. The old listing stays."<br>Fixed card: "Charizard · Base Set · Holo"<br>Fixed card note: "The card and version cannot be changed."<br>Button: "Change photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Save" | Card (errorContainer), OutlinedTextField | The user corrects the price. |
@@ -557,6 +558,7 @@ States
 Accessibility notes
 - Changing the photo uses the system photo picker, so no permission is requested (L3).
 - The read-only card line is plain text, not a disabled field, so it stays readable at 4.5:1.
+- The close arrow has the content description "Close".
 
 ### SCR9. Profile
 Serves: C8, C4, C9, T4.1
@@ -603,7 +605,7 @@ Accessibility notes
 | C6 | Must | SCR8 | UC4 |
 | C7 | Must | SCR4, SCR7 | UC4 |
 | C8 | Must | SCR4, SCR9 | UC1, UC3 |
-| C9 | Must | SCR3, SCR4, SCR6, SCR7, SCR9 | UC1, UC2, UC3, UC4 |
+| C9 | Must | SCR3, SCR4, SCR6, SCR7, SCR8, SCR9 | UC1, UC2, UC3, UC4 |
 | C10 | Must | SCR3 | UC3 |
 | C11 | Must | SCR3, SCR7 | UC3, UC4 |
 | M1 | Must | SCR1 | UC1 |
@@ -643,7 +645,7 @@ Accessibility notes
 | SCR5 | M4, M5, M3, S2, T5.1 |
 | SCR6 | M2, M3, C9, T4.1 |
 | SCR7 | C5, C7, S1, C9, C11, T4.1, T5.2, T5.3 |
-| SCR8 | C6, S2 |
+| SCR8 | C6, S2, C9 |
 | SCR9 | C8, C4, C9, T4.1 |
 
 Must requirements with a UI and no screen: none.

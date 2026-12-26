@@ -19,7 +19,8 @@ class MainActivity : ComponentActivity() {
                     newFeedViewModel = { graph.feedViewModel },
                     newMyListingsViewModel = { graph.myListingsViewModel },
                     newProfileViewModel = { graph.profileViewModel },
-                    newListingDetailsViewModel = { id -> graph.listingDetailsViewModelFactory.create(id) }
+                    newListingDetailsViewModel = { id -> graph.listingDetailsViewModelFactory.create(id) },
+                    newEditListingViewModel = { id, saved -> graph.editListingViewModelFactory.create(id, saved) }
                 )
             }
         }

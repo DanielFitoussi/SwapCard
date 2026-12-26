@@ -1,10 +1,7 @@
 package com.danielfitoussi.swapcard.profile
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,7 +16,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.danielfitoussi.swapcard.R
 import com.danielfitoussi.swapcard.ui.MessageCard
-import com.danielfitoussi.swapcard.ui.theme.spacing
 
 // DESIGN.md gives pictures a shape and a colour, but no size.
 private val PictureSize = 96.dp
@@ -38,22 +34,6 @@ internal fun ProfilePicture(modifier: Modifier = Modifier) {
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {}
-}
-
-// A message above the form, which stays usable.
-@Composable
-internal fun InlineError(text: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(MaterialTheme.spacing.m)
-        )
-    }
 }
 
 @Composable
