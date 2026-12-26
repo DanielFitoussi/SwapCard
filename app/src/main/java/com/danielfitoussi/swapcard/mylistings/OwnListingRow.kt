@@ -1,15 +1,16 @@
 package com.danielfitoussi.swapcard.mylistings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.listingtext.label
 import com.danielfitoussi.swapcard.ui.PreviewSurface
+import com.danielfitoussi.swapcard.ui.StatusTag
 import com.danielfitoussi.swapcard.ui.formatUsd
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 import com.danielfitoussi.swapcard.ui.theme.spacing
@@ -51,7 +53,10 @@ fun OwnListingRow(listing: Listing, onOpen: () -> Unit, onEdit: () -> Unit, modi
                     .minimumInteractiveComponentSize()
             )
             ListingValues(listing)
-            StatusTag(sold = listing.sold)
+            StatusTag(
+                text = stringResource(if (listing.sold) R.string.listing_sold else R.string.my_listings_active),
+                muted = listing.sold
+            )
             if (!listing.sold) {
                 EditButton(cardName = listing.cardName, onClick = onEdit)
             }
@@ -77,29 +82,13 @@ private fun ListingValues(listing: Listing) {
 }
 
 @Composable
-private fun StatusTag(sold: Boolean) {
-    val status = stringResource(if (sold) R.string.my_listings_sold else R.string.my_listings_active)
-    val scheme = MaterialTheme.colorScheme
-    // A tag, not an action: it is not clickable.
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (sold) scheme.surfaceContainerHighest else scheme.tertiaryContainer,
-        contentColor = if (sold) scheme.onSurfaceVariant else scheme.onTertiaryContainer
-    ) {
-        Text(
-            text = status,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.s, vertical = MaterialTheme.spacing.xs)
-        )
-    }
-}
-
-@Composable
 private fun EditButton(cardName: String, onClick: () -> Unit) {
     val description = stringResource(R.string.my_listings_edit_description, cardName)
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = description }
+        modifier = Modifier.semantics { contentDescription = description },
+        // DESIGN.md gives outlined buttons outline; the Material default is outlineVariant.
+        border = BorderStroke(ButtonDefaults.outlinedButtonBorder().width, MaterialTheme.colorScheme.outline)
     ) {
         Text(text = stringResource(R.string.action_edit))
     }

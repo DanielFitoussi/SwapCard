@@ -2,9 +2,12 @@ package com.danielfitoussi.swapcard.di
 
 import com.danielfitoussi.swapcard.data.InMemoryListingRepository
 import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
+import com.danielfitoussi.swapcard.data.InMemorySessionRepository
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import com.danielfitoussi.swapcard.domain.ProfileRepository
+import com.danielfitoussi.swapcard.domain.SessionRepository
 import com.danielfitoussi.swapcard.feed.FeedViewModel
+import com.danielfitoussi.swapcard.listingdetails.ListingDetailsViewModel
 import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
 import com.danielfitoussi.swapcard.profile.ProfileViewModel
 import dev.zacsweers.metro.AppScope
@@ -18,6 +21,13 @@ interface AppGraph {
     val feedViewModel: FeedViewModel
     val myListingsViewModel: MyListingsViewModel
     val profileViewModel: ProfileViewModel
+
+    // The details ViewModel also needs the id from its navigation key.
+    val listingDetailsViewModelFactory: ListingDetailsViewModel.Factory
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSessionRepository(): SessionRepository = InMemorySessionRepository()
 
     @Provides
     @SingleIn(AppScope::class)

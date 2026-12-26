@@ -2,16 +2,48 @@ package com.danielfitoussi.swapcard.data
 
 import com.danielfitoussi.swapcard.domain.CardCondition
 import com.danielfitoussi.swapcard.domain.CardVersion
+import com.danielfitoussi.swapcard.domain.FullListing
 import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.time.Instant
 
-// Sample listings until Room arrives in stage 4.
+// Sample listings until Room arrives in stage 4. Changes last only as long as the app process.
 class InMemoryListingRepository : ListingRepository {
-    private val samples = listOf(
-        Listing(
+    private val all = MutableStateFlow(
+        (otherSamples + mySamples).sortedByDescending { it.listing.createdAt }
+    )
+
+    // Other users' listings; a sold one is not among them (S1.2).
+    override fun listings(): Flow<List<Listing>> = all.map { stored ->
+        stored.filter { it.sellerId != SAMPLE_USER_ID && !it.listing.sold }.map { it.listing }
+    }
+
+    override fun myListings(): Flow<List<Listing>> = all.map { stored ->
+        stored.filter { it.sellerId == SAMPLE_USER_ID }.map { it.listing }
+    }
+
+    override fun listing(id: String): Flow<FullListing?> = all.map { stored ->
+        stored.firstOrNull { it.listing.id == id }
+    }
+
+    override suspend fun delete(id: String) {
+        all.update { stored -> stored.filterNot { it.listing.id == id } }
+    }
+
+    override suspend fun markAsSold(id: String) {
+        all.update { stored ->
+            stored.map { if (it.listing.id == id) it.copy(listing = it.listing.copy(sold = true)) else it }
+        }
+    }
+}
+
+private val otherSamples = listOf(
+    FullListing(
+        listing = Listing(
             id = "sample-pikachu",
             cardName = "Pikachu",
             setName = "Base Set",
@@ -21,7 +53,13 @@ class InMemoryListingRepository : ListingRepository {
             openToTrade = false,
             createdAt = Instant.parse("2026-12-20T10:00:00Z")
         ),
-        Listing(
+        sellerId = "sample-dana",
+        sellerName = "Dana Levi",
+        description = "Some wear on the corners.",
+        contactDetails = "Discord dana"
+    ),
+    FullListing(
+        listing = Listing(
             id = "sample-charizard",
             cardName = "Charizard",
             setName = "Base Set",
@@ -31,7 +69,13 @@ class InMemoryListingRepository : ListingRepository {
             openToTrade = true,
             createdAt = Instant.parse("2026-12-24T10:00:00Z")
         ),
-        Listing(
+        sellerId = "sample-noa",
+        sellerName = "Noa Cohen",
+        description = "Light edge wear, no creases.",
+        contactDetails = "Discord noa"
+    ),
+    FullListing(
+        listing = Listing(
             id = "sample-eevee",
             cardName = "Eevee",
             setName = "Jungle",
@@ -40,12 +84,18 @@ class InMemoryListingRepository : ListingRepository {
             priceCents = 275,
             openToTrade = false,
             createdAt = Instant.parse("2026-12-18T10:00:00Z")
-        )
-    ).sortedByDescending { it.createdAt }
+        ),
+        sellerId = "sample-dana",
+        sellerName = "Dana Levi",
+        description = "A crease on the back.",
+        contactDetails = "Discord dana"
+    )
+)
 
-    // Stands for the signed-in user's listings until there is sign-in.
-    private val mySamples = listOf(
-        Listing(
+// The signed-in user's listings.
+private val mySamples = listOf(
+    FullListing(
+        listing = Listing(
             id = "sample-my-blastoise",
             cardName = "Blastoise",
             setName = "Base Set",
@@ -55,7 +105,13 @@ class InMemoryListingRepository : ListingRepository {
             openToTrade = false,
             createdAt = Instant.parse("2026-12-22T10:00:00Z")
         ),
-        Listing(
+        sellerId = SAMPLE_USER_ID,
+        sellerName = "Alex Rivera",
+        description = "Kept in a sleeve since it was pulled.",
+        contactDetails = "Discord alexr"
+    ),
+    FullListing(
+        listing = Listing(
             id = "sample-my-snorlax",
             cardName = "Snorlax",
             setName = "Jungle",
@@ -65,10 +121,10 @@ class InMemoryListingRepository : ListingRepository {
             openToTrade = false,
             createdAt = Instant.parse("2026-12-15T10:00:00Z"),
             sold = true
-        )
-    ).sortedByDescending { it.createdAt }
-
-    override fun listings(): Flow<List<Listing>> = flowOf(samples)
-
-    override fun myListings(): Flow<List<Listing>> = flowOf(mySamples)
-}
+        ),
+        sellerId = SAMPLE_USER_ID,
+        sellerName = "Alex Rivera",
+        description = "Small scratch on the front.",
+        contactDetails = "Discord alexr"
+    )
+)

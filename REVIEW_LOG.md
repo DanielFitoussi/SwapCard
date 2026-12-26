@@ -323,3 +323,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the reviewer agent, noted as not covered by a rule.
 - Fix: the cell says ViewModels only.
 - Rule: a new import rule is checked against every file kind its architecture.md row covers.
+
+## 47 · A test that could not see the flash it guarded against (step 3.4)
+- Generated: a test that asserted a deleted listing never flashed Unavailable, against a fake that emptied the listing and returned in one step.
+- Why wrong: the in-between state was conflated away, so the test stayed green with the protection removed.
+- Found by: the agent, when it broke the logic on purpose (TC3).
+- Fix: the test holds the delete, empties the listing and checks what the screen shows meanwhile.
+- Rule: to test an in-between state, hold the action there.
+
+## 48 · A long line and a third return (step 3.4)
+- Generated: a Listing details screen with one line over the length limit and a `confirm` function with three returns.
+- Why wrong: detekt's MaxLineLength and ReturnCount reject both, so CI would fail.
+- Found by: detekt, in the first check run of the screen.
+- Fix: the line is wrapped, and the three checks are one condition with one return.
+- Rule: run detekt before calling a slice done.
+
+## 49 · ViewModel tests that failed only through the use cases (step 3.4)
+- Generated: ViewModel tests of which six were seen failing only with a use case broken, and a hand-off that counted them as checked (TC3).
+- Why wrong: it did not show that they fail when the ViewModel's own logic breaks, and three such breaks (Retry's loading state, a refusal, the allowed actions check) had no test at all.
+- Found by: the agent noted the first part in the hand-off; the reviewer agent found the three untested breaks.
+- Fix: each of the six was seen failing on a break in the ViewModel, and four tests were added for the three breaks and seen failing too.
+- Rule: a ViewModel test counts for TC3 only when a break in the ViewModel makes it fail.

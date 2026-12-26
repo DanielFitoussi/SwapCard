@@ -18,7 +18,8 @@ class MainActivity : ComponentActivity() {
                 SwapCardApp(
                     newFeedViewModel = { graph.feedViewModel },
                     newMyListingsViewModel = { graph.myListingsViewModel },
-                    newProfileViewModel = { graph.profileViewModel }
+                    newProfileViewModel = { graph.profileViewModel },
+                    newListingDetailsViewModel = { id -> graph.listingDetailsViewModelFactory.create(id) }
                 )
             }
         }

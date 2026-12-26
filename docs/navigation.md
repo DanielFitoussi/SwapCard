@@ -132,7 +132,7 @@ Status: SPEC.md open question 1 is answered: Navigation 3 (library 1.2.x). This 
 - Create-listing draft: SCR5 and SCR6 do not share a ViewModel (section 1). SCR5's ViewModel clears the draft in `onCleared()`, which runs when SCR5 is popped. After process death it restores the draft from its `SavedStateHandle` (section 1).
 - Published message: the listings repository holds "just published" as state. The MyListings ViewModel puts it in its UiState, SCR7 shows the Published snackbar and sends an event that it was shown. No `SharedFlow`, `Channel`, navigation argument or result is involved.
 - Session end: the state holder clears every stack and shows Login in state Session ended (section 2).
-- Dependency injection: Metro passes the key to the entry's ViewModel with assisted injection (`assistedMetroViewModel`, nav3-recipes Metro recipe). Check it against the course before building.
+- Dependency injection: an entry's ViewModel that needs the key's id uses Metro assisted injection (`@Assisted`, `@AssistedFactory`). The entry creates it with `viewModel { }` from the factory, so no extra dependency is needed.
 - Dialogs are state in the screen's UiState, not entries.
 - Same key on two stacks: a tab returns to its root when the user leaves it (section 2), so the same `ListingDetails` key is never on two stacks at once. Keep it that way.
 - Dependencies: `navigation3-runtime`, `navigation3-ui`, `lifecycle-viewmodel-navigation3`, the kotlinx-serialization plugin, and `compileSdk` 36 or higher. Versions only in `gradle/libs.versions.toml`.
