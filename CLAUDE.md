@@ -26,6 +26,9 @@ MVVM and UDF. UI → `domain/` ← `data/`, wired by Metro (decisions [0003](doc
 - Lint: `.\gradlew.bat lint`
 - detekt: `.\gradlew.bat detekt detektMain detektTest` (rules: detekt defaults plus config/detekt/detekt.yml; the last two add type resolution).
 
+## Reading and searching
+To read or search files, use Read, Grep and Glob, not Bash (cat, grep, find, ls). Bash is for the build, test and git commands.
+
 ## Never
 - Use Navigation Compose.
 - Put a version anywhere except `gradle/libs.versions.toml`.

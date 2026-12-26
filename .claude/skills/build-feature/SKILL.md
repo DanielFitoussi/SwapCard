@@ -53,13 +53,17 @@ Ask the user to review it and wait. If the plan asks the user questions, an appr
 
 Build only on a feature branch, as llms.txt point 9 requires. If git branch --show-current prints main, stop and ask the user to create one; do not create or switch branches yourself.
 
-For each slice: write the code and its tests together, then run `.\gradlew.bat test` and `.\gradlew.bat assembleDebug`, and fix what breaks before the next slice. Read the screen's state table in `docs/ux/EXPERIENCE.md` and use its text exactly.
+For each slice: write the code and its tests together, then run `.\gradlew.bat test`, `.\gradlew.bat assembleDebug` and `.\gradlew.bat detekt detektMain detektTest`, and fix what breaks before the next slice (REVIEW_LOG 37, 48). Read the screen's state table in `docs/ux/EXPERIENCE.md` and use its text exactly.
 
 For a slice that adds or replaces a screen, follow the `new-screen` skill; its steps 2 to 7 go in the step 3 plan.
 
 Stay inside the plan. If a file not in the plan is needed, add it to the plan and list it in the hand-off. A file in a different folder or under a different name than the plan is a plan change too: list it in the hand-off. If a new dependency is needed, it is a plan change: stop and ask.
 
 Once the logic is in, meet TC3 in `docs/standards.md`: break the logic, run the tests, see them fail, restore it, run again. Any test you did not see fail goes under "Not run".
+
+To test an in-between state (a dialog while an action runs, a listing while its delete finishes), hold the action there with a gate in the fake, then check what is shown (REVIEW_LOG 47).
+
+A ViewModel test counts for TC3 only when a break in the ViewModel itself makes it fail; a break in a use case is not enough (REVIEW_LOG 49).
 
 A file that exists only on the user's machine and is kept out of git (for example `google-services.json`) is a blocker to report. Never create or fake it.
 
