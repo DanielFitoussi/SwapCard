@@ -4,7 +4,7 @@
 A seller may leave the app to copy something, and Android may kill it. The create-listing draft is in memory only.
 
 ## Decision
-The Create listing ViewModel keeps the typed text, condition, switch, photo reference and the chosen card's id and version in `SavedStateHandle`, and restores the draft from them. The Edit listing ViewModel follows the same rule for its typed fields.
+The Create listing ViewModel keeps the typed text, condition, switch, photo reference and the chosen card's id and version in `SavedStateHandle`, and restores the draft from them. The Edit listing ViewModel follows the same rule for its typed fields. Pick card (SCR6) follows it too, for the typed text, the card id and the version.
 
 ## Price
 - Restore code and tests.

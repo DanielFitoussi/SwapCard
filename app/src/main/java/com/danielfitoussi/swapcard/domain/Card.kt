@@ -1,0 +1,19 @@
+package com.danielfitoussi.swapcard.domain
+
+// An official English card from the card source.
+data class Card(val id: String, val name: String, val setName: String)
+
+// The printings the card source lists for one card. No other version is offered (M3.1).
+data class CardVariants(val normal: Boolean, val holo: Boolean, val reverse: Boolean) {
+    val versions: List<CardVersion>
+        get() = CardVersion.entries.filter(::lists)
+
+    private fun lists(version: CardVersion) = when (version) {
+        CardVersion.Normal -> normal
+        CardVersion.Holo -> holo
+        CardVersion.Reverse -> reverse
+    }
+}
+
+// What a seller picked for a new listing.
+data class ChosenCard(val card: Card, val version: CardVersion)

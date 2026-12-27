@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-26). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline) and the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose); the other screens are placeholders. The rest here is still planned.
+Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source); the other screens are placeholders. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -28,6 +28,7 @@ Room entities and Firestore documents stay in `data/` and are mapped to `domain/
 | Photos | Cloudinary; Firestore holds the URL | to be decided after lecture 8 | Coil loads them |
 | Account and session | Firebase Auth | Firebase Auth | the session repository |
 | Card search and market price | TCGdex | not stored | the card repository |
+| Card chosen for a new listing | not stored | in memory | the chosen card store |
 
 Firestore offline persistence is off. A listing carries its card's name, set, version and image URL, so showing its text needs no TCGdex call.
 
@@ -66,7 +67,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details and Edit listing boxes exist: the five screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository and the use cases for saving a profile and for viewing, editing, deleting and marking a listing as sold, with in-memory repositories standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details, Edit listing and Pick card boxes exist: the six screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
 
 ```mermaid
 flowchart LR
@@ -108,6 +109,7 @@ flowchart LR
     IProfile[ProfileRepository]
     ISession[SessionRepository]
     ICard[CardRepository]
+    IChosen[ChosenCardStore]
   end
 
   subgraph R["data: implementations (planned)"]
@@ -115,6 +117,7 @@ flowchart LR
     RProfile[ProfileRepositoryImpl]
     RSession[SessionRepositoryImpl]
     RCard[CardRepositoryImpl]
+    RChosen[InMemoryChosenCardStore]
   end
 
   subgraph D["Data sources (planned)"]
@@ -147,7 +150,8 @@ flowchart LR
   VCreate --> IListing
   VCreate --> UPublish
   VPick --> ICard
-  VPick --> IListing
+  VPick --> IChosen
+  VCreate --> IChosen
   VMine --> IListing
   VMine --> UDelete
   VMine --> USold
@@ -174,6 +178,7 @@ flowchart LR
   RProfile -.-> IProfile
   RSession -.-> ISession
   RCard -.-> ICard
+  RChosen -.-> IChosen
 
   RListing --> Room
   RListing --> Firestore

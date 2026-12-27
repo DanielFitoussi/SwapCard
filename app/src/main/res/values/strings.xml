@@ -86,6 +86,17 @@
     <string name="edit_sold_text">A sold listing cannot be edited.</string>
     <string name="listing_back_to_my_listings">Back to my listings</string>
 
+    <!-- Pick card and version (docs/ux/EXPERIENCE.md, SCR6) -->
+    <string name="pick_card_search_hint">Search English card name</string>
+    <string name="pick_card_prompt">Type a card name to search.</string>
+    <string name="pick_card_searching">Searching cards…</string>
+    <string name="pick_card_no_match">No card matches your search. You can only pick a card from the card source.</string>
+    <string name="pick_card_unreachable">Could not reach the card source.</string>
+    <string name="pick_card_offline">No network. Connect to search for cards.</string>
+    <string name="pick_card_version_heading">Version</string>
+    <string name="pick_card_loading_versions">Loading versions…</string>
+    <string name="pick_card_use">Use this card</string>
+
     <!-- Listing row -->
     <string name="listing_set_and_version">%1$s · %2$s</string>
     <string name="listing_condition_and_price">%1$s · %2$s</string>
@@ -106,5 +117,4 @@
     <string name="temporary_open_listing">Temporary: open listing</string>
     <string name="temporary_choose_card">Temporary: choose card</string>
     <string name="temporary_publish">Temporary: publish</string>
-    <string name="temporary_use_this_card">Temporary: use this card</string>
 </resources>

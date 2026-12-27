@@ -26,18 +26,28 @@ fun MessageCard(
     content: @Composable () -> Unit
 ) {
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
-        Card(
-            colors = colors,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MaterialTheme.spacing.l)
+        MessageCardBody(colors = colors, content = content)
+    }
+}
+
+// The card without its own scrolling, for a place that already scrolls.
+@Composable
+fun MessageCardBody(
+    modifier: Modifier = Modifier,
+    colors: CardColors = CardDefaults.cardColors(),
+    content: @Composable () -> Unit
+) {
+    Card(
+        colors = colors,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(MaterialTheme.spacing.l)
+    ) {
+        Column(
+            modifier = Modifier.padding(MaterialTheme.spacing.l),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s)
         ) {
-            Column(
-                modifier = Modifier.padding(MaterialTheme.spacing.l),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s)
-            ) {
-                content()
-            }
+            content()
         }
     }
 }

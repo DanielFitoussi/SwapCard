@@ -1,0 +1,19 @@
+package com.danielfitoussi.swapcard.navigation
+
+import androidx.lifecycle.SavedStateHandle
+import com.danielfitoussi.swapcard.editlisting.EditListingViewModel
+import com.danielfitoussi.swapcard.feed.FeedViewModel
+import com.danielfitoussi.swapcard.listingdetails.ListingDetailsViewModel
+import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
+import com.danielfitoussi.swapcard.pickcard.PickCardViewModel
+import com.danielfitoussi.swapcard.profile.ProfileViewModel
+
+// How each entry makes its ViewModel. MainActivity fills these in from the graph.
+data class ViewModelFactories(
+    val newFeedViewModel: () -> FeedViewModel,
+    val newMyListingsViewModel: () -> MyListingsViewModel,
+    val newProfileViewModel: () -> ProfileViewModel,
+    val newListingDetailsViewModel: (String) -> ListingDetailsViewModel,
+    val newEditListingViewModel: (String, SavedStateHandle) -> EditListingViewModel,
+    val newPickCardViewModel: (SavedStateHandle) -> PickCardViewModel
+)
