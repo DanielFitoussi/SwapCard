@@ -1,13 +1,7 @@
 package com.danielfitoussi.swapcard.listingform
 
 import com.danielfitoussi.swapcard.domain.ListingField
+import com.danielfitoussi.swapcard.ui.Notice
 
-// A message that belongs to one field: it shows directly above it, and the field takes focus.
-// isHandled and onHandled make that happen once per errorId, not again after a rotation.
-class FieldNotice(
-    val field: ListingField,
-    val message: String,
-    val errorId: Int,
-    val isHandled: Boolean,
-    val onHandled: () -> Unit
-)
+// The message of one field of the listing form.
+class FieldNotice(val field: ListingField, val notice: Notice)

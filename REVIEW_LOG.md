@@ -442,3 +442,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the reviewer agent, from the code; not seen on a device.
 - Fix: the field is brought into view only when the height grows; no unit test covers it.
 - Rule: an effect that follows a value says which direction of change it reacts to.
+
+## 64 · A name saved after the screen that saves it is left (step 3.4)
+- Generated: a sign-up plan in which the account is created first, which changes userId, and the name is saved afterwards with ProfileRepository.saveName.
+- Why wrong: the root leaves Sign up as soon as userId changes, so its ViewModel is cleared and a save still running is cancelled with it. In memory this may not show; with Firebase the name would be lost.
+- Found by: the user, reading the plan.
+- Fix: the plan has one repository call, signUp(name, email, password), which raises userId last, after the name is stored.
+- Rule: work that must finish is done before the state that closes its screen changes.
+
+## 65 · A restore that can no longer be seen, not named as a gap (step 3.4)
+- Generated: a plan that logs the user out after process death and says nothing about the restore of SCR5, SCR6 and SCR8.
+- Why wrong: until step 5.1 the log out hides the restored input, so SL7 cannot be checked on a phone, and nobody was told.
+- Found by: the user, reading the plan.
+- Fix: the plan names the gap with "check the restore again" for step 5.1, and PR 2 writes it in docs/architecture.md. The saved-state code and its tests stay.
+- Rule: a change to what happens after process death names every restore it affects.
+
+## 66 · A change said to reach a screen it does not reach (step 3.4)
+- Generated: a plan that keyed the error card by errorId and said it would also announce again on SCR8, with the change in the PR that must change no behaviour.
+- Why wrong: SCR8 shows its messages with InlineError, not through NoticedField, so reaching it would have meant changing SCR8, and the key is a change of behaviour.
+- Found by: the user, reading the plan.
+- Fix: the keyed card is in PR 2, in NoticedField and the two new screens only; SCR8 is not touched.
+- Rule: before saying a change to shared code reaches a screen, search for that screen's use of it.
