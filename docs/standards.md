@@ -71,7 +71,7 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 | SL4 | A side effect runs only in an effect API (`LaunchedEffect`, `DisposableEffect` ...) with the right key. | Recomposition would repeat it. | reviewer |
 | SL5 | A list whose size comes from data is lazy, with `key` and, for mixed rows, `contentType`. | Only visible rows are built, and each keeps its state. | reviewer |
 | SL6 | A list screen has Loading, Empty, Error and Content, with the texts from [ux/EXPERIENCE.md](ux/EXPERIENCE.md). | No blank screens. | reviewer |
-| SL7 | Input in the create and edit listing forms, and on Pick card (SCR6) the typed text, the tapped card's id and the chosen version, that must survive process death is in `SavedStateHandle`. No images or lists in it. Search text and filters follow the same rule once [open question 1 in architecture.md](architecture.md#open-questions) is decided. | Android may kill the app in the background, and saved state is small (decision [0007](decisions/0007-forms-survive-process-death.md)). | reviewer |
+| SL7 | Input in the create and edit listing forms, and on Pick card (SCR6) the typed text, the tapped card's id and the chosen version, that must survive process death is in `SavedStateHandle`. No images or lists in it. Search text and filters follow the same rule once [open question 1 in architecture.md](architecture.md#open-questions) is decided. A password is never put in `SavedStateHandle` or other saved state. | Android may kill the app in the background, and saved state is small (decision [0007](decisions/0007-forms-survive-process-death.md)). | reviewer |
 
 ## Testing
 

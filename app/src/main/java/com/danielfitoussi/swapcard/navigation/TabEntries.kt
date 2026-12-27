@@ -45,14 +45,10 @@ private fun MyListingsEntry(newViewModel: () -> MyListingsViewModel, navigation:
 }
 
 @Composable
-private fun ProfileEntry(newViewModel: () -> ProfileViewModel, onLogOut: () -> Unit) {
+private fun ProfileEntry(newViewModel: () -> ProfileViewModel) {
     val profileViewModel = viewModel { newViewModel() }
     val uiState by profileViewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(
-        uiState = uiState,
-        onEvent = profileViewModel::onEvent,
-        onLogOut = onLogOut
-    )
+    ProfileScreen(uiState = uiState, onEvent = profileViewModel::onEvent)
 }
 
 internal fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator, factories: ViewModelFactories) {
@@ -74,6 +70,6 @@ internal fun EntryProviderScope<NavKey>.tabEntries(navigator: Navigator, factori
         )
     }
     entry<Profile> {
-        ProfileEntry(newViewModel = factories.newProfileViewModel, onLogOut = { navigator.showLoggedOut() })
+        ProfileEntry(newViewModel = factories.newProfileViewModel)
     }
 }

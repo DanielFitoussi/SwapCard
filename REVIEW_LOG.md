@@ -463,3 +463,59 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the user, reading the plan.
 - Fix: the keyed card is in PR 2, in NoticedField and the two new screens only; SCR8 is not touched.
 - Rule: before saying a change to shared code reaches a screen, search for that screen's use of it.
+
+## 67 · A deliberate break that was not undone (step 3.4)
+- Generated: an Edit meant to undo the TC3 break of follow() in Navigator.kt, whose old text did not match the file, so it did not apply.
+- Why wrong: the broken follow() stayed in place, so the app would neither have gone to the Feed after log in nor to Log in after log out.
+- Found by: the Edit's error, and cmp against the scratchpad copy, in the check run after the restores; two NavigatorTest tests failed too.
+- Fix: the file was read, the line was put back with Edit, then cmp showed all five files equal and the checks passed.
+- Rule: a restore is finished only when cmp says so for every file, and an undo's old text is copied from the file, not from memory.
+
+## 68 · MagicNumber not counted for the preview passwords (step 3.4)
+- Generated: previews that built their passwords with "x".repeat(8) in AccountFields.kt, LoginScreen.kt and SignUpScreen.kt.
+- Why wrong: detekt's MagicNumber rejects the literal in five places, so CI would fail; only the function and parameter limits had been counted.
+- Found by: detekt, in the check run of slice 2.
+- Fix: one PREVIEW_PASSWORD in AccountFields.kt, built from a named length.
+- Rule: a value the plan says how to build, in code outside the tests, is checked against MagicNumber too.
+
+## 69 · A test helper marked suspend without needing it (step 3.4)
+- Generated: a suspend helper, assertInvalid, in SignUpUseCaseTest.
+- Why wrong: it called nothing that suspends, and detekt's RedundantSuspendModifier rejects it, so CI would fail.
+- Found by: detektDebugUnitTest, in the check run of slice 1.
+- Fix: suspend is removed.
+- Rule: a helper is suspend only when its own body suspends.
+
+## 70 · The navigation bar outside the session check (step 3.4)
+- Generated: a root that guarded only NavDisplay with isLoggedIn == signedIn, under a comment saying that nothing is drawn until the two agree.
+- Why wrong: the bar looked only at the top key, so after process death on a tab root, and for a frame at log out, it could show with nobody signed in (navigation.md section 2).
+- Found by: the reviewer agent (R1), from the code; not seen on a device.
+- Fix: one value, agreesWithSession, is used by the bar and by NavDisplay, and the comment says so. No unit test covers it.
+- Rule: a check that hides the app's content is applied to every part of the frame, bars too.
+
+## 71 · Log in could be left while its call was running (step 3.4)
+- Generated: a Log in screen that kept "Create account" in the Logging in state, and a ViewModel that did not keep its log-in job.
+- Why wrong: EXPERIENCE.md's Logging in state has no such button. Login stays alive under Sign up, so with a slow call a late answer could replace the new user or write its message into the emptied form.
+- Found by: the reviewer agent (R2). The in-memory log in never suspends, so it could not be seen.
+- Fix: the button is hidden while isLoggingIn, and the job is cancelled when a user signs in, with the test extra_signedInElsewhere_oldLogInIsDropped.
+- Rule: a waiting state shows only what its row in EXPERIENCE.md lists, and a call of a ViewModel that outlives its screen is cancelled when its answer is no longer wanted.
+
+## 72 · A status line edited and left wrong (step 3.4)
+- Generated: a change to the status of docs/architecture.md that kept "a fixed user".
+- Why wrong: the listings now follow the session's user, so the status did not match the code.
+- Found by: the reviewer agent (R3).
+- Fix: it says the in-memory session's user.
+- Rule: a status line that is edited is read to its end against the code.
+
+## 73 · No test logged in to a new account (step 3.4)
+- Generated: session tests that signed up and logged out, then tried only a wrong password, an unknown email and the sample account.
+- Why wrong: if logIn refused every account made by Sign up, all tests stayed green (C2.1).
+- Found by: the reviewer agent, under "Not covered by a rule".
+- Fix: the test c2_1_newAccount_logsInWithItsPassword, seen failing.
+- Rule: a check that something is refused comes with one that the right input is accepted.
+
+## 74 · A cancelled call with no contract for when the user changes (step 3.4)
+- Generated: a LoginViewModel that cancels its log in when userId changes, while SessionRepository.logIn said nothing about when it changes, and a comment that a late answer cannot touch the session.
+- Why wrong: a Firebase logIn whose listener raises userId early would have its remaining work skipped, and a true result with no change would leave "Logging in…" forever. Cancelling the wait does not stop a sign-in already sent, so the comment promised too much.
+- Found by: the reviewer agent, in its second review, under "Not covered by a rule".
+- Fix: logIn states that userId changes last and that a true result always comes with that change, the comment speaks of the form only, and the plan lists both points and the sent sign-in for step 5.1.
+- Rule: a call that is cancelled on a state change states when its own work changes that state.

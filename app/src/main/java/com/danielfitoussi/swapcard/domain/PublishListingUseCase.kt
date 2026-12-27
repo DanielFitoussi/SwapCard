@@ -8,6 +8,9 @@ sealed interface PublishListingResult {
     data object NoCardOrVersion : PublishListingResult
     data object Incomplete : PublishListingResult
     data object InvalidPrice : PublishListingResult
+
+    // The session ended while the listing was being published.
+    data object SignedOut : PublishListingResult
 }
 
 @Inject
@@ -31,9 +34,16 @@ class PublishListingUseCase(
 
     // Asking for the card's versions is how the card source is reached.
     private suspend fun publish(card: ChosenCard, changes: ListingChanges): PublishListingResult {
-        if (card.version !in cards.variants(card.card.id).versions) return PublishListingResult.NoCardOrVersion
-        val sellerName = profiles.profile().first().name
-        listings.publish(NewListing(card, changes, session.currentUserId(), sellerName))
-        return PublishListingResult.Published
+        val versions = cards.variants(card.card.id).versions
+        val sellerId = session.currentUserId()
+        return when {
+            card.version !in versions -> PublishListingResult.NoCardOrVersion
+            sellerId == null -> PublishListingResult.SignedOut
+            else -> {
+                val sellerName = profiles.profile().first().name
+                listings.publish(NewListing(card, changes, sellerId, sellerName))
+                PublishListingResult.Published
+            }
+        }
     }
 }

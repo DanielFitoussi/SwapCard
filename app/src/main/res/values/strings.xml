@@ -127,8 +127,20 @@
     <string name="condition_heavily_played">Heavily Played</string>
     <string name="condition_damaged">Damaged</string>
 
-    <!-- Temporary placeholder content, removed step by step (docs/plans/T3-navigation-shell.md) -->
-    <string name="temporary_log_in">Temporary: log in</string>
-    <string name="temporary_create_account">Temporary: create account</string>
-    <string name="temporary_open_listing">Temporary: open listing</string>
+    <!-- Log in and Sign up (docs/ux/EXPERIENCE.md, SCR1 and SCR2) -->
+    <string name="account_email_label">Email</string>
+    <string name="account_password_label">Password</string>
+    <string name="action_show_password">Show password</string>
+    <string name="action_hide_password">Hide password</string>
+    <string name="login_button">Log in</string>
+    <string name="login_create_account">Create account</string>
+    <string name="login_logging_in">Logging in…</string>
+    <string name="login_wrong_details">Wrong email or password.</string>
+    <string name="login_empty_fields">Enter your email and your password.</string>
+    <string name="login_offline">No network. Connect to log in.</string>
+    <string name="sign_up_button">Sign up</string>
+    <string name="sign_up_creating">Creating your account…</string>
+    <string name="sign_up_invalid">Check your details. Enter a name, a valid email and a password of at least 6 characters.</string>
+    <string name="sign_up_email_used">This email is already used. Log in instead.</string>
+    <string name="sign_up_offline">No network. Connect to sign up.</string>
 </resources>

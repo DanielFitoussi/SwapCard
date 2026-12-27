@@ -7,17 +7,19 @@ import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingChanges
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import com.danielfitoussi.swapcard.domain.NewListing
+import com.danielfitoussi.swapcard.domain.SessionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.time.Instant
 import java.util.UUID
 
 // Sample listings until Room arrives in stage 4. Changes last only as long as the app process.
-class InMemoryListingRepository : ListingRepository {
+class InMemoryListingRepository(private val session: SessionRepository) : ListingRepository {
     // Newest first: sorted once here, and a new listing goes to the front.
     private val all = MutableStateFlow(
         (otherSamples + mySamples).sortedByDescending { it.listing.createdAt }
@@ -27,13 +29,17 @@ class InMemoryListingRepository : ListingRepository {
 
     override val justPublished: StateFlow<Boolean> = published.asStateFlow()
 
-    // Other users' listings; a sold one is not among them (S1.2).
-    override fun listings(): Flow<List<Listing>> = all.map { stored ->
-        stored.filter { it.sellerId != SAMPLE_USER_ID && !it.listing.sold }.map { it.listing }
+    // Other users' listings; a sold one is not among them (S1.2). Nobody signed in sees none (M1).
+    override fun listings(): Flow<List<Listing>> = combine(all, session.userId) { stored, me ->
+        if (me == null) {
+            emptyList()
+        } else {
+            stored.filter { it.sellerId != me && !it.listing.sold }.map { it.listing }
+        }
     }
 
-    override fun myListings(): Flow<List<Listing>> = all.map { stored ->
-        stored.filter { it.sellerId == SAMPLE_USER_ID }.map { it.listing }
+    override fun myListings(): Flow<List<Listing>> = combine(all, session.userId) { stored, me ->
+        stored.filter { it.sellerId == me }.map { it.listing }
     }
 
     override fun listing(id: String): Flow<FullListing?> = all.map { stored ->

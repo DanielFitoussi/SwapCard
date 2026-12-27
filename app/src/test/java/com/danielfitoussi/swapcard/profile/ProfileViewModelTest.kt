@@ -2,6 +2,7 @@ package com.danielfitoussi.swapcard.profile
 
 import com.danielfitoussi.swapcard.domain.SaveProfileUseCase
 import com.danielfitoussi.swapcard.testing.FakeProfileRepository
+import com.danielfitoussi.swapcard.testing.FakeSessionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -12,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -19,6 +21,7 @@ import org.junit.Test
 class ProfileViewModelTest {
 
     private val repository = FakeProfileRepository()
+    private val session = FakeSessionRepository()
 
     @Before
     fun setUp() {
@@ -32,7 +35,7 @@ class ProfileViewModelTest {
 
     // uiState only runs while something collects it.
     private fun TestScope.collectedViewModel(): ProfileViewModel {
-        val viewModel = ProfileViewModel(repository, SaveProfileUseCase(repository))
+        val viewModel = ProfileViewModel(repository, SaveProfileUseCase(repository), session)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
     }
@@ -168,29 +171,32 @@ class ProfileViewModelTest {
         assertEquals(emptyList<String>(), repository.savedNames)
     }
 
-    // Log out resets the form, so the next user does not see what was typed.
+    // Log out empties the form, so the next user does not see what was typed.
     @Test
-    fun extra_resetForm_showsTheSavedNameAndNoError() = runTest {
+    fun c4_1_logOut_signsOutAndForgetsTyped() = runTest {
         val viewModel = loadedViewModel()
         viewModel.type("  ")
         viewModel.save()
 
-        viewModel.onEvent(ProfileEvent.ResetForm)
+        viewModel.onEvent(ProfileEvent.LogOut)
 
+        assertNull(session.currentUserId())
         assertEquals(ProfileUiState.Form("Alex Rivera"), viewModel.uiState.value)
     }
 
+    // With no network a save hangs and then fails; the log out neither waits for it nor shows it.
     @Test
-    fun extra_resetFormWhileSaving_aLateFailureDoesNotBringTheNameBack() = runTest {
+    fun c4_3_logOut_needsNoNetwork() = runTest {
         val viewModel = loadedViewModel()
         repository.holdSaves()
         repository.saveFails = true
         viewModel.type("Sam")
         viewModel.save()
 
-        viewModel.onEvent(ProfileEvent.ResetForm)
-        repository.finishSaves()
+        viewModel.onEvent(ProfileEvent.LogOut)
 
+        assertNull(session.currentUserId())
+        repository.finishSaves()
         assertEquals(ProfileUiState.Form("Alex Rivera"), viewModel.uiState.value)
     }
 

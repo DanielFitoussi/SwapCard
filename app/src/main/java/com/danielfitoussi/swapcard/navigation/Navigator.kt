@@ -25,6 +25,13 @@ class Navigator(private val state: NavigationState) {
         if (state.currentStack.lastOrNull() == key) goBack()
     }
 
+    // The session is the truth and this brings the stacks into line with it. When they already agree, for
+    // example after a rotation, nothing changes.
+    fun follow(signedIn: Boolean) {
+        if (signedIn == state.isLoggedIn) return
+        if (signedIn) showLoggedIn() else showLoggedOut()
+    }
+
     // After log in or sign up.
     fun showLoggedIn() {
         resetAll()

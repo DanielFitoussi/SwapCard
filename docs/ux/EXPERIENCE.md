@@ -310,7 +310,7 @@ States
 | Permission denied | Cannot occur | cannot occur: this screen asks for no permission | cannot occur | none |
 
 Accessibility notes
-- The password field has a show/hide icon button with the content description "Show password".
+- The password field has a show/hide icon button with the content description "Show password", and "Hide password" while the password shows.
 - Error messages are announced when they appear (live region).
 
 ### SCR2. Sign up
@@ -339,6 +339,7 @@ States
 
 Accessibility notes
 - Each field has a visible label that stays above the input; errors are announced when they appear.
+- The password field has a show/hide icon button with the content description "Show password", and "Hide password" while the password shows.
 - The back arrow has the content description "Back".
 
 ### SCR3. Feed

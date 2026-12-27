@@ -8,7 +8,7 @@ Part 1 is [docs/PRD.md](docs/PRD.md). If this file and the PRD disagree, the PRD
 
 ## Features
 
-### Account (Must, not started)
+### Account (Must, in progress)
 Covers C1, C2, C3, C4, M1. Sign up and log in use Firebase Authentication (llms.txt point 6).
 
 **C1. Sign up**
@@ -224,6 +224,7 @@ CI and pull requests are set up before the first feature.
 
 1. Navigation library, answered by Daniel on 17.12.2026 (step 2.5): Navigation 3, the library taught in lecture 6. Lecture 6 treats navigation-compose as a review finding.
 2. How are C3.2 (session no longer valid) and M5 (card source unreachable while the phone is online) triggered for a check? Answer before Account and Create listing are built.
+   - Open. Planned trigger for C3.2, to be verified in step 5.1: disable the user in the Firebase console, then reopen the app. Step 5.1 also checks that the app's reload on launch notices it.
    - Open. Planned trigger for M5, to be verified in step 4.1: `adb shell settings put global http_proxy 10.0.2.2:9`, and `:0` to restore. A global proxy may also stop Firestore, so step 4.1 must check that only the card source fails.
 3. PRD gaps, answered by Daniel on 17.12.2026 (step 2.3, recorded in docs/ux/EXPERIENCE.md):
    - Account: sign-up asks for name, email and password.

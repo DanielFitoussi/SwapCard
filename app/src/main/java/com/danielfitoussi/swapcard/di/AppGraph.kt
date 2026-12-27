@@ -1,9 +1,13 @@
 package com.danielfitoussi.swapcard.di
 
+import com.danielfitoussi.swapcard.auth.LoginViewModel
+import com.danielfitoussi.swapcard.auth.SessionViewModel
+import com.danielfitoussi.swapcard.auth.SignUpViewModel
 import com.danielfitoussi.swapcard.createlisting.CreateListingViewModel
 import com.danielfitoussi.swapcard.data.InMemoryCardRepository
 import com.danielfitoussi.swapcard.data.InMemoryChosenCardStore
 import com.danielfitoussi.swapcard.data.InMemoryListingRepository
+import com.danielfitoussi.swapcard.data.InMemoryProfileNames
 import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
 import com.danielfitoussi.swapcard.data.InMemorySessionRepository
 import com.danielfitoussi.swapcard.domain.CardRepository
@@ -25,6 +29,9 @@ import dev.zacsweers.metro.SingleIn
 @DependencyGraph(AppScope::class)
 interface AppGraph {
     // A new instance on each read; the navigation entry keeps it.
+    val sessionViewModel: SessionViewModel
+    val loginViewModel: LoginViewModel
+    val signUpViewModel: SignUpViewModel
     val feedViewModel: FeedViewModel
     val myListingsViewModel: MyListingsViewModel
     val profileViewModel: ProfileViewModel
@@ -51,13 +58,14 @@ interface AppGraph {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideSessionRepository(): SessionRepository = InMemorySessionRepository()
+    fun provideSessionRepository(names: InMemoryProfileNames): SessionRepository = InMemorySessionRepository(names)
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideListingRepository(): ListingRepository = InMemoryListingRepository()
+    fun provideListingRepository(session: SessionRepository): ListingRepository = InMemoryListingRepository(session)
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideProfileRepository(): ProfileRepository = InMemoryProfileRepository()
+    fun provideProfileRepository(names: InMemoryProfileNames, session: SessionRepository): ProfileRepository =
+        InMemoryProfileRepository(names, session)
 }

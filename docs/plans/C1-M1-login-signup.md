@@ -22,7 +22,7 @@ Approved on 27.12.2026, with the answers and changes below already worked in. Fi
 - `NavigationState.isLoggedIn` only follows. New `auth/SessionViewModel` (`isSignedIn`); `SwapCardApp` calls `navigator.follow(signedIn)` in a `LaunchedEffect`. It does nothing when the value is unchanged, so a rotation keeps the stacks.
 - The first value of `isSignedIn` is the repository's current value, never a fixed false.
 - This departs from new-screen's "screen calls a lambda after the work": one place moves for log in, sign up, log out and a later session end, even if the screen has closed.
-- After process death the saved flag can say logged in while the session is empty: `NavDisplay` is not shown until both agree, so no listing flashes (M1).
+- After process death the saved flag can say logged in while the session is empty: neither `NavDisplay` nor the navigation bar is shown until both agree, so no listing flashes (M1).
 - `follow` uses `showLoggedIn`/`showLoggedOut`, so every stack is cleared and Back shows no listing (C4.2).
 - Callers of `currentUserId()`: View, Edit, Delete and Mark as sold compile unchanged (null owns nothing). Publish gets a `SignedOut` result (a `when`, to stay within ReturnCount); Create listing just stops publishing.
 - Step 5.1 replaces `InMemorySessionRepository` with a Firebase one (auth listener, reload); screens and ViewModels stay.
@@ -42,7 +42,7 @@ Approved on 27.12.2026, with the answers and changes below already worked in. Fi
 - `domain/Password` is a data class whose `toString` hides the value, used in state, events and the repository.
 - It lives only in the ViewModel: it survives a rotation and is lost on process death, as are name and email. Never in `SavedStateHandle`, `rememberSaveable` or a log. Show/hide is plain `remember` (a rotation hides it).
 - Test and preview passwords are built as `"x".repeat(n)`; no test name contains one.
-- Login's ViewModel stays alive under the logged-in part, so it empties its form when a user signs in.
+- Login's ViewModel stays alive under the logged-in part, so when a user signs in it cancels a log in still waiting and empties its form. Its state is dropped with its subscribers (`replayExpirationMillis = 0`), so an old form cannot show for a frame.
 
 ## States, events, lambdas
 - One `LoginUiState(email, password, isLoggingIn, error, errorId, isErrorHandled)`: Content, Logging in, Wrong details, Invalid input, Offline. Empty and Permission denied cannot occur. Checking session and Session ended are step 5.1.
@@ -61,7 +61,7 @@ Approved on 27.12.2026, with the answers and changes below already worked in. Fi
 ## Keyboard, waiting, low window
 - Name: words capitalised, Next. Email: Email keyboard, Next. Password: Password keyboard, Done submits.
 - Autofill `contentType`: EmailAddress + Password (log in); PersonFullName, EmailAddress, NewPassword (sign up).
-- Waiting: the button becomes "Logging in…" / "Creating your account…", the fields are disabled; the ViewModel ignores a second tap or Done.
+- Waiting: the button becomes "Logging in…" / "Creating your account…", the fields are disabled; the ViewModel ignores a second tap or Done. Log in hides "Create account" meanwhile.
 - Back while waiting: Login exits the app; Sign up pops and cancels the call. With Firebase the account may still be created; the app then follows the session into the Feed. A late result never touches a closed screen.
 - One `Column` with `imePadding` and `verticalScroll` holds the title (Login), fields, messages, spinner and buttons; only Sign up's top bar is fixed.
 - On the emulator "Logging in…" flashes and Offline cannot occur in memory: both are covered by tests and previews only.
@@ -76,6 +76,11 @@ Approved on 27.12.2026, with the answers and changes below already worked in. Fi
 - After process death the user is logged out, so the restore of SCR5, SCR6 and SCR8 cannot be seen on a phone. Check the restore again. The saved-state code and its tests stay.
 - Firebase's listener raises the user as soon as the account is created: the Firebase `signUp` must hold `userId` back until the name is stored, and survive an account created without a name.
 - The cleanup of the old user's cached data at log out, with the Room cache question (architecture.md open question 3).
+- `isSignedIn` can be stale after more than 5 seconds in the background, so a session that ended there could show the old screen for a moment.
+- The name stored by `signUp` needs its arrow in the architecture.md diagram.
+- The Firebase `logIn` must raise `userId` last, after any other work it does: its caller is cancelled when `userId` changes, and work after that is skipped.
+- A true result from the Firebase `logIn` must always come with that change, or "Logging in…" stays forever.
+- Cancelling the wait does not cancel a sign-in already sent to Firebase, so an old log in could still succeed and replace a newer user.
 
 ## Files (under app/src/main/java/com/danielfitoussi/swapcard/)
 PR 1:
@@ -107,12 +112,12 @@ PR 1 adds no test: it only moves composable code, which has no unit test.
 PR 2:
 - `LogInUseCaseTest`: c2_1_correctDetails_logsIn, c2_2_wrongDetails_isRefused, c2_2_emptyEmail_isNotSent, c2_2_emptyPassword_isNotSent, extra_emailIsTrimmed_passwordIsNot.
 - `SignUpUseCaseTest`: c1_1_validDetails_signsUpWithTheName, c1_2_blankName_isInvalid, c1_2_badEmail_isInvalid, c1_2_fiveCharacters_isInvalid, c1_2_sixCharacters_isValid, c1_3_usedEmail_isRefused, extra_nameAndEmailTrimmed_passwordNot.
-- `LoginViewModelTest`: c2_1_logIn_sendsDetails_thenForgetsThem, c2_2_wrongDetails_keepsInput, c2_2_emptyEmail_pointsAtEmail, c2_2_emptyPassword_pointsAtPassword, c2_3_noNetwork_showsOffline, extra_waiting_showsLoggingIn, extra_secondTap_callsOnce, extra_sameErrorTwice_hasNewId, extra_errorHandled_isRemembered, extra_signedInElsewhere_forgetsForm.
+- `LoginViewModelTest`: c2_1_logIn_sendsDetails_thenForgetsThem, c2_2_wrongDetails_keepsInput, c2_2_emptyEmail_pointsAtEmail, c2_2_emptyPassword_pointsAtPassword, c2_3_noNetwork_showsOffline, extra_waiting_showsLoggingIn, extra_secondTap_callsOnce, extra_sameErrorTwice_hasNewId, extra_errorHandled_isRemembered, extra_signedInElsewhere_forgetsForm, extra_signedInElsewhere_oldLogInIsDropped, extra_signedInWhileHidden_oldFormIsNotShownAgain.
 - `SignUpViewModelTest`: c1_1_signUp_sendsDetails, c1_2_invalid_pointsAtTheField, c1_3_usedEmail_pointsAtEmail, extra_noNetwork_showsOffline, extra_waiting_showsCreating, extra_secondTap_callsOnce, extra_sameErrorTwice_hasNewId, extra_errorHandled_isRemembered.
 - `SessionViewModelTest`: extra_startsWithRepositoryValue (a signed-in repository, read before anything collects, so it fails when the first value is a fixed false), c2_1_logIn_isSignedIn, c4_1_logOut_isSignedOut.
 - `NavigatorTest`: extra_followSignedIn_showsFeed, c4_2_followSignOut_backShowsNoListing, extra_followSameValue_keepsStacks.
-- `InMemorySessionRepositoryTest`: c1_1_newAccount_isSignedIn, c1_1_nameIsStoredWhenUserIdChanges, c1_3_sameEmailOtherCase_isRefused, c2_2_wrongPassword_isRefused, c2_2_unknownEmail_isRefused, c4_1_logOut_hasNoUser.
-- `InMemoryListingRepositoryTest`: c5_2_newAccount_hasNoOwnListings, m1_1_signedOut_hasNoListings. `InMemoryProfileRepositoryTest`: extra_newAccount_hasItsOwnName.
+- `InMemorySessionRepositoryTest`: c1_1_newAccount_isSignedIn, c1_1_nameIsStoredWhenUserIdChanges, c1_3_sameEmailOtherCase_isRefused, c2_2_wrongPassword_isRefused, c2_2_unknownEmail_isRefused, c4_1_logOut_hasNoUser, c2_1_newAccount_logsInWithItsPassword, extra_sampleAccount_refusesEmptyPassword.
+- `InMemoryListingRepositoryTest`: c5_2_newAccount_hasNoOwnListings, m1_1_signedOut_hasNoListings. `InMemoryProfileRepositoryTest`: extra_newAccount_hasItsOwnName, extra_signedOut_hasNoNameAndSavesNothing.
 - `PasswordTest`: extra_toString_hidesValue. `ProfileViewModelTest`: c4_1_logOut_signsOutAndForgetsTyped, c4_3_logOut_needsNoNetwork (they replace the ResetForm tests).
 - `PublishListingUseCaseTest`: extra_signedOut_publishesNothing; `CreateListingViewModelTest`: extra_signedOut_stopsPublishing. `testing/FakeSessionRepository.kt` records its arguments and has a gate.
 - Previews (`@ThemePreviews`): Login{Content, LoggingIn, WrongDetails, InvalidInput, Offline}Preview; SignUp{Content, Creating, InvalidDetails, EmailUsed, Offline}Preview; AccountFieldsPreview.
