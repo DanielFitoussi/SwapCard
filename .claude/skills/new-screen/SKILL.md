@@ -12,7 +12,7 @@ The rules are in `CLAUDE.md` and `docs/standards.md`; the ids below point to the
 The example is the Feed. Read it before planning, and copy its shape rather than inventing one:
 - `app/src/main/java/com/danielfitoussi/swapcard/feed/`
 - `app/src/test/java/com/danielfitoussi/swapcard/feed/FeedViewModelTest.kt` and `testing/FakeListingRepository.kt`
-- `di/AppGraph.kt`, `FeedEntry` in `navigation/SwapCardApp.kt`, `MainActivity.kt`
+- `di/AppGraph.kt`, `FeedEntry` in `navigation/TabEntries.kt`, `navigation/ViewModelFactories.kt`, `MainActivity.kt`
 - `docs/plans/C9-feed-skeleton.md`
 
 ## The plan names
@@ -23,8 +23,9 @@ Steps 2 to 7 go in the plan, before the wait for approval. Check the plan agains
 - [ ] the Event type's members, and each navigation lambda
 - [ ] every file of step 3, by path
 - [ ] the `AppGraph` accessor by name, and each new `@Provides`
-- [ ] the `SwapCardApp` entry, with `viewModel {}`, `collectAsStateWithLifecycle` and no Navigator passed to the screen
-- [ ] the factory lambda in `MainActivity.kt`
+- [ ] the entry and its file, with `viewModel {}`, `collectAsStateWithLifecycle` and no Navigator passed to the screen
+- [ ] the factory lambda in `ViewModelFactories.kt` and `MainActivity.kt`
+- [ ] for a screen with a text field: what scrolls together, and where each message shows
 - [ ] each new string, and each `temporary_` string to remove, with what the search found using it
 - [ ] each test by name, and that TC3 applies
 - [ ] each `@ThemePreviews` preview by name, one per UiState case
@@ -43,6 +44,7 @@ Read the screen's section in `docs/ux/EXPERIENCE.md`: components, state table, e
 - Leaving a state out for a later step is the user's choice: put its row in the table with the reason and ask.
 - The Event type holds only what the ViewModel acts on (SL1; REVIEW_LOG 34).
 - Each navigation the screen starts is its own lambda (SL1). A move that follows work (publish, delete, log out) is an event first, and the screen calls the lambda once the UiState says the work happened (A3, SL4).
+- A text field and everything under it, loading and error states too, scroll as one. A message shows where the user is looking (REVIEW_LOG 53, 55, 56).
 
 ## 3. Name the files
 
@@ -60,13 +62,13 @@ Before ordering the slices (build-feature step 3), compare the type names in the
 ## 4. Wire it
 
 - `di/AppGraph.kt`: an accessor for the ViewModel, and a `@Provides` for a new repository (A5).
-- `navigation/SwapCardApp.kt`: an entry composable like `FeedEntry`. It gets the ViewModel with `viewModel {}`, collects with `collectAsStateWithLifecycle` (A8) and passes the screen the state, `onEvent` and the navigation lambdas, never the Navigator.
-- `MainActivity.kt`: passes the factory lambda, as for the Feed. In the layers table of `docs/architecture.md`, `navigation/` may import Navigation 3, feature packages and `ui/`, and never imports `data/` (A7).
+- `navigation/TabEntries.kt` (tab roots) or `navigation/ListingEntries.kt` (screens above them): an entry composable like `FeedEntry`. Login and Sign up are still in `SwapCardApp.kt`. It gets the ViewModel with `viewModel {}`, collects with `collectAsStateWithLifecycle` (A8) and passes the screen the state, `onEvent` and the navigation lambdas, never the Navigator.
+- `navigation/ViewModelFactories.kt`: the factory lambda, which `MainActivity.kt` fills in, as for the Feed. In the layers table of `docs/architecture.md`, `navigation/` may import Navigation 3, feature packages and `ui/`, and never imports `data/` (A7).
 
 Three things the Feed does not show. Name them in the plan:
-- A ViewModel that needs the key's id (SCR4, SCR8) cannot be a plain accessor. The `navigation3` skill's recipe for it may need a dependency the project does not have, so ask before choosing.
-- `SwapCardApp.kt` grows with every screen. If detekt complains, splitting it is a plan change, not a `@Suppress`.
-- SL7 applies to the create and edit listing forms (SCR5, SCR8). Name what goes in `SavedStateHandle`.
+- A ViewModel that needs the key's id or a `SavedStateHandle` uses Metro's `@AssistedFactory`, as in `EditListingViewModel` and `PickCardViewModel`. `AppGraph` exposes the factory.
+- The entry files and `ViewModelFactories` grow with every screen. If detekt complains, splitting is a plan change, not a `@Suppress`.
+- SL7 applies to the create and edit listing forms (SCR5, SCR8) and to Pick card (SCR6). Name what goes in `SavedStateHandle`.
 
 ## 5. Strings
 
@@ -83,3 +85,5 @@ One `@ThemePreviews` preview for each UiState case (U11), through `PreviewSurfac
 ## 8. Hand-off
 
 In the hand-off's gaps section, say what looked odd during the build, even when the tests are green and you think it is acceptable (REVIEW_LOG 36).
+
+For a screen with a text field, the hand-off lists an emulator check: landscape, keyboard open, 200% font.
