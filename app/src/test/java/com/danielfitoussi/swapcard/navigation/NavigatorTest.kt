@@ -132,6 +132,16 @@ class NavigatorTest {
         assertStack(Feed, CreateListing)
     }
 
+    // What happens after "Use this card".
+    @Test
+    fun extra_useCard_closesPickCard() {
+        logInAndOpen(CreateListing, PickCard)
+
+        navigator.close(PickCard)
+
+        assertStack(Feed, CreateListing)
+    }
+
     @Test
     fun extra_backOnEditListing_showsOpener() {
         logInAndOpen(MyListings, ListingDetails("a"), EditListing("a"))

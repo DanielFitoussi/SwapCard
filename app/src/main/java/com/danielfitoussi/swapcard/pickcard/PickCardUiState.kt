@@ -1,0 +1,43 @@
+package com.danielfitoussi.swapcard.pickcard
+
+import com.danielfitoussi.swapcard.domain.Card
+import com.danielfitoussi.swapcard.domain.CardVersion
+
+sealed interface PickCardUiState {
+    data class Search(val query: String = "", val results: SearchResults = SearchResults.Empty) : PickCardUiState
+
+    data class VersionChoice(val card: Card, val versions: Versions) : PickCardUiState
+
+    // The card was chosen; the screen leaves.
+    data object Used : PickCardUiState
+}
+
+sealed interface SearchResults {
+    // Nothing searched yet.
+    data object Empty : SearchResults
+    data object Searching : SearchResults
+    data class Found(val cards: List<Card>) : SearchResults
+    data object NoMatch : SearchResults
+    data object Unreachable : SearchResults
+    data object Offline : SearchResults
+}
+
+// The versions of the tapped card.
+sealed interface Versions {
+    data object Loading : Versions
+    data class Offered(val versions: List<CardVersion>, val chosen: CardVersion? = null) : Versions
+    data object Unreachable : Versions
+    data object Offline : Versions
+}
+
+sealed interface PickCardEvent {
+    data class QueryChanged(val query: String) : PickCardEvent
+
+    // The keyboard's search key, and Retry: search now.
+    data object Search : PickCardEvent
+    data class CardTapped(val card: Card) : PickCardEvent
+    data class VersionChosen(val version: CardVersion) : PickCardEvent
+    data object UseCard : PickCardEvent
+    data object CloseVersions : PickCardEvent
+    data object RetryVersions : PickCardEvent
+}

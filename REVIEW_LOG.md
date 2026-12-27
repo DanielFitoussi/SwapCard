@@ -372,3 +372,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the reviewer agent.
 - Fix: each failed save gets a new id, and the form scrolls to the top when it changes.
 - Rule: when an action fails, its message is in view from where the user started the action, also the second time.
+
+## 54 · A command that would copy the whole project, local.properties included (step 3.4)
+- Generated: a shell command, sent while revising the plan, that would have copied every tracked file and local.properties to the scratchpad, to try out whether detektTest counts functions in test files.
+- Why wrong: local.properties is a file of the user's machine that the request gave no reason to touch, the plan was still waiting and the user had asked to read the detekt config, which already excludes test folders from TooManyFunctions.
+- Found by: the user, who refused the command; nothing was copied.
+- Fix: the answer was taken from the config and the existing code instead.
+- Rule: copy only the files a step breaks for TC3, never local.properties, and answer a question about a tool from its config before building an experiment.
+
+## 55 · A searching spinner that did not fit under the keyboard (step 3.4)
+- Generated: a Pick card screen whose "Searching cards…" indicator took only the height left under the search field and did not scroll.
+- Why wrong: in landscape with the keyboard open and a 200% font, too little height is left, so the loading indication is cut off (C9.1, U2).
+- Found by: the reviewer agent (R1), from the layout sizes; not seen on a device.
+- Fix: the indicator scrolls, and stays centred when there is room.
+- Rule: every state under a text field must scroll, the loading one too, because the keyboard is open while it shows.
+
+## 56 · A fix for the state under the field that left the field squashed (step 3.4)
+- Generated: a fix for R1 that made the state under the search field scroll, with the field still fixed above it.
+- Why wrong: in landscape with the keyboard open and a 200% font, the field itself was squashed: its label was cut in half and the typed text could not be seen (U2).
+- Found by: the user, on the emulator.
+- Fix: the field and the state under it are items of one `LazyColumn`, so they scroll together.
+- Rule: in a low window a field and what follows it scroll as one; check the whole screen there, not only the part a finding names.

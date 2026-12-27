@@ -1,8 +1,12 @@
 package com.danielfitoussi.swapcard.di
 
+import com.danielfitoussi.swapcard.data.InMemoryCardRepository
+import com.danielfitoussi.swapcard.data.InMemoryChosenCardStore
 import com.danielfitoussi.swapcard.data.InMemoryListingRepository
 import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
 import com.danielfitoussi.swapcard.data.InMemorySessionRepository
+import com.danielfitoussi.swapcard.domain.CardRepository
+import com.danielfitoussi.swapcard.domain.ChosenCardStore
 import com.danielfitoussi.swapcard.domain.ListingRepository
 import com.danielfitoussi.swapcard.domain.ProfileRepository
 import com.danielfitoussi.swapcard.domain.SessionRepository
@@ -10,6 +14,7 @@ import com.danielfitoussi.swapcard.editlisting.EditListingViewModel
 import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsViewModel
 import com.danielfitoussi.swapcard.mylistings.MyListingsViewModel
+import com.danielfitoussi.swapcard.pickcard.PickCardViewModel
 import com.danielfitoussi.swapcard.profile.ProfileViewModel
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
@@ -28,6 +33,17 @@ interface AppGraph {
 
     // The edit ViewModel needs the id and the saved state of its navigation entry.
     val editListingViewModelFactory: EditListingViewModel.Factory
+
+    // The pick card ViewModel needs the saved state of its navigation entry.
+    val pickCardViewModelFactory: PickCardViewModel.Factory
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideCardRepository(): CardRepository = InMemoryCardRepository()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideChosenCardStore(): ChosenCardStore = InMemoryChosenCardStore()
 
     @Provides
     @SingleIn(AppScope::class)

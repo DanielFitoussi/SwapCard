@@ -42,7 +42,7 @@ Covers C8.
 - C8.2 I save an empty name and the old values stay.
 - C8.3 A save fails and the old values stay.
 
-### Create listing (Must, not started)
+### Create listing (Must, in progress)
 Covers M2, M3, M4, M5.
 
 **M2. Pick an official card**
