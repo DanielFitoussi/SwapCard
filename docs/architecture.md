@@ -1,6 +1,8 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source) and the Create listing screen (publish with its messages and "Listing published." on My listings; no photo, and no real network or card source to lose); the other screens are placeholders. Create listing has no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
+Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and the in-memory session's user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source) and the Create listing screen (publish with its messages and "Listing published." on My listings; no photo, and no real network or card source to lose) and the Log in and Sign up screens, with accounts and the session in memory. Create listing has no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
+
+Not built in Account, all left to step 5.1: Checking session (C3.1), Session ended (C3.2) and Offline on launch (M1.2). Accounts and the session are lost with the process, so C3.1 cannot pass. After process death the user is logged out, so the restore of Create listing, Pick card and Edit listing cannot be seen on a phone: check the restore again in step 5.1.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -15,7 +17,7 @@ MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
 | `data/` | Repository implementations, Room, Firestore, Firebase Auth, Ktor | `domain/`, Room, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
 | `di/` | The Metro graph | Anything it has to connect | nothing is forbidden |
 | `navigation/` | Keys, back stacks, `NavDisplay` | Navigation 3, feature packages, `ui/` | `data/` |
-| `ui/` | Theme and shared composables | Compose, Material 3 | `domain/`, `data/`, `listingform/`, `listingtext/`, feature packages |
+| `ui/` | Theme, shared composables and the placing of a message by its field (`Notice`, `NoticedField`) | Compose, Material 3 | `domain/`, `data/`, `listingform/`, `listingtext/`, feature packages |
 | `listingform/` | The listing form fields that Create listing and Edit listing share; only screens import it | Compose, Material 3, `domain/`, `listingtext/`, `ui/`, the string ids (`R`) | `data/`, `di/`, `navigation/`, `loading/`, feature packages, Firebase, Room, Ktor |
 | `listingtext/` | The words for a listing's values, shared by screens | `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, `listingform/`, feature packages, Firebase, Room, Ktor |
 
@@ -36,6 +38,8 @@ Firestore offline persistence is off. A listing carries its card's name, set, ve
 ## Who decides what
 | Use case | Called by | Rule |
 |---|---|---|
+| Log in | Log in | Email and password filled; the email is trimmed |
+| Sign up | Sign up | Name filled, a valid email, a password of at least 6; name and email are trimmed |
 | Publish listing | Create listing | Card and version chosen, every field filled, price above zero, card source reachable |
 | Edit listing | Edit listing | Owner, not sold, same field rules as publish (written once) |
 | View listing | Listing details | A deleted listing, or a sold one of another user, is unavailable; which of Edit, Mark as sold and Delete the user gets |
@@ -68,7 +72,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details, Edit listing, Pick card and Create listing boxes exist: the seven screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile, for publishing a listing and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Log in, Sign up, Feed, My listings, Profile, Listing details, Edit listing, Pick card and Create listing boxes exist: the nine screens, their ViewModels, SessionViewModel (the navigation follows it), the use cases for logging in and signing up, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile, for publishing a listing and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository.
 
 ```mermaid
 flowchart LR
@@ -94,6 +98,7 @@ flowchart LR
     VMine[MyListingsViewModel]
     VEdit[EditListingViewModel]
     VProfile[ProfileViewModel]
+    VSession[SessionViewModel]
   end
 
   subgraph U["domain: use cases (planned)"]
@@ -103,6 +108,8 @@ flowchart LR
     USold[MarkAsSoldUseCase]
     USaveProfile[SaveProfileUseCase]
     UView[ViewListingUseCase]
+    ULogin[LogInUseCase]
+    USignUp[SignUpUseCase]
   end
 
   subgraph I["domain: repository interfaces (planned)"]
@@ -139,9 +146,12 @@ flowchart LR
   SEdit --> VEdit
   SProfile --> VProfile
 
+  VLogin --> ULogin
   VLogin --> ISession
-  VSignUp --> ISession
-  VSignUp --> IProfile
+  VSignUp --> USignUp
+  VSession --> ISession
+  ULogin --> ISession
+  USignUp --> ISession
   VFeed --> IListing
   VDetails --> UView
   VDetails --> IProfile
@@ -182,6 +192,8 @@ flowchart LR
   RCard -.-> ICard
   RChosen -.-> IChosen
 
+  RListing --> ISession
+  RProfile --> ISession
   RListing --> Room
   RListing --> Firestore
   RListing --> Cloudinary

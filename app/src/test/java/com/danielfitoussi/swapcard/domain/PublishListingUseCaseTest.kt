@@ -76,6 +76,15 @@ class PublishListingUseCaseTest {
     }
 
     @Test
+    fun extra_signedOut_publishesNothing() = runTest {
+        val signedOut = PublishListingUseCase(listings, cards, FakeSessionRepository(signedInAs = null), profiles)
+
+        assertEquals(PublishListingResult.SignedOut, signedOut(card, fields))
+
+        assertNothingPublished()
+    }
+
+    @Test
     fun m5_1_unreachable_publishesNothing() = runTest {
         cards.failure = CardSourceUnreachableException()
 

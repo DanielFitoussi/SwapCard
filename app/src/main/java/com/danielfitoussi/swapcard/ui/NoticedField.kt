@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,7 +30,7 @@ import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 import com.danielfitoussi.swapcard.ui.theme.spacing
 import kotlinx.coroutines.flow.collectLatest
 
-// Puts the field's message directly above it, brings both into view and gives the field focus.
+// Puts the message directly above the content, brings both into view and, if the notice says so, gives it focus.
 @Composable
 fun NoticedField(notice: Notice?, content: @Composable (Modifier) -> Unit) {
     val focus = remember { FocusRequester() }
@@ -46,7 +47,7 @@ fun NoticedField(notice: Notice?, content: @Composable (Modifier) -> Unit) {
         LaunchedEffect(notice.errorId) {
             if (!notice.isHandled) {
                 withFrameNanos { }
-                focus.requestFocus()
+                if (notice.takesFocus) focus.requestFocus()
                 // Before the scroll, which a newer one cancels.
                 notice.onHandled()
                 bringIntoView()
@@ -69,7 +70,8 @@ fun NoticedField(notice: Notice?, content: @Composable (Modifier) -> Unit) {
         modifier = Modifier.bringIntoViewRequester(both),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m)
     ) {
-        if (notice != null) InlineError(text = notice.message)
+        // A new errorId makes a new card, so a screen reader announces a repeated message again.
+        if (notice != null) key(notice.errorId) { InlineError(text = notice.message) }
         content(
             Modifier
                 .bringIntoViewRequester(alone)

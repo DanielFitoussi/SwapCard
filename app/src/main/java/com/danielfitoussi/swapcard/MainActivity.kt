@@ -18,6 +18,9 @@ class MainActivity : ComponentActivity() {
             SwapCardTheme {
                 SwapCardApp(
                     ViewModelFactories(
+                        newSessionViewModel = { graph.sessionViewModel },
+                        newLoginViewModel = { graph.loginViewModel },
+                        newSignUpViewModel = { graph.signUpViewModel },
                         newFeedViewModel = { graph.feedViewModel },
                         newMyListingsViewModel = { graph.myListingsViewModel },
                         newProfileViewModel = { graph.profileViewModel },

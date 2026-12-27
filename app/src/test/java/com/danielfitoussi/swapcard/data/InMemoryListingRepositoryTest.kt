@@ -6,6 +6,7 @@ import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.ChosenCard
 import com.danielfitoussi.swapcard.domain.ListingChanges
 import com.danielfitoussi.swapcard.domain.NewListing
+import com.danielfitoussi.swapcard.testing.FakeSessionRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -17,7 +18,9 @@ import java.time.Instant
 
 class InMemoryListingRepositoryTest {
 
-    private val repository = InMemoryListingRepository()
+    private val repository = repositoryOf(SAMPLE_USER_ID)
+
+    private fun repositoryOf(userId: String?) = InMemoryListingRepository(FakeSessionRepository(signedInAs = userId))
 
     // Another seller's listing: the user's own are never in the Feed.
     private val id = "sample-charizard"
@@ -82,6 +85,23 @@ class InMemoryListingRepositoryTest {
 
         repository.publishedShown()
         assertFalse(repository.justPublished.value)
+    }
+
+    @Test
+    fun c5_2_newAccount_hasNoOwnListings() = runTest {
+        val newAccount = repositoryOf("new")
+
+        assertTrue(newAccount.myListings().first().isEmpty())
+        val sellers = newAccount.listings().first().map { newAccount.listing(it.id).first()?.sellerId }
+        assertTrue(SAMPLE_USER_ID in sellers)
+    }
+
+    @Test
+    fun m1_1_signedOut_hasNoListings() = runTest {
+        val signedOut = repositoryOf(null)
+
+        assertTrue(signedOut.listings().first().isEmpty())
+        assertTrue(signedOut.myListings().first().isEmpty())
     }
 
     @Test

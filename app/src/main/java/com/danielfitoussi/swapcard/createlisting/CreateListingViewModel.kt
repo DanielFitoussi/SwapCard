@@ -164,6 +164,8 @@ class CreateListingViewModel(
             PublishListingResult.NoCardOrVersion -> fail(CreateListingError.NoCardOrVersion)
             PublishListingResult.Incomplete -> fail(CreateListingError.Incomplete, firstEmptyField(fields))
             PublishListingResult.InvalidPrice -> fail(CreateListingError.InvalidPrice, ListingField.Price)
+            // The app is on its way to Log in; nothing was published.
+            PublishListingResult.SignedOut -> change { copy(isPublishing = false) }
         }
     }
 

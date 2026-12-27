@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.danielfitoussi.swapcard.domain.Profile
 import com.danielfitoussi.swapcard.domain.ProfileRepository
 import com.danielfitoussi.swapcard.domain.SaveProfileUseCase
+import com.danielfitoussi.swapcard.domain.SessionRepository
 import com.danielfitoussi.swapcard.loading.RetryableLoad
 import com.danielfitoussi.swapcard.loading.STOP_TIMEOUT_MILLIS
 import dev.zacsweers.metro.Inject
@@ -22,7 +23,8 @@ import java.io.IOException
 @Inject
 class ProfileViewModel(
     repository: ProfileRepository,
-    private val saveProfile: SaveProfileUseCase
+    private val saveProfile: SaveProfileUseCase,
+    private val session: SessionRepository
 ) : ViewModel() {
     // What the user has done to the form. A null name means the field shows the saved name.
     private data class Edit(val name: String? = null, val isSaving: Boolean = false, val error: SaveError? = null)
@@ -41,7 +43,7 @@ class ProfileViewModel(
         when (event) {
             is ProfileEvent.NameChanged -> changeName(event.name)
             ProfileEvent.Save -> save()
-            ProfileEvent.ResetForm -> resetForm()
+            ProfileEvent.LogOut -> logOut()
             ProfileEvent.Retry -> load.retry()
         }
     }
@@ -58,10 +60,12 @@ class ProfileViewModel(
         edit.update { it.copy(name = name, error = it.error.takeUnless { error -> error == SaveError.EmptyName }) }
     }
 
-    // A save still running is cancelled, so its result cannot fill the form again.
-    private fun resetForm() {
+    // This ViewModel outlives the log out, so the form is emptied first. A save still running is cancelled,
+    // so its result cannot fill the form again. Nothing here needs the network (C4.3).
+    private fun logOut() {
         saveJob?.cancel()
         edit.value = Edit()
+        session.logOut()
     }
 
     private fun save() {

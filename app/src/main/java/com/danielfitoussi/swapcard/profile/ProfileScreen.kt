@@ -32,7 +32,6 @@ import com.danielfitoussi.swapcard.ui.theme.spacing
 fun ProfileScreen(
     uiState: ProfileUiState,
     onEvent: (ProfileEvent) -> Unit,
-    onLogOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -47,7 +46,7 @@ fun ProfileScreen(
                 LoadingIndicator(text = stringResource(R.string.profile_loading), modifier = content)
             ProfileUiState.LoadError ->
                 ProfileLoadError(onRetry = { onEvent(ProfileEvent.Retry) }, modifier = content)
-            is ProfileUiState.Form -> ProfileForm(uiState, onEvent, onLogOut, content)
+            is ProfileUiState.Form -> ProfileForm(uiState, onEvent, content)
         }
     }
 }
@@ -56,7 +55,6 @@ fun ProfileScreen(
 private fun ProfileForm(
     form: ProfileUiState.Form,
     onEvent: (ProfileEvent) -> Unit,
-    onLogOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -87,13 +85,8 @@ private fun ProfileForm(
                 Text(text = stringResource(R.string.action_save))
             }
         }
-        // A second tap during a screen change is ignored. The ViewModel outlives the log out, so it is reset first.
-        TextButton(
-            onClick = dropUnlessResumed {
-                onEvent(ProfileEvent.ResetForm)
-                onLogOut()
-            }
-        ) {
+        // A second tap during a screen change is ignored.
+        TextButton(onClick = dropUnlessResumed { onEvent(ProfileEvent.LogOut) }) {
             Text(text = stringResource(R.string.profile_log_out))
         }
     }
@@ -101,7 +94,7 @@ private fun ProfileForm(
 
 @Composable
 private fun ProfilePreview(uiState: ProfileUiState) {
-    PreviewSurface { ProfileScreen(uiState = uiState, onEvent = {}, onLogOut = {}) }
+    PreviewSurface { ProfileScreen(uiState = uiState, onEvent = {}) }
 }
 
 @ThemePreviews

@@ -46,6 +46,7 @@ class CreateListingViewModelTest {
     private val profiles = FakeProfileRepository()
     private var store = FakeChosenCardStore()
     private val savedState = SavedStateHandle()
+    private val session = FakeSessionRepository()
 
     private val chosen = ChosenCard(PIKACHU, CardVersion.Normal)
     private val filled = ListingFields(CardCondition.NearMint, "12.50", "Fine.", "Discord a", true)
@@ -64,7 +65,7 @@ class CreateListingViewModelTest {
 
     private fun newViewModel() = CreateListingViewModel(
         savedState,
-        PublishListingUseCase(listings, cards, FakeSessionRepository(), profiles),
+        PublishListingUseCase(listings, cards, session, profiles),
         cards,
         store
     )
@@ -124,6 +125,17 @@ class CreateListingViewModelTest {
         assertEquals(CreateListingUiState.Published, viewModel.uiState.value)
         val changes = ListingChanges(CardCondition.NearMint, 1_250, "Fine.", "Discord a", true)
         assertEquals(listOf(NewListing(chosen, changes, FAKE_USER_ID, "Alex")), listings.published)
+    }
+
+    @Test
+    fun extra_signedOut_stopsPublishing() = runTest {
+        val viewModel = filledViewModel()
+        session.logOut()
+
+        viewModel.publish()
+
+        assertEquals(false, viewModel.form.isPublishing)
+        assertEquals(emptyList<NewListing>(), listings.published)
     }
 
     @Test

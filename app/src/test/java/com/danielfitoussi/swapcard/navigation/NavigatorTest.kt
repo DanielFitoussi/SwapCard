@@ -254,6 +254,40 @@ class NavigatorTest {
     }
 
     @Test
+    fun extra_followSignedIn_showsFeed() {
+        navigator.navigate(SignUp)
+
+        navigator.follow(signedIn = true)
+
+        assertTrue(state.isLoggedIn)
+        assertStack(Feed)
+    }
+
+    @Test
+    fun c4_2_followSignOut_backShowsNoListing() {
+        logInAndOpen(ListingDetails("a"))
+
+        navigator.follow(signedIn = false)
+        navigator.goBack()
+
+        assertStack(Login)
+        assertAllTabsAtRoot()
+    }
+
+    // What a rotation does: the same value again.
+    @Test
+    fun extra_followSameValue_keepsStacks() {
+        navigator.navigate(SignUp)
+        navigator.follow(signedIn = false)
+        assertStack(Login, SignUp)
+
+        logInAndOpen(MyListings, EditListing("a"))
+        navigator.follow(signedIn = true)
+
+        assertStack(MyListings, EditListing("a"))
+    }
+
+    @Test
     fun extra_sessionEnd_showsOnlyLogin() {
         logInAndOpen(MyListings, EditListing("a"))
 

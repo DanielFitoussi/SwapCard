@@ -13,12 +13,11 @@ sealed interface SaveError {
     data object SaveFailed : SaveError
 }
 
-// Only what the ViewModel acts on. The log out move is a navigation lambda until there is sign-in.
 sealed interface ProfileEvent {
     data class NameChanged(val name: String) : ProfileEvent
     data object Save : ProfileEvent
     data object Retry : ProfileEvent
 
-    // Forgets what was typed, so it is gone after a log out.
-    data object ResetForm : ProfileEvent
+    // Forgets what was typed and ends the session. The app follows the session to Log in.
+    data object LogOut : ProfileEvent
 }
