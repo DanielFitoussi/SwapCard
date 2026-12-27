@@ -393,3 +393,17 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the user, on the emulator.
 - Fix: the field and the state under it are items of one `LazyColumn`, so they scroll together.
 - Rule: in a low window a field and what follows it scroll as one; check the whole screen there, not only the part a finding names.
+
+## 57 · A restore with cp over project files (step 3.4)
+- Generated: after the first TC3 round, a command that would have copied the scratchpad copies back over four project files.
+- Why wrong: builder.md allows cp only into the scratchpad, and project files change only with Write or Edit, which the request had asked for.
+- Found by: the user, who rejected the command; nothing was copied.
+- Fix: each break was undone with Edit, then cmp against the copies, then the tests; the same in every later round.
+- Rule: undo a deliberate break with Edit; cp goes only into the scratchpad.
+
+## 58 · Two detekt failures the plan had not counted (step 3.4)
+- Generated: a ListingFieldActions class in the same file as ListingFormFields, and the new listingform rule inside the existing layer test in ArchitectureTest.
+- Why wrong: detekt's MatchingDeclarationName rejects the first and its CyclomaticComplexMethod the second, so CI would fail; the plan had counted only parameters and functions.
+- Found by: detekt, in the check run of slice 2.
+- Fix: ListingFieldActions has its own file, and the listingform rule is its own test.
+- Rule: a plan checks each new file's name against its declarations, and a rule added to a long test against the complexity limit.

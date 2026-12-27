@@ -2,42 +2,25 @@ package com.danielfitoussi.swapcard.editlisting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
 import com.danielfitoussi.swapcard.R
 import com.danielfitoussi.swapcard.domain.CardCondition
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingFields
+import com.danielfitoussi.swapcard.listingform.ListingFieldActions
+import com.danielfitoussi.swapcard.listingform.ListingFormFields
 import com.danielfitoussi.swapcard.listingtext.label
 import com.danielfitoussi.swapcard.ui.InlineError
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
@@ -64,9 +47,7 @@ internal fun EditListingForm(
     ) {
         form.error?.let { InlineError(text = stringResource(it.message)) }
         FixedCard(form.listing)
-        ConditionField(form.fields.condition, onEvent)
-        TextFields(form.fields, onEvent)
-        TradeSwitch(form.fields.openToTrade, onEvent)
+        ListingFormFields(form.fields, fieldActions(onEvent))
         Button(onClick = { onEvent(EditListingEvent.Save) }, modifier = Modifier.fillMaxWidth()) {
             Text(text = stringResource(R.string.action_save))
         }
@@ -102,93 +83,13 @@ private fun FixedCard(listing: Listing) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ConditionField(selected: CardCondition?, onEvent: (EditListingEvent) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = selected?.let { stringResource(it.label) }.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(text = stringResource(R.string.edit_condition_label)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        ) {
-            CardCondition.entries.forEach { condition ->
-                DropdownMenuItem(
-                    text = { Text(text = stringResource(condition.label)) },
-                    onClick = {
-                        expanded = false
-                        onEvent(EditListingEvent.ConditionChanged(condition))
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextFields(fields: ListingFields, onEvent: (EditListingEvent) -> Unit) {
-    OutlinedTextField(
-        value = fields.price,
-        onValueChange = { onEvent(EditListingEvent.PriceChanged(it)) },
-        label = { Text(text = stringResource(R.string.edit_price_label)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth()
-    )
-    OutlinedTextField(
-        value = fields.description,
-        onValueChange = { onEvent(EditListingEvent.DescriptionChanged(it)) },
-        label = { Text(text = stringResource(R.string.edit_description_label)) },
-        modifier = Modifier.fillMaxWidth()
-    )
-    OutlinedTextField(
-        value = fields.contactDetails,
-        onValueChange = { onEvent(EditListingEvent.ContactChanged(it)) },
-        label = { Text(text = stringResource(R.string.edit_contact_label)) },
-        modifier = Modifier.fillMaxWidth()
-    )
-}
-
-// The whole row is the switch, so the label is read with it.
-@Composable
-private fun TradeSwitch(isOn: Boolean, onEvent: (EditListingEvent) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = isOn,
-                role = Role.Switch,
-                onValueChange = { onEvent(EditListingEvent.OpenToTradeChanged(it)) }
-            )
-            .minimumInteractiveComponentSize(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m)
-    ) {
-        Text(
-            text = stringResource(R.string.listing_open_to_trade),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
-        )
-        Switch(
-            checked = isOn,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-            )
-        )
-    }
-}
+private fun fieldActions(onEvent: (EditListingEvent) -> Unit) = ListingFieldActions(
+    onCondition = { onEvent(EditListingEvent.ConditionChanged(it)) },
+    onPrice = { onEvent(EditListingEvent.PriceChanged(it)) },
+    onDescription = { onEvent(EditListingEvent.DescriptionChanged(it)) },
+    onContact = { onEvent(EditListingEvent.ContactChanged(it)) },
+    onOpenToTrade = { onEvent(EditListingEvent.OpenToTradeChanged(it)) }
+)
 
 private val PreviewForm = EditListingUiState.Form(
     listing = Listing(

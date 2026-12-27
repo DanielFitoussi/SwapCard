@@ -4,19 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.dropUnlessResumed
 import com.danielfitoussi.swapcard.R
+import com.danielfitoussi.swapcard.ui.CloseArrow
 import com.danielfitoussi.swapcard.ui.ListingGoneMessage
 import com.danielfitoussi.swapcard.ui.ListingLoadError
 import com.danielfitoussi.swapcard.ui.LoadingIndicator
@@ -82,17 +78,6 @@ private fun EditListingBody(
             } else {
                 EditListingForm(uiState, onEvent, modifier)
             }
-    }
-}
-
-@Composable
-private fun CloseArrow(onClose: () -> Unit) {
-    IconButton(onClick = dropUnlessResumed(block = onClose)) {
-        Icon(
-            painter = painterResource(R.drawable.ic_close),
-            contentDescription = stringResource(R.string.action_close),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

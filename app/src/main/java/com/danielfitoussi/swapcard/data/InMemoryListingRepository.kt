@@ -6,17 +6,26 @@ import com.danielfitoussi.swapcard.domain.FullListing
 import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingChanges
 import com.danielfitoussi.swapcard.domain.ListingRepository
+import com.danielfitoussi.swapcard.domain.NewListing
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.time.Instant
+import java.util.UUID
 
 // Sample listings until Room arrives in stage 4. Changes last only as long as the app process.
 class InMemoryListingRepository : ListingRepository {
+    // Newest first: sorted once here, and a new listing goes to the front.
     private val all = MutableStateFlow(
         (otherSamples + mySamples).sortedByDescending { it.listing.createdAt }
     )
+
+    private val published = MutableStateFlow(false)
+
+    override val justPublished: StateFlow<Boolean> = published.asStateFlow()
 
     // Other users' listings; a sold one is not among them (S1.2).
     override fun listings(): Flow<List<Listing>> = all.map { stored ->
@@ -44,6 +53,33 @@ class InMemoryListingRepository : ListingRepository {
     override suspend fun update(id: String, changes: ListingChanges) {
         all.update { stored -> stored.map { if (it.listing.id == id) it.with(changes) else it } }
     }
+
+    override suspend fun publish(listing: NewListing) {
+        val full = listing.toFullListing(id = UUID.randomUUID().toString(), createdAt = Instant.now())
+        all.update { stored -> listOf(full) + stored }
+        published.value = true
+    }
+
+    override fun publishedShown() {
+        published.value = false
+    }
+
+    private fun NewListing.toFullListing(id: String, createdAt: Instant) = FullListing(
+        listing = Listing(
+            id = id,
+            cardName = card.card.name,
+            setName = card.card.setName,
+            version = card.version,
+            condition = changes.condition,
+            priceCents = changes.priceCents,
+            openToTrade = changes.openToTrade,
+            createdAt = createdAt
+        ),
+        sellerId = sellerId,
+        sellerName = sellerName,
+        description = changes.description,
+        contactDetails = changes.contactDetails
+    )
 
     private fun FullListing.with(changes: ListingChanges) = copy(
         listing = listing.copy(
