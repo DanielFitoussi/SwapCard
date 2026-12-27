@@ -16,6 +16,20 @@ The whole final message. Keep the order. Write "none" for an empty section, and 
 ### Not covered by a rule
 - <a problem no id covers that is not a BUG, one line each, or "none">
 
+### Architecture
+| Rule | Result | Evidence |
+|---|---|---|
+| A1 | <pass, fail, n/a or not checked> | <file:line and code; or search, files, nothing found; or R<n>; or why n/a> |
+| A2 | | |
+| A3 | | |
+| A4 | | |
+| A5 | | |
+| A6 | | |
+| A7 | | |
+| A8 | | |
+| DA1 | | |
+| DA2 | | |
+
 ### Checked
 - <groups with no finding, by ids, for example "U1 to U6, U8 to U13, L1, L3 to L5: no finding">
 
@@ -28,3 +42,5 @@ The whole final message. Keep the order. Write "none" for an empty section, and 
 ```
 
 Findings go most severe first, ids in that order. "Checked" is one line per group, not praise.
+
+The Architecture table is filled when a Kotlin file changed; otherwise write "none: no Kotlin file changed". Its ids are not repeated under Checked.
