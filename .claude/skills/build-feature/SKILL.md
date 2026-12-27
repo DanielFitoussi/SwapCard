@@ -45,6 +45,8 @@ Plan first, as llms.txt point 9 requires. In the main session, write the plan in
 - **Files:** each path, new or changed, one line on why. Follow the package rules in `docs/standards.md` (A7).
 - **Tests:** each test file and the check ids it covers. Every ViewModel has tests (TC1). A check that needs a human, an emulator or a second phone is not a unit test; list it separately with how it will be checked. Start each test name with the check id it covers (for example c1_2_shortPassword_isInvalid). A test for a state that has no check id starts with extra_, and the plan says why it is needed.
 - **Slices:** the build order, each slice small enough to compile on its own (for example data, then ViewModel and UiState, then screen, then navigation).
+- **detekt:** check every new or changed file against detekt's limits before it is written, all of them and not only the last one that failed: functions in a file with its helpers and previews, parameters, complexity, the file name against its declarations, magic numbers, a `suspend` that is not needed (REVIEW_LOG 58, 59, 68, 69).
+- **Running work:** for each call that can outlast its screen or its user, what happens to it when the screen closes, the user changes or the same action starts again. Work that must finish is done before the state change that closes the screen, and an old job is cancelled before a new one takes its place (REVIEW_LOG 62, 64, 71, 74).
 - **Docs:** which docs change in step 6.
 
 Ask the user to review it and wait. If the plan asks the user questions, an approval that does not answer them is not an answer: ask them again before you build, and never use your own recommendation as the answer. After the user approves or corrects it, save the corrected plan to `docs/plans/<ids>-<short-name>.md`, because SPEC.md "Done means" asks for it there. The saved plan is the whole plan: every file, test and slice, with the user's corrections. Never save a pointer to the hand-off instead.
@@ -61,13 +63,13 @@ Stay inside the plan. If a file not in the plan is needed, add it to the plan an
 
 Once the logic is in, meet TC3 in `docs/standards.md`: break the logic, run the tests, see them fail, restore it, run again. Any test you did not see fail goes under "Not run".
 
-Before the first break, copy each file you will break to the scratchpad, and after the last restore compare each with `cmp`; put the result in the hand-off (REVIEW_LOG 44).
+Before the first break, copy each file you will break to the scratchpad. Undo each break with Edit, with the old text copied from the file and not from memory; never copy a file back with `cp`. After the last restore compare each with `cmp`: the restore is finished only when every file is equal. Put the result in the hand-off (REVIEW_LOG 44, 57, 67).
 
 To test an in-between state (a dialog while an action runs, a listing while its delete finishes), hold the action there with a gate in the fake, then check what is shown (REVIEW_LOG 47).
 
 A ViewModel test counts for TC3 only when a break in the ViewModel itself makes it fail; a break in a use case is not enough (REVIEW_LOG 49).
 
-Every branch that turns a result into a state, and the Loading state while Retry waits, needs a test that fails when that branch is changed, and a fake records the arguments it is given so the tests can check them (REVIEW_LOG 49, 52).
+Every branch that turns a result into a state, and the Loading state while Retry waits, needs a test that fails when that branch is changed, and a fake records the arguments it is given so the tests can check them. A test that something is refused comes with a test that the right input is accepted, through the whole path (for example sign up, log out, then log in to the same account) (REVIEW_LOG 49, 52, 73).
 
 A file that exists only on the user's machine and is kept out of git (for example `google-services.json`) is a blocker to report. Never create or fake it.
 

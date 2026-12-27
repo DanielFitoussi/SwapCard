@@ -62,7 +62,7 @@ Before ordering the slices (build-feature step 3), compare the type names in the
 ## 4. Wire it
 
 - `di/AppGraph.kt`: an accessor for the ViewModel, and a `@Provides` for a new repository (A5).
-- `navigation/TabEntries.kt` (tab roots) or `navigation/ListingEntries.kt` (screens above them): an entry composable like `FeedEntry`. Login and Sign up are still in `SwapCardApp.kt`. It gets the ViewModel with `viewModel {}`, collects with `collectAsStateWithLifecycle` (A8) and passes the screen the state, `onEvent` and the navigation lambdas, never the Navigator.
+- `navigation/TabEntries.kt` (tab roots) or `navigation/ListingEntries.kt` (screens above them): an entry composable like `FeedEntry`. Login and Sign up are in `navigation/LoggedOutEntries.kt`. It gets the ViewModel with `viewModel {}`, collects with `collectAsStateWithLifecycle` (A8) and passes the screen the state, `onEvent` and the navigation lambdas, never the Navigator.
 - `navigation/ViewModelFactories.kt`: the factory lambda, which `MainActivity.kt` fills in, as for the Feed. In the layers table of `docs/architecture.md`, `navigation/` may import Navigation 3, feature packages and `ui/`, and never imports `data/` (A7).
 
 Three things the Feed does not show. Name them in the plan:
