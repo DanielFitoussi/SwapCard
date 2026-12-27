@@ -41,6 +41,22 @@ Never edit or write a file, and never run `git add`, `commit`, `stash`, `checkou
 
 Open `references/checklists.md` and go through every group the change touches. Do the navigation checklist first when the change touches navigation. Do scope and correctness (BUG) every time. For each rule, look for a line that breaks it. If you cannot point to a line, there is no finding.
 
+Before you read the logic of a changed Kotlin file, answer three questions, in this order:
+1. Which layer is it in?
+2. What does it import?
+3. Which rule id (A1 to A8) does that break, if any?
+
+The layers and what each may import are under "Layers" in `docs/architecture.md`.
+
+When the change touches Kotlin files, fill the report's "Architecture" table: one row for each of A1 to A8, DA1 and DA2, as pass, fail or n/a, with the evidence.
+- A row judges the lines the change adds or edits (step 1).
+- Pass: quote the `file:line` that shows it. For a rule that forbids something, give the search you ran, over which files, and that it found nothing.
+- Fail: name its finding (R1).
+- n/a: say in a few words why the change does not touch the rule.
+- A pass with no evidence is not a pass: write "not checked" and list the id under Not run.
+
+A row is not a finding. A fail has one, with its line, as above. Pass and n/a rows add none, so a clean change still gets Approve with zero findings.
+
 ## 5. Write the findings
 
 - One finding per root cause. The same mistake on four screens is one finding that lists the places.
