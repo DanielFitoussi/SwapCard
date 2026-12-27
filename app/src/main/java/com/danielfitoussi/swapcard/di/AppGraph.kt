@@ -1,5 +1,6 @@
 package com.danielfitoussi.swapcard.di
 
+import com.danielfitoussi.swapcard.createlisting.CreateListingViewModel
 import com.danielfitoussi.swapcard.data.InMemoryCardRepository
 import com.danielfitoussi.swapcard.data.InMemoryChosenCardStore
 import com.danielfitoussi.swapcard.data.InMemoryListingRepository
@@ -36,6 +37,9 @@ interface AppGraph {
 
     // The pick card ViewModel needs the saved state of its navigation entry.
     val pickCardViewModelFactory: PickCardViewModel.Factory
+
+    // The create ViewModel needs the saved state of its navigation entry.
+    val createListingViewModelFactory: CreateListingViewModel.Factory
 
     @Provides
     @SingleIn(AppScope::class)

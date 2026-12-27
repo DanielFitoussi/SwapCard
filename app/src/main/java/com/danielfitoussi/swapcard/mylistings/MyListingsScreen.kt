@@ -11,9 +11,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -32,9 +36,24 @@ fun MyListingsScreen(
     navigation: MyListingsNavigation,
     modifier: Modifier = Modifier
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    // Shown once, then reported (A3).
+    if ((uiState as? MyListingsUiState.Content)?.justPublished == true) {
+        val message = stringResource(R.string.listing_published)
+        LaunchedEffect(Unit) {
+            // Leaving the screen counts as shown, so a cancelled effect reports it too.
+            // A rotation while the snackbar shows therefore ends it, which is accepted.
+            try {
+                snackbar.showSnackbar(message)
+            } finally {
+                onEvent(MyListingsEvent.PublishedShown)
+            }
+        }
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(text = stringResource(R.string.screen_my_listings_title)) }) }
+        topBar = { TopAppBar(title = { Text(text = stringResource(R.string.screen_my_listings_title)) }) },
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { innerPadding ->
         val content = Modifier
             .fillMaxSize()
@@ -109,6 +128,13 @@ private fun MyListingsPreview(uiState: MyListingsUiState) {
 @Composable
 private fun MyListingsContentPreview() {
     MyListingsPreview(MyListingsUiState.Content(PreviewOwnListings))
+}
+
+// The snackbar is shown by an effect, so it appears only in a running preview.
+@ThemePreviews
+@Composable
+private fun MyListingsPublishedPreview() {
+    MyListingsPreview(MyListingsUiState.Content(PreviewOwnListings, justPublished = true))
 }
 
 @ThemePreviews

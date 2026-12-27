@@ -34,6 +34,7 @@
     <string name="my_listings_active">Active</string>
     <string name="action_edit">Edit</string>
     <string name="my_listings_edit_description">Edit %1$s</string>
+    <string name="listing_published">Listing published.</string>
 
     <!-- Profile (docs/ux/EXPERIENCE.md, SCR9) -->
     <string name="profile_picture_description">Your profile picture</string>
@@ -76,6 +77,19 @@
     <string name="listing_description_label">Description</string>
     <string name="listing_contact_label">Contact details</string>
 
+    <!-- Create listing (docs/ux/EXPERIENCE.md, SCR5) -->
+    <string name="create_choose_card">Choose card</string>
+    <string name="create_change_card">Change card</string>
+    <string name="create_loading_card">Loading card…</string>
+    <string name="create_card_not_restored">Could not load your chosen card.</string>
+    <string name="create_publish">Publish</string>
+    <string name="create_publishing">Publishing…</string>
+    <string name="create_incomplete">Some fields are empty. Fill in every field to publish.</string>
+    <string name="create_no_card">Choose a card and a version to publish.</string>
+    <string name="create_invalid_price">Enter a price above zero.</string>
+    <string name="create_offline">No network. Nothing was published. Your input is kept.</string>
+    <string name="create_unreachable">The card source is not reachable. Publishing is blocked until you retry.</string>
+
     <!-- Edit listing (docs/ux/EXPERIENCE.md, SCR8) -->
     <string name="action_close">Close</string>
     <string name="edit_fixed_card">%1$s · %2$s · %3$s</string>
@@ -117,6 +131,4 @@
     <string name="temporary_log_in">Temporary: log in</string>
     <string name="temporary_create_account">Temporary: create account</string>
     <string name="temporary_open_listing">Temporary: open listing</string>
-    <string name="temporary_choose_card">Temporary: choose card</string>
-    <string name="temporary_publish">Temporary: publish</string>
 </resources>

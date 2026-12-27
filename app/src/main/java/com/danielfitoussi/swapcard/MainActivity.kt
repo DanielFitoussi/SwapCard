@@ -23,7 +23,8 @@ class MainActivity : ComponentActivity() {
                         newProfileViewModel = { graph.profileViewModel },
                         newListingDetailsViewModel = { id -> graph.listingDetailsViewModelFactory.create(id) },
                         newEditListingViewModel = { id, saved -> graph.editListingViewModelFactory.create(id, saved) },
-                        newPickCardViewModel = { saved -> graph.pickCardViewModelFactory.create(saved) }
+                        newPickCardViewModel = { saved -> graph.pickCardViewModelFactory.create(saved) },
+                        newCreateListingViewModel = { saved -> graph.createListingViewModelFactory.create(saved) }
                     )
                 )
             }

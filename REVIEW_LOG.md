@@ -407,3 +407,38 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: detekt, in the check run of slice 2.
 - Fix: ListingFieldActions has its own file, and the listingform rule is its own test.
 - Rule: a plan checks each new file's name against its declarations, and a rule added to a long test against the complexity limit.
+
+## 59 · A previews file one function over the limit (step 3.4)
+- Generated: CreateListingPreviews.kt with the 11 planned previews and a helper they share, 12 functions.
+- Why wrong: detekt's TooManyFunctions allows 11 in a file, so CI would fail; before writing the file, only MatchingDeclarationName and CyclomaticComplexMethod were counted.
+- Found by: detekt, in the check run of slice 3.
+- Fix: the helper, CreateScreenPreview, is in CreateListingScreen.kt, as EditScreenPreview is in the Edit listing screen.
+- Rule: a planned file's function count includes its helpers, and every detekt limit is counted, not only the last ones that failed.
+
+## 60 · An error reported as handled only after the scroll (step 3.4)
+- Generated: two effects on Create listing that scrolled to a new message and only then reported it as handled, to ListingFormFields' notice and to the ViewModel.
+- Why wrong: a newer scroll request or the user's own scroll can cancel the suspended scroll, so the report is skipped and a rotation would move the focus or scroll again.
+- Found by: the agent, rereading the two effects before the docs; no test covers it and it was not seen on a device.
+- Fix: both effects report the error as handled before they scroll.
+- Rule: in an effect, a state change that must happen is made before a suspend call that can be cancelled.
+
+## 61 · "Listing published." could come back (step 3.4)
+- Generated: a snackbar on My listings that reported itself as shown only after showSnackbar returned.
+- Why wrong: leaving the screen cancels the effect before the report, and the flag is in the repository, so the message showed again on a later visit, even after the listing was deleted.
+- Found by: the reviewer agent.
+- Fix: PublishedShown is sent in a finally block around showSnackbar; a rotation while the snackbar shows ends it, which is accepted.
+- Rule: a message whose flag outlives its screen is reported as shown also when its effect is cancelled.
+
+## 62 · A second Retry left the first restore running (step 3.4)
+- Generated: a restore() that started a new job without cancelling the one before it.
+- Why wrong: after two Retry taps only the second job was tracked, so the first could answer later and replace a card the user had chosen meanwhile (SL7).
+- Found by: the reviewer agent.
+- Fix: restore() cancels the earlier job first, with the test extra_restore_twice_newChoiceWins.
+- Rule: a job that is kept to be cancelled is cancelled before another one takes its place.
+
+## 63 · The scroll ran when the keyboard closed (step 3.4)
+- Generated: an effect that brought the message and its field into view at every change of the keyboard's height while the field had focus.
+- Why wrong: closing the keyboard could scroll back to a field the user had scrolled away from; the plan spoke only of the keyboard opening.
+- Found by: the reviewer agent, from the code; not seen on a device.
+- Fix: the field is brought into view only when the height grows; no unit test covers it.
+- Rule: an effect that follows a value says which direction of change it reacts to.
