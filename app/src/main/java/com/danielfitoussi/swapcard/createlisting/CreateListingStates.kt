@@ -28,6 +28,7 @@ import com.danielfitoussi.swapcard.listingform.ListingFormFields
 import com.danielfitoussi.swapcard.listingtext.label
 import com.danielfitoussi.swapcard.ui.InlineError
 import com.danielfitoussi.swapcard.ui.LoadingIndicator
+import com.danielfitoussi.swapcard.ui.Notice
 import com.danielfitoussi.swapcard.ui.theme.spacing
 
 // One column, so the card, the messages and the button scroll with the fields.
@@ -167,13 +168,13 @@ private fun fieldNotice(form: CreateListingUiState.Form, onEvent: (CreateListing
     } else {
         R.string.create_incomplete
     }
-    return FieldNotice(
-        field = field,
+    val notice = Notice(
         message = stringResource(message),
         errorId = form.errorId,
         isHandled = form.errorId == form.handledErrorId,
         onHandled = { onEvent(CreateListingEvent.ErrorHandled(form.errorId)) }
     )
+    return FieldNotice(field, notice)
 }
 
 private fun fieldActions(onEvent: (CreateListingEvent) -> Unit) = ListingFieldActions(
