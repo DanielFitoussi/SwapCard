@@ -11,7 +11,8 @@ val CHARIZARD = Card("base1-4", "Charizard", "Base Set")
 
 // Answers at once unless a test sets a gate or a failure.
 class FakeCardRepository : CardRepository {
-    // What search and variants were asked for.
+    // What card, search and variants were asked for.
+    val askedCards = mutableListOf<String>()
     val searched = mutableListOf<String>()
     val askedVariants = mutableListOf<String>()
 
@@ -25,8 +26,11 @@ class FakeCardRepository : CardRepository {
     var failure: IOException? = null
     val searchGates = mutableMapOf<String, CompletableDeferred<Unit>>()
     var variantsGate: CompletableDeferred<Unit>? = null
+    var cardGate: CompletableDeferred<Unit>? = null
 
     override suspend fun card(cardId: String): Card? {
+        askedCards += cardId
+        cardGate?.await()
         failure?.let { throw it }
         return cards.firstOrNull { it.id == cardId }
     }

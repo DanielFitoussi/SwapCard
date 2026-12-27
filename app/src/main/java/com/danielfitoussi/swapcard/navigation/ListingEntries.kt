@@ -8,8 +8,9 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.danielfitoussi.swapcard.createlisting.CreateListingEvent
+import com.danielfitoussi.swapcard.createlisting.CreateListingNavigation
 import com.danielfitoussi.swapcard.createlisting.CreateListingScreen
+import com.danielfitoussi.swapcard.createlisting.CreateListingViewModel
 import com.danielfitoussi.swapcard.editlisting.EditListingNavigation
 import com.danielfitoussi.swapcard.editlisting.EditListingScreen
 import com.danielfitoussi.swapcard.editlisting.EditListingViewModel
@@ -47,6 +48,20 @@ private fun EditListingEntry(
 }
 
 @Composable
+private fun CreateListingEntry(
+    newViewModel: (SavedStateHandle) -> CreateListingViewModel,
+    navigation: CreateListingNavigation
+) {
+    val createListingViewModel = viewModel { newViewModel(createSavedStateHandle()) }
+    val uiState by createListingViewModel.uiState.collectAsStateWithLifecycle()
+    CreateListingScreen(
+        uiState = uiState,
+        onEvent = createListingViewModel::onEvent,
+        navigation = navigation
+    )
+}
+
+@Composable
 private fun PickCardEntry(
     newViewModel: (SavedStateHandle) -> PickCardViewModel,
     onBack: () -> Unit,
@@ -74,12 +89,14 @@ internal fun EntryProviderScope<NavKey>.listingEntries(navigator: Navigator, fac
         )
     }
     entry<CreateListing> {
-        CreateListingScreen(onEvent = { event ->
-            when (event) {
-                CreateListingEvent.ChooseCard -> navigator.navigate(PickCard)
-                CreateListingEvent.Publish -> navigator.showMyListings()
-            }
-        })
+        CreateListingEntry(
+            newViewModel = factories.newCreateListingViewModel,
+            navigation = CreateListingNavigation(
+                onClose = { navigator.goBack() },
+                onChooseCard = { navigator.navigate(PickCard) },
+                onPublished = { navigator.showMyListings() }
+            )
+        )
     }
     entry<PickCard> {
         PickCardEntry(

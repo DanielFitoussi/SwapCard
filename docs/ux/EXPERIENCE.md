@@ -436,11 +436,13 @@ Components
 - Switch: Open to trade.
 - Button: Publish.
 - Card: Inline error messages with the errorContainer role.
-- CircularProgressIndicator: Publishing and retry wait.
+- CircularProgressIndicator: Publishing, retry wait and card restore.
 
 States
 | State | When it appears | UI text | Component | Leaves by |
 |---|---|---|---|---|
+| Restoring | The app was killed and the chosen card is being asked for again (SL7). | Loading text: "Loading card…", in the chosen card's place. The form stays usable and Publish is disabled. | CircularProgressIndicator | The answer shows Card chosen or Not restored; a card the source no longer has leaves no card chosen. |
+| Not restored | The chosen card could not be loaded again. | Message: "Could not load your chosen card."<br>Button: "Retry"<br>Button: "Choose card"<br>The form stays usable. | Card (errorContainer), OutlinedButton | Retry loads the card again; Choose card goes to SCR6. |
 | Content | The form is empty, no card chosen. | Button: "Choose card"<br>Button: "Add photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Publish" | OutlinedButton, ExposedDropdownMenuBox, OutlinedTextField, Switch, Button | Choose card goes to SCR6. |
 | Card chosen | A card and a version were chosen on SCR6 (M2.1, M3). | Chosen card: "Charizard · Base Set · Holo"<br>Button: "Change card"<br>Button: "Add photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Publish" | Button, OutlinedTextField | Publish creates the listing and opens SCR7. |
 | Publishing | After tapping Publish (T4.1). | Loading text: "Publishing…" | CircularProgressIndicator | Success goes to SCR7 Published; failure goes to an error state. |
@@ -451,6 +453,12 @@ States
 | Offline | No network when publishing (M4.5). | Message: "No network. Nothing was published. Your input is kept."<br>Chosen card: "Charizard · Base Set · Holo"<br>Button: "Change card"<br>Button: "Add photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Publish" | Card (errorContainer), form | The user connects and taps Publish. |
 | Card source unreachable | The card source is down when publishing (M5.1). | Message: "The card source is not reachable. Publishing is blocked until you retry."<br>Button: "Retry"<br>Chosen card: "Charizard · Base Set · Holo"<br>Button: "Change card"<br>Button: "Add photo"<br>Condition field label: "Condition"<br>Price field label: "Price (USD)"<br>Description field label: "Description"<br>Contact field label: "Contact details"<br>Switch: "Open to trade"<br>Button: "Publish" | Card (errorContainer), OutlinedButton | Retry publishes without retyping (M5.2). |
 | Permission denied | Cannot occur | cannot occur: the photo is chosen with the system photo picker, which needs no permission | cannot occur | none |
+
+Message position
+- Each message sits directly above what is wrong: a missing field or a bad price above that field, "Choose a card and a version to publish." above the card, offline and unreachable above Publish.
+- With the keyboard open in portrait, the message and its field are both in view. In landscape, when both cannot fit, the field wins and the message is one scroll above it.
+
+Not built yet: "Add photo" is hidden until the photo stages, and a missing photo does not block Publish.
 
 Accessibility notes
 - Choosing a photo uses the system photo picker, so no permission is requested (L3).

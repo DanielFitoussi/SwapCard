@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source), and the publish use case with its repository method, not yet called by any screen; the other screens are placeholders. Create listing will have no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
+Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source) and the Create listing screen (publish with its messages and "Listing published." on My listings; no photo, and no real network or card source to lose); the other screens are placeholders. Create listing has no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -68,7 +68,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details, Edit listing and Pick card boxes exist: the six screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile, for publishing a listing and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet, and no screen calls the publish use case. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details, Edit listing, Pick card and Create listing boxes exist: the seven screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile, for publishing a listing and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
 
 ```mermaid
 flowchart LR
@@ -148,7 +148,7 @@ flowchart LR
   VDetails --> ICard
   VDetails --> UDelete
   VDetails --> USold
-  VCreate --> IListing
+  VCreate --> ICard
   VCreate --> UPublish
   VPick --> ICard
   VPick --> IChosen

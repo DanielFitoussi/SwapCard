@@ -12,6 +12,13 @@ Approved on 27.12.2026, with the user's decisions and changes in it. Two PRs: PR
 - **D4 Error position.** Each message sits directly above what is wrong, not at the top as on SCR8. Offline and unreachable sit above Publish.
 - **D5 Size.** Two PRs.
 
+Added on 27.12.2026, after PR 1 was merged, from reading PR 2 against the merged code:
+
+- **D6 First empty field.** `firstEmptyField()` in `domain/ListingFields.kt` is the only place that knows the blank rule, and `checkListingFields` uses it. It returns a `ListingField` (condition, price, description, contact, in that order) or null. The ViewModel asks it where the message and the focus go. Edit listing gets the same results as now.
+- **D7 Low window.** In portrait with the keyboard open, the message and its field are both in view, at the normal font and at 200%. Only in landscape, when both cannot fit, the focused field wins and the message is one scroll above it.
+- **D8 `listingform/FieldNotice.kt`.** The message and the focus reach `ListingFormFields` as one class, in its own file (`MatchingDeclarationName`, REVIEW_LOG 58).
+- **D9 `FakeCardRepository.card`** gets a gate and records the ids it is asked for, so the restore tests can hold the in-between state (REVIEW_LOG 47).
+
 ## States
 
 No row of the SCR5 table is left for later. Empty and Permission denied cannot occur.
@@ -37,13 +44,13 @@ No row of the SCR5 table is left for later. Empty and Permission denied cannot o
 - The ViewModel collects `ChosenCardStore` in `viewModelScope` and saves id and version. A card in the store wins over the saved one.
 - The store's first value after process death is null. **A null from the store never erases the saved id and version.** Only a null answer from `card(id)` and a successful publish do.
 - After process death: call `CardRepository.card(id): Card?`, then `choose` it again. It is needed because `variants` has no name or set.
-- A failure shows Not restored (D3). Choosing another card cancels the restore.
+- A failure shows Not restored (D3). Choosing another card cancels the restore. A second Retry cancels the restore before it (added after the review).
 - `clear()` runs on success and in `onCleared()`. A rotation or a trip to SCR6 keeps the ViewModel, so neither clears.
 
 ## After Publish, second tap, closing
 
 - Already there: newest-first lists, `navigator.showMyListings()`.
-- Added: `ListingRepository.publish(NewListing)`, `justPublished: StateFlow<Boolean>`, `publishedShown()`. My listings puts the flag in `Content`, shows the "Listing published." snackbar and sends `PublishedShown` (decision 0006).
+- Added: `ListingRepository.publish(NewListing)`, `justPublished: StateFlow<Boolean>`, `publishedShown()`. My listings puts the flag in `Content`, shows the "Listing published." snackbar and sends `PublishedShown` (decision 0006). Changed after the review: leaving the screen counts as shown, so it is sent in a `finally`; a rotation while the snackbar shows ends it, which is accepted.
 - A second tap is ignored while `isPublishing`; the spinner also replaces the form.
 - Close and Back stay allowed: the publish is cancelled and nothing is saved. With Firestore later, a transaction already sent may still commit; this goes in the hand-off.
 
@@ -52,9 +59,9 @@ No row of the SCR5 table is left for later. Empty and Permission denied cannot o
 - The whole form is one scrolling column with `imePadding`; card section, messages and button scroll with the fields.
 - Each failure raises `errorId`. The screen brings the message into view and moves the focus, then sends `ErrorHandled(errorId)`. It acts only while `errorId != handledErrorId`.
 - **The handled id is kept in the ViewModel** (`handledErrorId` in `Form`), so a rotation or a return from SCR6 moves no focus and opens no keyboard. Not `rememberSaveable`: after process death `errorId` starts again at 0, and a restored id would swallow a new error.
-- Focus is for fields only: Missing field goes to the first empty one (condition, price, description, contact), Invalid price to price.
+- Focus is for fields only: Missing field goes to the one `firstEmptyField()` names (D6), Invalid price to price.
 - No card or version requests no focus: a Compose `Button` is focusable only outside touch mode (`Focusability.SystemDefined`, checked in the 1.10.4 sources). Its message is brought into view. Offline and unreachable move no focus.
-- When the keyboard opens, the message and the field are both still in view.
+- When the keyboard opens, the message and the field are both still in view; in landscape the field wins if both cannot fit (D7). Only a growing keyboard scrolls; closing it moves nothing (after the review).
 - Choosing a card clears the "No card or version" message.
 - `ui/InlineError` is a polite live region, so the message is announced (SCR5 accessibility notes). Edit listing and Profile get it too.
 
@@ -72,7 +79,11 @@ No row of the SCR5 table is left for later. Empty and Permission denied cannot o
 
 **PR 2**
 - `createlisting/`: `CreateListingUiState.kt`, `CreateListingViewModel.kt`, `CreateListingScreen.kt` (replaces the placeholder and its enum), `CreateListingStates.kt`, `CreateListingPreviews.kt`.
-- `listingform/ListingFormFields.kt`: a place for a message above a field, and focus.
+- `listingform/ListingFormFields.kt`: a place for a message above a field, and focus. Edit listing passes none and looks and behaves as now.
+- New `listingform/FieldNotice.kt` (D8).
+- `domain/ListingFields.kt`: `ListingField` and `firstEmptyField()` (D6).
+- `app/src/main/res/values/strings.xml`.
+- Tests: new `createlisting/CreateListingViewModelTest.kt`; change `domain/ListingFieldsTest.kt`, `mylistings/MyListingsViewModelTest.kt`, `testing/FakeCardRepository.kt` (D9).
 - `mylistings/`: UiState, ViewModel and Screen.
 - `di/AppGraph.kt`: accessor `createListingViewModelFactory`, no new `@Provides`.
 - `navigation/ListingEntries.kt`: entry with `viewModel {}`, `collectAsStateWithLifecycle`, no Navigator passed to the screen.
@@ -89,7 +100,7 @@ No row of the SCR5 table is left for later. Empty and Permission denied cannot o
 - Parameters: screen 4, ViewModel 4, factory 1, use case 4, `invoke` 2, `ListingFormFields` at most 4, `ListingFieldActions` 5, entry 2.
 - `ViewModelFactories` gets a 7th property; it is a data class, which the rule ignores by default.
 - Functions: ViewModel about 9; `InMemoryListingRepository` 9; its interface 8; `ListingEntries.kt` 5.
-- SCR5 has 11 previews, hence the separate `CreateListingPreviews.kt`. No other new file passes 9.
+- SCR5 has 11 previews, hence the separate `CreateListingPreviews.kt`. Changed while building: with their helper they made 12 functions, so `CreateScreenPreview` is in `CreateListingScreen.kt`, as `EditScreenPreview` is. No other new file passes 9.
 - `FakeListingRepository` reaches 13; `TooManyFunctions` excludes test folders.
 
 ## Tests (TC3)
@@ -104,8 +115,10 @@ No row of the SCR5 table is left for later. Empty and Permission denied cannot o
 **PR 2**
 - `CreateListingViewModelTest`, outcomes: `m2_1_chosenCard_isShown`, `m4_1_publish_showsPublishingThenPublished` (gate, checks the arguments), `m4_3_incomplete_keepsInput`, `m4_4_invalidPrice_keepsInput`, `m3_2_noCard_showsMessage`, `m4_5_offline_keepsInput`, `m5_1_unreachable_keepsInput`, `m5_2_retry_publishesWithoutRetyping`, `extra_secondTap_isIgnored`, `extra_sameErrorTwice_isNewEachTime`, `extra_errorHandled_isRemembered`, `extra_chosenCard_clearsNoCardError`.
 - Same file, card and state: `extra_typedInput_survivesNewViewModel`, `extra_restore_showsRestoringThenCard`, `extra_restore_unreachable_thenRetry_loads`, `extra_restore_offline_showsNotRestored`, `extra_restore_cardGone_isForgotten`, `extra_restore_newChoice_wins`, `extra_published_clearsStore`, `extra_cleared_clearsStore`.
-- If `extra_restore_showsRestoringThenCard` does not fail when a null from the store erases the saved id and version, add `extra_restore_emptyStore_keepsSavedCard`.
+- If `extra_restore_showsRestoringThenCard` does not fail when a null from the store erases the saved id and version, add `extra_restore_emptyStore_keepsSavedCard`. While building it did fail, so the extra test was not added.
+- Where the message goes (D6): in `CreateListingViewModelTest`, `extra_incomplete_pointsAtFirstEmptyField` and `extra_invalidPrice_pointsAtPrice`; in `ListingFieldsTest`, `extra_firstEmptyField_followsFormOrder`.
 - `MyListingsViewModelTest`: `m4_1_justPublished_isShown`, `extra_publishedShown_clearsMessage`.
+- Added after the review, in `CreateListingViewModelTest`: `extra_restore_retryFailsAgain_showsNotRestored`, `extra_restore_twice_newChoiceWins`, `extra_publishAgain_clearsOldMessage`, `extra_offlineAfterFieldError_hasNoField`.
 - Previews: `CreateListing` + `Content`, `CardChosen`, `Restoring`, `NotRestored`, `Publishing`, `Missing`, `NoCard`, `InvalidPrice`, `Offline`, `Unreachable`, `Published` + `Preview`; `MyListingsPublishedPreview`.
 - Each new test is seen failing. ViewModel tests break the ViewModel itself. Broken files are copied to the scratchpad and compared with `cmp` after the restore.
 
@@ -114,7 +127,7 @@ No row of the SCR5 table is left for later. Empty and Permission denied cannot o
 - PR 1 slices: (1) domain, data, fakes and their tests; (2) `listingform/`, `ui/`, Edit listing, strings, `ArchitectureTest`; (3) docs.
 - After each slice run test, assembleDebug and `detekt detektMain detektTest`; lint at the end.
 - Emulator, PR 1: Edit listing looks and saves as before.
-- Emulator, PR 2: publish from the Feed and from My listings, "022" shows $22.00, the three input errors and their focus, **the message and the focused field both in view with the keyboard open**, rotation and a trip to SCR6 after an error move no focus, `am kill` restore, landscape with keyboard at 200% font, light and dark.
+- Emulator, PR 2: publish from the Feed and from My listings, "022" shows $22.00, the three input errors and their focus, **the message and the focused field both in view with the keyboard open in portrait, at the normal font and at 200%** (in landscape the field may win), rotation and a trip to SCR6 after an error move no focus, `am kill` restore, landscape with keyboard at 200% font, light and dark.
 
 ## Not met after this
 

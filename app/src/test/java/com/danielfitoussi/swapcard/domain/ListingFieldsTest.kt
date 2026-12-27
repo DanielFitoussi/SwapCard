@@ -20,6 +20,17 @@ class ListingFieldsTest {
     }
 
     @Test
+    fun extra_firstEmptyField_followsFormOrder() {
+        val empty = ListingFields(null, "", " ", "", false)
+
+        assertEquals(ListingField.Condition, firstEmptyField(empty))
+        assertEquals(ListingField.Price, firstEmptyField(empty.copy(condition = CardCondition.Damaged)))
+        assertEquals(ListingField.Description, firstEmptyField(fields.copy(description = " ", contactDetails = "")))
+        assertEquals(ListingField.Contact, firstEmptyField(fields.copy(contactDetails = "")))
+        assertNull(firstEmptyField(fields))
+    }
+
+    @Test
     fun extra_priceText_parsesToCents() {
         assertEquals(1_200L, parsePriceCents("12"))
         assertEquals(1_250L, parsePriceCents("12.5"))

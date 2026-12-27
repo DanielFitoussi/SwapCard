@@ -1,6 +1,7 @@
 package com.danielfitoussi.swapcard.navigation
 
 import androidx.lifecycle.SavedStateHandle
+import com.danielfitoussi.swapcard.createlisting.CreateListingViewModel
 import com.danielfitoussi.swapcard.editlisting.EditListingViewModel
 import com.danielfitoussi.swapcard.feed.FeedViewModel
 import com.danielfitoussi.swapcard.listingdetails.ListingDetailsViewModel
@@ -15,5 +16,6 @@ data class ViewModelFactories(
     val newProfileViewModel: () -> ProfileViewModel,
     val newListingDetailsViewModel: (String) -> ListingDetailsViewModel,
     val newEditListingViewModel: (String, SavedStateHandle) -> EditListingViewModel,
-    val newPickCardViewModel: (SavedStateHandle) -> PickCardViewModel
+    val newPickCardViewModel: (SavedStateHandle) -> PickCardViewModel,
+    val newCreateListingViewModel: (SavedStateHandle) -> CreateListingViewModel
 )

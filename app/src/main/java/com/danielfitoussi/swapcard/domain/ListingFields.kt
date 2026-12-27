@@ -28,11 +28,23 @@ sealed interface ListingFieldsCheck {
     data object InvalidPrice : ListingFieldsCheck
 }
 
+// The fields a seller has to fill in, in the order of the form.
+enum class ListingField { Condition, Price, Description, Contact }
+
+// The first field left empty, or null when every one is filled. The only place that knows what empty means.
+fun firstEmptyField(fields: ListingFields): ListingField? = when {
+    fields.condition == null -> ListingField.Condition
+    fields.price.isBlank() -> ListingField.Price
+    fields.description.isBlank() -> ListingField.Description
+    fields.contactDetails.isBlank() -> ListingField.Contact
+    else -> null
+}
+
 // The field rules of publish and edit, written once. An empty field is reported before a bad price.
 fun checkListingFields(fields: ListingFields): ListingFieldsCheck {
-    val condition = fields.condition
-    val texts = listOf(fields.price, fields.description, fields.contactDetails)
-    if (condition == null || texts.any { it.isBlank() }) return ListingFieldsCheck.Incomplete
+    // A missing condition is an empty field, so a filled form always has one.
+    val condition = fields.condition.takeIf { firstEmptyField(fields) == null }
+        ?: return ListingFieldsCheck.Incomplete
     val cents = parsePriceCents(fields.price)
     return if (cents == null) {
         ListingFieldsCheck.InvalidPrice

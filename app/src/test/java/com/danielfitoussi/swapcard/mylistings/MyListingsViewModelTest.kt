@@ -86,6 +86,28 @@ class MyListingsViewModelTest {
     }
 
     @Test
+    fun m4_1_justPublished_isShown() = runTest {
+        val viewModel = collectedViewModel()
+        repository.emitMine(listOf(listing))
+
+        repository.justPublished.value = true
+
+        assertEquals(MyListingsUiState.Content(listOf(listing), justPublished = true), viewModel.uiState.value)
+    }
+
+    @Test
+    fun extra_publishedShown_clearsMessage() = runTest {
+        val viewModel = collectedViewModel()
+        repository.emitMine(listOf(listing))
+        repository.justPublished.value = true
+
+        viewModel.onEvent(MyListingsEvent.PublishedShown)
+
+        assertEquals(MyListingsUiState.Content(listOf(listing)), viewModel.uiState.value)
+        assertEquals(false, repository.justPublished.value)
+    }
+
+    @Test
     fun c5_2_noListings_isEmpty() = runTest {
         val viewModel = collectedViewModel()
 
