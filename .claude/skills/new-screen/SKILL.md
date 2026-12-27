@@ -1,6 +1,6 @@
 ---
 name: new-screen
-description: SwapCard's step-by-step procedure for adding one screen of docs/ux/EXPERIENCE.md (SCR1 to SCR9) as a full vertical slice, the way the Feed was built - state table to UiState, ViewModel, screen, Metro graph, navigation entry, strings, tests and previews. Use whenever the user asks to build, add, implement, finish or "do" a screen, or to replace a placeholder screen ("build the Profile screen", "add My listings", "do SCR4", "make login real"), and whenever a feature plan adds a screen, even if they never say "screen" or "slice". Use it together with build-feature. Not for fixing a bug in an existing screen, changing the theme or editing the spec files.
+description: SwapCard's step-by-step procedure for adding one screen of docs/ux/EXPERIENCE.md (SCR1 to SCR9) as a full vertical slice, the way the Feed was built - state table to UiState, ViewModel, screen, Metro graph, navigation entry, strings, tests and previews. Use whenever the user asks to build, add, implement, finish or "do" a screen ("build the Profile screen", "add My listings", "do SCR4", "make login real"), and whenever a feature plan adds a screen, even if they never say "screen" or "slice". Use it together with build-feature. Not for fixing a bug in an existing screen, changing the theme or editing the spec files.
 ---
 
 # new-screen
@@ -26,7 +26,7 @@ Steps 2 to 7 go in the plan, before the wait for approval. Check the plan agains
 - [ ] the entry and its file, with `viewModel {}`, `collectAsStateWithLifecycle` and no Navigator passed to the screen
 - [ ] the factory lambda in `ViewModelFactories.kt` and `MainActivity.kt`
 - [ ] for a screen with a text field: what scrolls together, and where each message shows
-- [ ] each new string, and each `temporary_` string to remove, with what the search found using it
+- [ ] each new string
 - [ ] each test by name, and that TC3 applies
 - [ ] each `@ThemePreviews` preview by name, one per UiState case
 
@@ -51,13 +51,11 @@ Read the screen's section in `docs/ux/EXPERIENCE.md`: components, state table, e
 Under `app/src/main/java/com/danielfitoussi/swapcard/`:
 - `<feature>/<Name>UiState.kt`: the UiState and the Event type.
 - `<feature>/<Name>ViewModel.kt`
-- `<feature>/<Name>Screen.kt`: replaces the placeholder, and its temporary Event enum goes.
+- `<feature>/<Name>Screen.kt`
 - `<feature>/<Name>States.kt`: only when detekt's `TooManyFunctions` needs the split.
 - A repository (interface in `domain/`, implementation in `data/`): only when it does not exist yet. A new method goes on the existing one.
 - A use case in `domain/`: wherever A4 requires one, even when the repository exists.
 - `app/src/test/java/com/danielfitoussi/swapcard/testing/Fake<Repository>.kt`
-
-Before ordering the slices (build-feature step 3), compare the type names in the placeholder with the new ones; a slice that declares one of them also replaces the placeholder (REVIEW_LOG 38, 41).
 
 ## 4. Wire it
 
@@ -72,7 +70,7 @@ Three things the Feed does not show. Name them in the plan:
 
 ## 5. Strings
 
-Every UI text of the screen goes into `strings.xml` exactly as EXPERIENCE.md writes it (U3). Sample rows and names are data: they belong in previews and fakes. Before removing a `temporary_` string, search the whole of `app/src/` for it; another placeholder or a preview may use it (REVIEW_LOG 35).
+Every UI text of the screen goes into `strings.xml` exactly as EXPERIENCE.md writes it (U3). Sample rows and names are data: they belong in previews and fakes.
 
 ## 6. Tests
 

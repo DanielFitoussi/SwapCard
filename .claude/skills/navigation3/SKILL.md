@@ -79,7 +79,8 @@ If the same key value could sit on two stacks at once (for example `ListingDetai
 ## ViewModels per entry
 
 - `viewModel()` inside an entry is scoped to the Activity, not to the entry, unless `rememberViewModelStoreNavEntryDecorator()` is in `entryDecorators`. With the decorator, the ViewModel is created when the entry joins its stack and cleared when it is popped. Without it, a ViewModel for `ListingDetails("a")` is reused for `ListingDetails("b")`.
-- Passing the key to a ViewModel: with Metro, use `assistedMetroViewModel<VM, VM.Factory> { create(key) }` inside the entry, provided `LocalMetroViewModelFactory` (recipe `metroapp/.../passingarguments/viewmodels/metro`). The Metro setup (`@AssistedInject`, `@AssistedFactory`, `@ManualViewModelAssistedFactoryKey`, `@ContributesIntoMap`) is in `references/recipes.md`. Check it against what the course showed, because CLAUDE.md says to use only what was taught.
+- Passing the key to a ViewModel: with Metro, as in `EditListingViewModel`: `@Inject` on the class, `@Assisted` parameters, an `@AssistedFactory` interface, the factory exposed by `AppGraph`, and `viewModel { }` in the entry. The code is in `references/recipes.md` section 6. No extra dependency is needed.
+- `@AssistedInject` needs Metro 0.6.7 or later.
 - SwapCard does not share a ViewModel between entries. SCR5 and SCR6 each have their own, and the chosen card and version go through the create-listing draft in the data layer (docs/navigation.md section 1). For other apps: the library cannot share one between entries, and the recipe `sharedviewmodel` does it with its own decorator.
 - One-time results between screens: Navigation 3 has `ResultEventBus` (1.2), but SwapCard sends the "published" message through the repository (docs/navigation.md section 1). Do not add the bus.
 

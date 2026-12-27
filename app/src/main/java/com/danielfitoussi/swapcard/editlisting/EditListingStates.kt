@@ -21,7 +21,7 @@ import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingFields
 import com.danielfitoussi.swapcard.listingform.ListingFieldActions
 import com.danielfitoussi.swapcard.listingform.ListingFormFields
-import com.danielfitoussi.swapcard.listingtext.label
+import com.danielfitoussi.swapcard.listingtext.CardLineText
 import com.danielfitoussi.swapcard.ui.InlineError
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 import com.danielfitoussi.swapcard.ui.theme.spacing
@@ -66,15 +66,7 @@ private val EditError.message: Int
 @Composable
 private fun FixedCard(listing: Listing) {
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
-        Text(
-            text = stringResource(
-                R.string.edit_fixed_card,
-                listing.cardName,
-                listing.setName,
-                stringResource(listing.version.label)
-            ),
-            style = MaterialTheme.typography.titleMedium
-        )
+        CardLineText(listing.cardName, listing.setName, listing.version)
         Text(
             text = stringResource(R.string.edit_fixed_card_note),
             style = MaterialTheme.typography.bodyMedium,

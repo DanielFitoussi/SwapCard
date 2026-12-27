@@ -19,7 +19,7 @@ MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
 | `navigation/` | Keys, back stacks, `NavDisplay` | Navigation 3, feature packages, `ui/` | `data/` |
 | `ui/` | Theme, shared composables and the placing of a message by its field (`Notice`, `NoticedField`) | Compose, Material 3 | `domain/`, `data/`, `listingform/`, `listingtext/`, feature packages |
 | `listingform/` | The listing form fields that Create listing and Edit listing share; only screens import it | Compose, Material 3, `domain/`, `listingtext/`, `ui/`, the string ids (`R`) | `data/`, `di/`, `navigation/`, `loading/`, feature packages, Firebase, Room, Ktor |
-| `listingtext/` | The words for a listing's values, shared by screens | `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, `listingform/`, feature packages, Firebase, Room, Ktor |
+| `listingtext/` | The words for a listing's values and the text lines that show them, shared by screens | Compose, Material 3, `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, `listingform/`, feature packages, Firebase, Room, Ktor |
 
 Room entities and Firestore documents stay in `data/` and are mapped to `domain/` models.
 
@@ -71,12 +71,12 @@ flowchart LR
   Impl --> Sources[data sources]
 ```
 
-## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Log in, Sign up, Feed, My listings, Profile, Listing details, Edit listing, Pick card and Create listing boxes exist: the nine screens, their ViewModels, SessionViewModel (the navigation follows it), the use cases for logging in and signing up, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile, for publishing a listing and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository.
+## Graph
+Solid arrow: uses. Dotted arrow: implements. The screens, ViewModels, use cases and repository interfaces exist, and so does InMemoryChosenCardStore. In-memory implementations stand in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl and CardRepositoryImpl. Those four and the data sources are **planned**. So are four arrows that no code has yet: from MyListingsViewModel to DeleteListingUseCase and MarkAsSoldUseCase, and from ListingDetailsViewModel to ProfileRepository and CardRepository.
 
 ```mermaid
 flowchart LR
-  subgraph S["Screens (planned)"]
+  subgraph S["Screens"]
     SLogin[Login]
     SSignUp[SignUp]
     SFeed[Feed]
@@ -88,7 +88,7 @@ flowchart LR
     SProfile[Profile]
   end
 
-  subgraph V["ViewModels (planned)"]
+  subgraph V["ViewModels"]
     VLogin[LoginViewModel]
     VSignUp[SignUpViewModel]
     VFeed[FeedViewModel]
@@ -101,7 +101,7 @@ flowchart LR
     VSession[SessionViewModel]
   end
 
-  subgraph U["domain: use cases (planned)"]
+  subgraph U["domain: use cases"]
     UPublish[PublishListingUseCase]
     UEdit[EditListingUseCase]
     UDelete[DeleteListingUseCase]
@@ -112,7 +112,7 @@ flowchart LR
     USignUp[SignUpUseCase]
   end
 
-  subgraph I["domain: repository interfaces (planned)"]
+  subgraph I["domain: repository interfaces"]
     IListing[ListingRepository]
     IProfile[ProfileRepository]
     ISession[SessionRepository]
@@ -120,7 +120,7 @@ flowchart LR
     IChosen[ChosenCardStore]
   end
 
-  subgraph R["data: implementations (planned)"]
+  subgraph R["data: implementations (planned, except InMemoryChosenCardStore)"]
     RListing[ListingRepositoryImpl]
     RProfile[ProfileRepositoryImpl]
     RSession[SessionRepositoryImpl]
@@ -208,7 +208,7 @@ flowchart LR
 1. **Search and filter (S3, S4).** Decide after lecture 9. Either way, screens read only from Room and search goes through the listing repository.
    - Option 1: online, the repository queries Firestore for matches and writes them into Room; offline it covers saved listings only. Price: extra queries and Firestore indexes.
    - Option 2: a Room query over the loaded listings only. Price: an older match is missed until it has been scrolled to, so "no results" can be wrong.
-2. **Listings removed elsewhere.** How does a refresh drop a listing from Room that another phone deleted or sold? Answer before the Feed is built.
-3. **Cache at log out.** Is Room emptied when the user logs out? M1 already blocks the screens. Answer before Account is built.
+2. **Listings removed elsewhere.** How does a refresh drop a listing from Room that another phone deleted or sold? Answer before the first Room table (step 4.2).
+3. **Cache at log out.** Is Room emptied when the user logs out? M1 already blocks the screens. Answer before the first Room table (step 4.2).
 4. SPEC.md open question 2 (how to trigger C3.2 and M5) is still open.
 5. **How photos are cached.** Decide after lecture 8. The project brief (llms.txt), point 5, asks for "a cache of both objects and images in a local Room database", and allows Coil for images.

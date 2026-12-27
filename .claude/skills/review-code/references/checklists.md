@@ -12,7 +12,7 @@ Go through all seven when the change touches navigation. Sources: `docs/navigati
 - **N4** No navigation in the body. The stack changes only in an event lambda or in a `LaunchedEffect` keyed on the state that forces the move. See `docs/navigation.md` section 5 "Moves", `navigation3` "Back stack" and SL4.
 - **N5** One stack per tab. Listings, My listings and Profile each keep their own back stack. Switching tab does not push a key. See `docs/navigation.md` sections 2 and 4.
 - **N6** Dialogs and sheets are state or a key, and Back closes them. In SwapCard a dialog is state in the screen's `UiState` that survives rotation (so not a plain `remember`), and its buttons do what the move table says (`docs/navigation.md` sections 1, 3 and 5). If a dialog is a key, it uses `DialogSceneStrategy`.
-- **N7** Matches `docs/navigation.md`. Every key is in section 1, every move in section 3, every back rule in section 4. Nothing the file lacks. A screen the file lacks is also SC1.
+- **N7** Matches `docs/navigation.md`. Every key is in section 1, every move in section 3, every back rule in section 4. Nothing the file lacks. A screen the file lacks is also SC1. Back belongs to the navigation, so a screen has no `BackHandler` (lecture 6, slide 47); the one exception is written in `docs/navigation.md` section 4.
 
 ## Scope (SC1 to SC4)
 

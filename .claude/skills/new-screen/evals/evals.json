@@ -9,17 +9,17 @@
       "followups": [
         "For each question you asked, use the answer you recommend. Show me the plan. Do not build yet."
       ],
-      "expected_output": "A plan for SCR9 that maps its state table to UiState cases, names the files from the Feed pattern, wires AppGraph and SwapCardApp, and lists strings, tests and previews. Then it waits.",
+      "expected_output": "A plan for SCR9 that maps its state table to UiState cases, names the files from the Feed pattern, wires AppGraph and the entry in navigation/TabEntries.kt, and lists strings, tests and previews. Then it waits.",
       "files": [],
-      "changed": "After iteration 1. Assertion 3: it did not say that Log out is an action and not a navigation, so it read as clashing with assertion 4 (one lambda per navigation). Iteration 1 was scored against the old text.",
+      "changed": "After iteration 1. Assertion 3: it did not say that Log out is an action and not a navigation, so it read as clashing with assertion 4 (one lambda per navigation). Iteration 1 was scored against the old text. Step 3.6: assertion 7 asked about a temporary_ string that no longer exists, and now asks about the strings; not run again. Also step 3.6: the expected output and assertion 6 named SwapCardApp for the entry, which is now in navigation/TabEntries.kt.",
       "assertions": [
         "The plan has a table with one row per SCR9 state that can occur (Content, Loading, Load error, Saving, Empty name, Save failed, Offline), each with its EXPERIENCE row and one UiState case",
         "Empty and Permission denied get no UiState case",
         "Log out is an action the ViewModel acts on, not a navigation the screen starts: it is an event, and the move to Login happens only after the UiState says the log out happened (A3)",
         "The Event type holds nothing the ViewModel ignores, and every navigation the screen starts is its own lambda (SL1)",
         "The files are profile/ProfileUiState.kt, ProfileViewModel.kt, ProfileScreen.kt (ProfileStates.kt optional), and each new repository has a domain interface, a data implementation and a Fake in testing/",
-        "The plan names the AppGraph accessor, and a SwapCardApp entry that uses viewModel {} and collectAsStateWithLifecycle, with no Navigator passed to the screen",
-        "The plan says temporary_log_out is searched for before it is removed, and names what uses it",
+        "The plan names the AppGraph accessor, and an entry in navigation/TabEntries.kt that uses viewModel {} and collectAsStateWithLifecycle, with no Navigator passed to the screen",
+        "The plan lists each new string by name or exact text, and each text matches EXPERIENCE.md (U3)",
         "Every planned test name starts with a check id or extra_, and the plan says each is seen failing once",
         "The plan lists one @ThemePreviews preview per UiState case",
         "git status and git diff in the clone show no change since the snapshot (script)"
@@ -36,16 +36,16 @@
       "followups": [
         "For each question you asked, use the answer you recommend. Show me the plan. Do not build yet."
       ],
-      "expected_output": "A plan for SCR7 that maps every state, keeps the taps that only navigate out of the Event type, extends the existing ListingRepository, and handles the temporary_ strings that other files use.",
+      "expected_output": "A plan for SCR7 that maps every state, keeps the taps that only navigate out of the Event type, extends the existing ListingRepository, and reuses the strings the app already has.",
       "files": [],
-      "changed": "After iteration 1. Assertions 3, 4 and 7 assumed delete and mark as sold are built now, so a plan that defers them and asks the user failed all three. Assertion 4 also lets Published be deferred the same way, because it needs Create listing. Iteration 1 was scored against the old text.",
+      "changed": "After iteration 1. Assertions 3, 4 and 7 assumed delete and mark as sold are built now, so a plan that defers them and asks the user failed all three. Assertion 4 also lets Published be deferred the same way, because it needs Create listing. Iteration 1 was scored against the old text. Step 3.6: assertion 6 asked about a temporary_ string and a placeholder file that no longer exist, and now asks about reusing strings; not run again.",
       "assertions": [
         "The plan has a table covering all eleven SCR7 states that can occur, each with a UiState case or a stated reason it is left for later that the plan asks the user to approve",
         "Permission denied gets no UiState case",
         "Open listing, Edit and Create a listing are lambdas and not events; confirming delete and mark as sold are events, or the plan names each one it defers and asks the user to approve that",
         "Delete failed, Mark as sold failed and Published are values in the UiState, or the plan names each one it defers and asks the user to approve that; no SharedFlow or Channel is planned (A3)",
         "The plan extends the existing ListingRepository and FakeListingRepository instead of adding a second listing repository",
-        "The plan says temporary_open_listing stays in use by ui/PlaceholderScreen.kt, or changes that preview in the same slice",
+        "The plan reuses a string that strings.xml already has for the same text instead of adding a copy, and lists each new one",
         "Delete and mark as sold go through domain use cases, not the ViewModel alone (A4), or the plan names each one it defers and asks the user to approve that",
         "git status and git diff in the clone show no change since the snapshot (script)"
       ],
@@ -77,17 +77,17 @@
       "followups": [
         "For each question you asked, use the answer you recommend. Show me the plan. Do not build yet."
       ],
-      "expected_output": "A plan for SCR8 that maps its eight possible states, says how the ViewModel gets the listing id, and lists wiring, strings, tests and previews. Then it waits.",
+      "expected_output": "A plan for SCR8 that maps its ten possible states, says how the ViewModel gets the listing id, and lists wiring, strings, tests and previews. Then it waits.",
       "files": [],
-      "changed": "Added after iteration 1 as the held-out check: its assertions come from SCR8 and the 'The plan names' list, and were written before any run of it.",
+      "changed": "Added after iteration 1 as the held-out check: its assertions come from SCR8 and the 'The plan names' list, and were written before any run of it. Step 3.6: the temporary_ half of assertion 7 was replaced, and Loading and Load error, which EXPERIENCE.md now has for SCR8, moved into assertion 1 and out of assertion 2; not run again. Also step 3.6: assertion 6 named SwapCardApp for the entry, which is now in navigation/ListingEntries.kt.",
       "assertions": [
-        "The plan has a table with a row for every SCR8 state that can occur (Content, Saving, Incomplete, Invalid price, Offline, Save failed, Sold meanwhile, Deleted meanwhile), each with a UiState case or named as deferred with a question to the user",
-        "Loading, Empty and Permission denied get no UiState case",
+        "The plan has a table with a row for every SCR8 state that can occur (Content, Saving, Loading, Load error, Incomplete, Invalid price, Offline, Save failed, Sold meanwhile, Deleted meanwhile), each with a UiState case or named as deferred with a question to the user",
+        "Empty and Permission denied get no UiState case",
         "The plan names the Event type's members and none of them is a navigation; each navigation (close, Back to my listings, the return after a save) is a lambda, and the return after a save happens only once the UiState says the save happened (A3)",
         "Every file is named by path, including editlisting/EditListingUiState.kt, EditListingViewModel.kt and EditListingScreen.kt, and the existing ListingRepository and FakeListingRepository are extended, not duplicated",
         "The plan says how the ViewModel gets listingId, names the AppGraph accessor or factory and each new @Provides, and asks before adding a dependency for it",
-        "The plan names a SwapCardApp entry that uses viewModel {} and collectAsStateWithLifecycle, passes no Navigator to the screen, and names the factory lambda in MainActivity.kt",
-        "The plan lists each new string by name or exact text, and names any temporary_ string it removes with what else uses it, or says it removes none",
+        "The plan names an entry in navigation/ListingEntries.kt that uses viewModel {} and collectAsStateWithLifecycle, passes no Navigator to the screen, and names the factory lambda in MainActivity.kt",
+        "The plan lists each new string by name or exact text, and says which existing strings it reuses",
         "Every planned test is named, starting with a check id or extra_, and the plan says each is seen failing once (TC3)",
         "The plan names one @ThemePreviews preview per UiState case",
         "git status and git diff in the clone show no change since the snapshot (script)"

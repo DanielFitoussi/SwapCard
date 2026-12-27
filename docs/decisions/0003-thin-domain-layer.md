@@ -4,7 +4,7 @@
 Delete and mark as sold are offered on two screens, and publish and edit share their field rules. A rule written in a screen or ViewModel gets copied. We chose this over Layers, the rung the lecture calls the minimum (slide 48), because SwapCard has rules shared between screens, which is when that slide says Clean is worth its price.
 
 ## Decision
-`domain/` holds the models, the repository interfaces and a use case only for a real rule or one two screens share: publish, edit, delete, mark as sold.
+`domain/` holds the models, the repository interfaces and a use case only for a real rule or one two screens share: publish, edit, delete, mark as sold, view listing, log in, sign up, save profile.
 
 ## Price
 - More files, and an interface with a single implementation.

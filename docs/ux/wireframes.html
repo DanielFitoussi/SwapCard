@@ -327,9 +327,15 @@ body { margin:0; font-family:var(--font); background:var(--surface-dim); color:v
       <div class="state" data-state="permission" hidden>
         <div class="content"><p class="t-body-medium">cannot occur: the photo is chosen with the system photo picker, which needs no permission</p></div>
       </div>
+      <div class="state" data-state="restoring" hidden>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading card…</span></div><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><p class="static t-label-large">Publish</p></div>
+      </div>
+      <div class="state" data-state="notrestored" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not load your chosen card.</p><button class="tap outlined" type="button" data-go="SCR5:chosen" data-uc="UC2">Retry</button><button class="tap outlined" type="button" data-go="SCR6:empty" data-uc="UC2">Choose card</button><p class="static t-label-large">Add photo</p><div class="field"><span class="t-body-large hint">Condition <span aria-hidden="true">&#9662;</span></span></div><div class="field"><span class="t-body-large hint">Price (USD)</span></div><div class="field"><span class="t-body-large hint">Description</span></div><div class="field"><span class="t-body-large hint">Contact details</span></div><div class="switch-row"><span class="t-body-large">Open to trade</span><span class="switch" aria-hidden="true"></span></div><button class="tap " type="button" data-go="SCR7:published" data-uc="UC2">Publish</button></div>
+      </div>
     </div>
   </div>
-  <div class="switcher" role="group" aria-label="SCR5 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="chosen" aria-pressed="false">Card chosen</button><button class="chip" type="button" data-state-btn="publishing" aria-pressed="false">Publishing</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="missing" aria-pressed="false">Missing field</button><button class="chip" type="button" data-state-btn="nocard" aria-pressed="false">No card or version</button><button class="chip" type="button" data-state-btn="price" aria-pressed="false">Invalid price</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="sourcedown" aria-pressed="false">Card source unreachable</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+  <div class="switcher" role="group" aria-label="SCR5 states"><button class="chip" type="button" data-state-btn="restoring" aria-pressed="false">Restoring</button><button class="chip" type="button" data-state-btn="notrestored" aria-pressed="false">Not restored</button><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="chosen" aria-pressed="false">Card chosen</button><button class="chip" type="button" data-state-btn="publishing" aria-pressed="false">Publishing</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="missing" aria-pressed="false">Missing field</button><button class="chip" type="button" data-state-btn="nocard" aria-pressed="false">No card or version</button><button class="chip" type="button" data-state-btn="price" aria-pressed="false">Invalid price</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="sourcedown" aria-pressed="false">Card source unreachable</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
 </section>
 
 <section class="screen" data-screen="SCR6" aria-label="SCR6 Pick card and version">
@@ -361,9 +367,18 @@ body { margin:0; font-family:var(--font); background:var(--surface-dim); color:v
       <div class="state" data-state="permission" hidden>
         <div class="content"><p class="t-body-medium">cannot occur: this screen asks for no permission</p></div>
       </div>
+      <div class="state" data-state="versloading" hidden>
+        <div class="content"><p class="t-title-medium">Pikachu</p><p class="t-title-medium">Version</p><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading versions…</span></div></div>
+      </div>
+      <div class="state" data-state="versfail" hidden>
+        <div class="content"><p class="t-title-medium">Pikachu</p><p class="t-title-medium">Version</p><p class="msg t-body-medium" role="alert">Could not reach the card source.</p><button class="tap outlined" type="button" data-go="SCR6:version" data-uc="UC2">Retry</button></div>
+      </div>
+      <div class="state" data-state="versoffline" hidden>
+        <div class="content"><p class="t-title-medium">Pikachu</p><p class="t-title-medium">Version</p><p class="msg t-body-medium" role="alert">No network. Connect to search for cards.</p></div>
+      </div>
     </div>
   </div>
-  <div class="switcher" role="group" aria-label="SCR6 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content (results)</button><button class="chip" type="button" data-state-btn="version" aria-pressed="false">Version choice</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Searching</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="nomatch" aria-pressed="false">No match</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Card source unreachable</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+  <div class="switcher" role="group" aria-label="SCR6 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content (results)</button><button class="chip" type="button" data-state-btn="version" aria-pressed="false">Version choice</button><button class="chip" type="button" data-state-btn="versloading" aria-pressed="false">Loading versions</button><button class="chip" type="button" data-state-btn="versfail" aria-pressed="false">Versions unreachable</button><button class="chip" type="button" data-state-btn="versoffline" aria-pressed="false">Versions offline</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Searching</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="nomatch" aria-pressed="false">No match</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Card source unreachable</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
 </section>
 
 <section class="screen" data-screen="SCR7" aria-label="SCR7 My listings">
@@ -414,7 +429,7 @@ body { margin:0; font-family:var(--font); background:var(--surface-dim); color:v
 </section>
 
 <section class="screen" data-screen="SCR8" aria-label="SCR8 Edit listing">
-  <div class="screen-meta"><strong>SCR8</strong> Edit listing<span class="reqs">C6, S2</span></div>
+  <div class="screen-meta"><strong>SCR8</strong> Edit listing<span class="reqs">C6, S2, C9</span></div>
   <div class="phone">
     <div class="app-bar"><span class="icon-static" role="img" aria-label="Close">&#8592;</span><h2 class="t-title-large" style="margin:0">Edit listing</h2></div>
     <div class="viewport">
@@ -425,7 +440,10 @@ body { margin:0; font-family:var(--font); background:var(--surface-dim); color:v
         <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Saving…</span></div></div>
       </div>
       <div class="state" data-state="loading" hidden>
-        <div class="content"><p class="t-body-medium">cannot occur: the form is filled from the listing already shown</p></div>
+        <div class="content"><div class="progress-row" role="status"><span class="spinner" aria-hidden="true"></span><span class="t-body-medium">Loading listing…</span></div></div>
+      </div>
+      <div class="state" data-state="error" hidden>
+        <div class="content"><p class="msg t-body-medium" role="alert">Could not load this listing.</p><button class="tap outlined" type="button" data-go="SCR8:content" data-uc="UC4">Retry</button></div>
       </div>
       <div class="state" data-state="empty" hidden>
         <div class="content"><p class="t-body-medium">cannot occur: a form is not a list</p></div>
@@ -453,7 +471,7 @@ body { margin:0; font-family:var(--font); background:var(--surface-dim); color:v
       </div>
     </div>
   </div>
-  <div class="switcher" role="group" aria-label="SCR8 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="saving" aria-pressed="false">Saving</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="incomplete" aria-pressed="false">Incomplete</button><button class="chip" type="button" data-state-btn="price" aria-pressed="false">Invalid price</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="failed" aria-pressed="false">Save failed</button><button class="chip" type="button" data-state-btn="sold" aria-pressed="false">Sold meanwhile</button><button class="chip" type="button" data-state-btn="deleted" aria-pressed="false">Deleted meanwhile</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
+  <div class="switcher" role="group" aria-label="SCR8 states"><button class="chip" type="button" data-state-btn="content" aria-pressed="true">Content</button><button class="chip" type="button" data-state-btn="saving" aria-pressed="false">Saving</button><button class="chip" type="button" data-state-btn="loading" aria-pressed="false">Loading</button><button class="chip" type="button" data-state-btn="error" aria-pressed="false">Load error</button><button class="chip" type="button" data-state-btn="empty" aria-pressed="false">Empty</button><button class="chip" type="button" data-state-btn="incomplete" aria-pressed="false">Incomplete</button><button class="chip" type="button" data-state-btn="price" aria-pressed="false">Invalid price</button><button class="chip" type="button" data-state-btn="offline" aria-pressed="false">Offline</button><button class="chip" type="button" data-state-btn="failed" aria-pressed="false">Save failed</button><button class="chip" type="button" data-state-btn="sold" aria-pressed="false">Sold meanwhile</button><button class="chip" type="button" data-state-btn="deleted" aria-pressed="false">Deleted meanwhile</button><button class="chip" type="button" data-state-btn="permission" aria-pressed="false">Permission denied</button></div>
 </section>
 
 <section class="screen" data-screen="SCR9" aria-label="SCR9 Profile">

@@ -114,6 +114,8 @@ Back means the system Back gesture or button. A top bar arrow does the same.
 | SCR9 | Switches to the Listings tab and shows SCR3. |
 | Any dialog | Closes the dialog like Cancel. [ASSUMPTION: the standard dialog behaviour.] |
 
+Back belongs to the navigation: the `Navigator` applies these rules, and a screen has no `BackHandler` (lecture 6, slide 47). There is one exception today: `pickcard/PickCardScreen.kt` uses a `BackHandler` for the SCR6 Version choice. It ends with step 4.4, which turns the version choice into a bottom sheet and removes it.
+
 Three rules hold everywhere:
 - After log out, SCR1 is the only screen. Back exits the app and never shows a listing (C4.2). This also holds offline (C4.3), because the stack is cleared before anything is loaded.
 - After log in or sign up, SCR3 is the only screen on the stack. Back never returns to SCR1 or SCR2.
