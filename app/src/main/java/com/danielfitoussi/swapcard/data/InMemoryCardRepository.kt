@@ -6,11 +6,14 @@ import com.danielfitoussi.swapcard.domain.CardVariants
 
 // Sample cards until TCGdex arrives in stage 4.
 class InMemoryCardRepository : CardRepository {
+    override suspend fun card(cardId: String): Card? = samples.keys.firstOrNull { it.id == cardId }
+
     override suspend fun search(name: String): List<Card> =
         samples.keys.filter { it.name.contains(name, ignoreCase = true) }
 
     override suspend fun variants(cardId: String): CardVariants =
-        samples.entries.first { it.key.id == cardId }.value
+        samples.entries.firstOrNull { it.key.id == cardId }?.value
+            ?: CardVariants(normal = false, holo = false, reverse = false)
 }
 
 private val samples = mapOf(

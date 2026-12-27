@@ -3,6 +3,7 @@ package com.danielfitoussi.swapcard.data
 import com.danielfitoussi.swapcard.domain.CardVersion
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class InMemoryCardRepositoryTest {
@@ -12,6 +13,17 @@ class InMemoryCardRepositoryTest {
     @Test
     fun extra_search_matchesPartOfNameIgnoringCase() = runTest {
         assertEquals(listOf("Pikachu"), repository.search("KACH").map { it.name })
+    }
+
+    @Test
+    fun extra_cardById_findsOrNull() = runTest {
+        assertEquals("Pikachu", repository.card("base1-58")?.name)
+        assertNull(repository.card("unknown"))
+    }
+
+    @Test
+    fun extra_variantsOfUnknownCard_areEmpty() = runTest {
+        assertEquals(emptyList<CardVersion>(), repository.variants("unknown").versions)
     }
 
     @Test

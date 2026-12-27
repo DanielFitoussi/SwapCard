@@ -1,8 +1,20 @@
 package com.danielfitoussi.swapcard.domain
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
+// A listing that passed the publish rules. The repository gives it its id and createdAt.
+data class NewListing(
+    val card: ChosenCard,
+    val changes: ListingChanges,
+    val sellerId: String,
+    val sellerName: String
+)
 
 interface ListingRepository {
+    // True from a publish until publishedShown (decisions/0006).
+    val justPublished: StateFlow<Boolean>
+
     // Other users' listings, newest first (M6.2). A sold listing is not among them (S1.2).
     fun listings(): Flow<List<Listing>>
 
@@ -18,4 +30,8 @@ interface ListingRepository {
     suspend fun markAsSold(id: String)
 
     suspend fun update(id: String, changes: ListingChanges)
+
+    suspend fun publish(listing: NewListing)
+
+    fun publishedShown()
 }

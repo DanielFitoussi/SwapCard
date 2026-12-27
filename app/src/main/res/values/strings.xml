@@ -70,14 +70,16 @@
     <string name="listing_delete_failed">No network. The listing was not deleted.</string>
     <string name="listing_sold_failed">No network. The listing was not marked as sold.</string>
 
+    <!-- Listing form (docs/ux/EXPERIENCE.md, SCR5 and SCR8) -->
+    <string name="listing_condition_label">Condition</string>
+    <string name="listing_price_label">Price (USD)</string>
+    <string name="listing_description_label">Description</string>
+    <string name="listing_contact_label">Contact details</string>
+
     <!-- Edit listing (docs/ux/EXPERIENCE.md, SCR8) -->
     <string name="action_close">Close</string>
     <string name="edit_fixed_card">%1$s · %2$s · %3$s</string>
     <string name="edit_fixed_card_note">The card and version cannot be changed.</string>
-    <string name="edit_condition_label">Condition</string>
-    <string name="edit_price_label">Price (USD)</string>
-    <string name="edit_description_label">Description</string>
-    <string name="edit_contact_label">Contact details</string>
     <string name="edit_incomplete">Some fields are empty. Fill in every field to save. The old listing stays.</string>
     <string name="edit_invalid_price">Enter a price above zero. The old listing stays.</string>
     <string name="edit_offline">No network. Nothing was saved. Buyers still see the old listing.</string>

@@ -6,6 +6,7 @@ import com.danielfitoussi.swapcard.domain.FullListing
 import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingChanges
 import com.danielfitoussi.swapcard.domain.ListingRepository
+import com.danielfitoussi.swapcard.domain.NewListing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,10 @@ class FakeListingRepository : ListingRepository {
     val markedSold = mutableListOf<String>()
     val updated = mutableListOf<ListingChanges>()
     val updatedIds = mutableListOf<String>()
+
+    // What publish was given, and the flag it raises.
+    val published = mutableListOf<NewListing>()
+    override val justPublished = MutableStateFlow(false)
 
     // The ids listing(id) was asked for.
     val loadedIds = mutableListOf<String>()
@@ -71,6 +76,16 @@ class FakeListingRepository : ListingRepository {
                 contactDetails = changes.contactDetails
             )
         )
+    }
+
+    override suspend fun publish(listing: NewListing) {
+        published += listing
+        finishAction(actionGate, actionsFail)
+        justPublished.value = true
+    }
+
+    override fun publishedShown() {
+        justPublished.value = false
     }
 
     fun emit(listings: List<Listing>) {

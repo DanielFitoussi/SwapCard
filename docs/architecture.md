@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source); the other screens are placeholders. The rest here is still planned.
+Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and a fixed user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source), and the publish use case with its repository method, not yet called by any screen; the other screens are placeholders. Create listing will have no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
 
 ## Layers
@@ -8,15 +8,16 @@ MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
 
 | Package | Holds | May import | Never imports |
 |---|---|---|---|
-| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, `listingtext/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
+| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, `listingform/`, `listingtext/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
 | Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, `loading/` (ViewModels only), lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, Ktor |
 | `loading/` | The load and Retry logic the ViewModels share; only ViewModels and `di/` import it | Kotlin, coroutines, `java.io` | Android, AndroidX (so Compose), Firebase, Ktor, any other package of the app |
 | `domain/` | Models, repository interfaces, use cases, shared rules | Kotlin, coroutines `Flow`, `java.time`, Metro annotations | Android, AndroidX, Firebase, Room, Ktor, `data/`, `di/`, any UI package |
 | `data/` | Repository implementations, Room, Firestore, Firebase Auth, Ktor | `domain/`, Room, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
 | `di/` | The Metro graph | Anything it has to connect | nothing is forbidden |
 | `navigation/` | Keys, back stacks, `NavDisplay` | Navigation 3, feature packages, `ui/` | `data/` |
-| `ui/` | Theme and shared composables | Compose, Material 3 | `domain/`, `data/`, `listingtext/`, feature packages |
-| `listingtext/` | The words for a listing's values, shared by screens | `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, feature packages, Firebase, Room, Ktor |
+| `ui/` | Theme and shared composables | Compose, Material 3 | `domain/`, `data/`, `listingform/`, `listingtext/`, feature packages |
+| `listingform/` | The listing form fields that Create listing and Edit listing share; only screens import it | Compose, Material 3, `domain/`, `listingtext/`, `ui/`, the string ids (`R`) | `data/`, `di/`, `navigation/`, `loading/`, feature packages, Firebase, Room, Ktor |
+| `listingtext/` | The words for a listing's values, shared by screens | `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, `listingform/`, feature packages, Firebase, Room, Ktor |
 
 Room entities and Firestore documents stay in `data/` and are mapped to `domain/` models.
 
@@ -67,7 +68,7 @@ flowchart LR
 ```
 
 ## Planned graph
-Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details, Edit listing and Pick card boxes exist: the six screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
+Solid arrow: uses. Dotted arrow: implements. The Feed, My listings, Profile, Listing details, Edit listing and Pick card boxes exist: the six screens, their ViewModels, ListingRepository, ProfileRepository, SessionRepository, CardRepository, ChosenCardStore and the use cases for saving a profile, for publishing a listing and for viewing, editing, deleting and marking a listing as sold, with in-memory implementations standing in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl, CardRepositoryImpl and their data sources. My listings does not call the delete and mark-as-sold use cases yet, and no screen calls the publish use case. The rest is **planned**, including Listing details' arrows to ProfileRepository and CardRepository; the other screens are placeholders.
 
 ```mermaid
 flowchart LR
@@ -165,6 +166,7 @@ flowchart LR
   UPublish --> IListing
   UPublish --> ICard
   UPublish --> ISession
+  UPublish --> IProfile
   UEdit --> IListing
   UEdit --> ISession
   UView --> IListing

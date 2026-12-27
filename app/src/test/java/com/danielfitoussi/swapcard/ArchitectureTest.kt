@@ -16,7 +16,7 @@ class ArchitectureTest {
     private val featurePackages = setOf(
         "auth", "createlisting", "editlisting", "feed", "listingdetails", "mylistings", "pickcard", "profile",
     )
-    private val layers = setOf("domain", "data", "di", "listingtext", "loading", "navigation", "ui")
+    private val layers = setOf("domain", "data", "di", "listingform", "listingtext", "loading", "navigation", "ui")
 
     private class Source(val path: String, text: String) {
         val name = path.substringAfterLast('/')
@@ -103,7 +103,8 @@ class ArchitectureTest {
             it.startsWithAny(*outside)
         }
         forbid("A7 ViewModel", { it.layer in featurePackages && it.isViewModelOrState }) {
-            it.startsWithAny(*outside, "androidx.compose.", "android.view.") || it == "android.content.Context"
+            it.startsWithAny(*outside, "androidx.compose.", "android.view.", "$APP.listingform.") ||
+                it == "android.content.Context"
         }
         forbid("A7 domain", { it.layer == "domain" }) {
             it.startsWithAny("android.", "androidx.", "com.google.firebase.", "io.ktor.") ||
@@ -112,7 +113,8 @@ class ArchitectureTest {
         forbid("A7 data", { it.layer == "data" }) { it.startsWith("androidx.compose.") || it.isUiPackage() }
         forbid("A7 navigation", { it.layer == "navigation" }) { it.startsWith("$APP.data.") }
         forbid("A7 ui", { it.layer == "ui" }) {
-            it.startsWithAny("$APP.domain.", "$APP.data.", "$APP.listingtext.") || it.appPackage() in featurePackages
+            it.startsWithAny("$APP.domain.", "$APP.data.", "$APP.listingform.", "$APP.listingtext.") ||
+                it.appPackage() in featurePackages
         }
         // Of the app, only domain/, ui/ and the string ids.
         forbid("A7 listingtext", { it.layer == "listingtext" }) {
@@ -122,6 +124,23 @@ class ArchitectureTest {
         forbid("A7 loading", { it.layer == "loading" }) {
             it.startsWithAny("android.", "androidx.", "com.google.firebase.", "io.ktor.") ||
                 it.startsWith("$APP.") && !it.startsWith("$APP.loading.")
+        }
+    }
+
+    // Of the app, only domain/, listingtext/, ui/ and the string ids.
+    @Test
+    fun `A7 listingform imports only what a shared form needs`() {
+        forbid("A7 listingform", { it.layer == "listingform" }) {
+            val allowed = it.startsWithAny("$APP.domain.", "$APP.listingtext.", "$APP.ui.") || it == "$APP.R"
+            it.startsWithAny("com.google.firebase.", "androidx.room.", "io.ktor.") ||
+                it.startsWith("$APP.") && !allowed
+        }
+    }
+
+    @Test
+    fun `A7 only screens import listingform`() {
+        forbid("A7 listingform user", { it.layer != "listingform" && !it.isScreen() }) {
+            it.startsWith("$APP.listingform.")
         }
     }
 
@@ -185,10 +204,12 @@ class ArchitectureTest {
 
     private fun Source.isFeatureViewModel() = layer in featurePackages && isViewModel
 
+    private fun Source.isScreen() = layer in featurePackages && !isViewModelOrState
+
     private fun String.startsWithAny(vararg prefixes: String) = prefixes.any { startsWith(it) }
 
     private fun String.appPackage() = if (startsWith("$APP.")) removePrefix("$APP.").substringBefore('.') else null
 
     private fun String.isUiPackage() =
-        appPackage().let { it in featurePackages || it in setOf("listingtext", "navigation", "ui") }
+        appPackage().let { it in featurePackages || it in setOf("listingform", "listingtext", "navigation", "ui") }
 }

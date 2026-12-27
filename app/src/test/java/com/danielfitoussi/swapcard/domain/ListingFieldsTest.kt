@@ -31,6 +31,11 @@ class ListingFieldsTest {
     }
 
     @Test
+    fun extra_leadingZero_priceIsDollars() {
+        assertEquals(2_200L, parsePriceCents("022"))
+    }
+
+    @Test
     fun extra_badPrice_isInvalid() {
         val notPrices = listOf("0", "0,00", "-5", "abc", "$5", "12.", "12,", ".5", ",5", "12345678")
         val grouped = listOf("1,234.50", "1.234,50", "1 234")

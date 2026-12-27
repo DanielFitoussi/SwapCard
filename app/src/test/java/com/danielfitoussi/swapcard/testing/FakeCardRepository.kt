@@ -26,6 +26,11 @@ class FakeCardRepository : CardRepository {
     val searchGates = mutableMapOf<String, CompletableDeferred<Unit>>()
     var variantsGate: CompletableDeferred<Unit>? = null
 
+    override suspend fun card(cardId: String): Card? {
+        failure?.let { throw it }
+        return cards.firstOrNull { it.id == cardId }
+    }
+
     override suspend fun search(name: String): List<Card> {
         searched += name
         searchGates[name]?.await()
