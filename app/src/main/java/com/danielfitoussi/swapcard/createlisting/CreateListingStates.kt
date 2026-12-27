@@ -21,11 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.danielfitoussi.swapcard.R
-import com.danielfitoussi.swapcard.domain.ChosenCard
 import com.danielfitoussi.swapcard.listingform.FieldNotice
 import com.danielfitoussi.swapcard.listingform.ListingFieldActions
 import com.danielfitoussi.swapcard.listingform.ListingFormFields
-import com.danielfitoussi.swapcard.listingtext.label
+import com.danielfitoussi.swapcard.listingtext.CardLineText
 import com.danielfitoussi.swapcard.ui.InlineError
 import com.danielfitoussi.swapcard.ui.LoadingIndicator
 import com.danielfitoussi.swapcard.ui.Notice
@@ -81,7 +80,7 @@ private fun CardSection(
                 ChooseCardButton(R.string.create_choose_card, onChooseCard)
             }
             is CardSlot.Chosen -> {
-                ChosenCardText(card.card)
+                CardLineText(card.card.card.name, card.card.card.setName, card.card.version)
                 ChooseCardButton(R.string.create_change_card, onChooseCard)
             }
         }
@@ -94,19 +93,6 @@ private fun ChooseCardButton(label: Int, onClick: () -> Unit) {
     OutlinedButton(onClick = dropUnlessResumed(block = onClick), modifier = Modifier.fillMaxWidth()) {
         Text(text = stringResource(label))
     }
-}
-
-@Composable
-private fun ChosenCardText(chosen: ChosenCard) {
-    Text(
-        text = stringResource(
-            R.string.edit_fixed_card,
-            chosen.card.name,
-            chosen.card.setName,
-            stringResource(chosen.version.label)
-        ),
-        style = MaterialTheme.typography.titleMedium
-    )
 }
 
 // Offline and Unreachable sit directly above Publish.

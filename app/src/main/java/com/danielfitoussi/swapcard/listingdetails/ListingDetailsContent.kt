@@ -37,6 +37,7 @@ import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.FullListing
 import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingAction
+import com.danielfitoussi.swapcard.listingtext.SetAndVersionText
 import com.danielfitoussi.swapcard.listingtext.label
 import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.StatusTag
@@ -102,14 +103,7 @@ private fun CardAndPrice(listing: Listing) {
     val price = remember(listing.priceCents) { formatUsd(listing.priceCents) }
     DetailsCard {
         Text(text = listing.cardName, style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = stringResource(
-                R.string.listing_set_and_version,
-                listing.setName,
-                stringResource(listing.version.label)
-            ),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        SetAndVersionText(listing.setName, listing.version)
         if (listing.sold) {
             StatusTag(text = stringResource(R.string.listing_sold), muted = true)
         } else if (listing.openToTrade) {

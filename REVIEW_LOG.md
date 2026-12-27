@@ -519,3 +519,10 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the reviewer agent, in its second review, under "Not covered by a rule".
 - Fix: logIn states that userId changes last and that a true result always comes with that change, the comment speaks of the form only, and the plan lists both points and the sent sign-in for step 5.1.
 - Rule: a call that is cancelled on a state change states when its own work changes that state.
+
+## 75 · An eval check that still ruled out a state the spec now has (step 3.6)
+- Generated: a plan for the new-screen evals that replaced only the checks on temporary_ strings and placeholders.
+- Why wrong: the SCR8 check still said "Loading" gets no UiState case, while EXPERIENCE.md has Loading and Load error for SCR8, so a correct plan would have failed it.
+- Found by: the user.
+- Fix: Loading and Load error moved into the SCR8 state table check, "Loading" is out of the no-case check, and the expected output counts ten states; the evals were not run again.
+- Rule: when an eval is edited, every check in it is read against the current spec, not only the ones that name what was removed.

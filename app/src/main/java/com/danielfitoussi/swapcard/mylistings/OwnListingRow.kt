@@ -14,7 +14,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -24,10 +23,10 @@ import com.danielfitoussi.swapcard.R
 import com.danielfitoussi.swapcard.domain.CardCondition
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.Listing
-import com.danielfitoussi.swapcard.listingtext.label
+import com.danielfitoussi.swapcard.listingtext.ConditionAndPriceText
+import com.danielfitoussi.swapcard.listingtext.SetAndVersionText
 import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.StatusTag
-import com.danielfitoussi.swapcard.ui.formatUsd
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 import com.danielfitoussi.swapcard.ui.theme.spacing
 import java.time.Instant
@@ -52,7 +51,8 @@ fun OwnListingRow(listing: Listing, onOpen: () -> Unit, onEdit: () -> Unit, modi
                     .clickable(role = Role.Button, onClick = onOpen)
                     .minimumInteractiveComponentSize()
             )
-            ListingValues(listing)
+            SetAndVersionText(listing.setName, listing.version)
+            ConditionAndPriceText(listing.condition, listing.priceCents)
             StatusTag(
                 text = stringResource(if (listing.sold) R.string.listing_sold else R.string.my_listings_active),
                 muted = listing.sold
@@ -62,23 +62,6 @@ fun OwnListingRow(listing: Listing, onOpen: () -> Unit, onEdit: () -> Unit, modi
             }
         }
     }
-}
-
-@Composable
-private fun ListingValues(listing: Listing) {
-    val price = remember(listing.priceCents) { formatUsd(listing.priceCents) }
-    Text(
-        text = stringResource(
-            R.string.listing_set_and_version,
-            listing.setName,
-            stringResource(listing.version.label)
-        ),
-        style = MaterialTheme.typography.bodyMedium
-    )
-    Text(
-        text = stringResource(R.string.listing_condition_and_price, stringResource(listing.condition.label), price),
-        style = MaterialTheme.typography.bodyLarge
-    )
 }
 
 @Composable

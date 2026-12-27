@@ -92,7 +92,6 @@
 
     <!-- Edit listing (docs/ux/EXPERIENCE.md, SCR8) -->
     <string name="action_close">Close</string>
-    <string name="edit_fixed_card">%1$s · %2$s · %3$s</string>
     <string name="edit_fixed_card_note">The card and version cannot be changed.</string>
     <string name="edit_incomplete">Some fields are empty. Fill in every field to save. The old listing stays.</string>
     <string name="edit_invalid_price">Enter a price above zero. The old listing stays.</string>
@@ -117,6 +116,7 @@
     <string name="listing_set_and_version">%1$s · %2$s</string>
     <string name="listing_condition_and_price">%1$s · %2$s</string>
     <string name="listing_open_to_trade">Open to trade</string>
+    <string name="listing_card_line">%1$s · %2$s · %3$s</string>
     <string name="listing_sold">Sold</string>
     <string name="version_normal">Normal</string>
     <string name="version_holo">Holo</string>

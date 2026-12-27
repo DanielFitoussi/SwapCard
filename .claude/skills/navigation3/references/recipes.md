@@ -136,34 +136,46 @@ NavDisplay(
 ```
 In the tab form the two decorators are already in `toDecoratedEntries` (section 1).
 
-## 6. Key arguments with Metro (recipe `metroapp`, `passingarguments/viewmodels/metro`)
+## 6. Key arguments with Metro (the app's way, as in `EditListingViewModel`)
 
-Module `metroapp` in the recipes repo, Metro 1.0.0, artifacts `dev.zacsweers.metro:metrox-viewmodel-compose` (and `metrox-viewmodel`, `metrox-android`).
+Not a library recipe: this is SwapCard's own code, shortened. It needs no dependency beyond Metro.
 
 ```kotlin
-// in the Activity, with the Metro ViewModel factory injected into it
-CompositionLocalProvider(LocalMetroViewModelFactory provides metroVmf) { NavDisplay(...) }
-
-// in the entry
-entry<ListingDetails> { key ->
-    val vm: ListingDetailsViewModel =
-        assistedMetroViewModel<ListingDetailsViewModel, ListingDetailsViewModel.Factory> { create(key) }
-    ListingDetailsScreen(vm)
-}
-
-@AssistedInject
-class ListingDetailsViewModel(@Assisted val key: ListingDetails /* , repository ... */) : ViewModel() {
+// the ViewModel: what the graph knows is a plain parameter, what only the entry knows is @Assisted
+@Inject
+class EditListingViewModel(
+    @Assisted private val listingId: String,
+    @Assisted private val savedState: SavedStateHandle,
+    viewListing: ViewListingUseCase,
+    private val editListing: EditListingUseCase
+) : ViewModel() {
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey
-    @ContributesIntoMap(ActivityScope::class)
-    interface Factory : ManualViewModelAssistedFactory {
-        fun create(@Assisted key: ListingDetails): ListingDetailsViewModel
+    fun interface Factory {
+        fun create(listingId: String, savedState: SavedStateHandle): EditListingViewModel
     }
 }
-```
-The recipe's own keys are not `NavKey`s (it uses a plain `mutableStateListOf<Any>`); SwapCard keys are. `ActivityScope` and the Metro graph come from the app's own Metro setup, not from this file. Check the whole thing against the course before using it.
 
-Without DI, the plain form is `viewModel<ListingDetailsViewModel>(factory = ...)` built from the key (recipe `passingarguments/viewmodels/basic`).
+// di/AppGraph.kt
+val editListingViewModelFactory: EditListingViewModel.Factory
+
+// navigation/ListingEntries.kt: newViewModel is the factory's create, passed in through ViewModelFactories
+@Composable
+private fun EditListingEntry(
+    newViewModel: (SavedStateHandle) -> EditListingViewModel,
+    navigation: EditListingNavigation
+) {
+    val editListingViewModel = viewModel { newViewModel(createSavedStateHandle()) }
+    // collect uiState and pass it to the screen, with navigation
+}
+
+entry<EditListing> { key ->
+    EditListingEntry(
+        newViewModel = { saved -> factories.newEditListingViewModel(key.listingId, saved) },
+        navigation = EditListingNavigation(/* ... */)
+    )
+}
+```
+`@AssistedInject` needs Metro 0.6.7 or later.
 
 ## 7. Sharing a ViewModel between entries (recipe `sharedviewmodel`)
 

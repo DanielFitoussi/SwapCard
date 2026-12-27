@@ -29,7 +29,7 @@ These four rules hold on every screen. Each screen section adds only what is spe
 | SCR2 | Sign up | C1 | UC1 | Create account on SCR1 |
 | SCR3 | Feed | M6, C9, C10, C11, S3, S4, S2, T3.1, T4.1, T5.1, T5.2, T5.3, T5.4 | UC1, UC2, UC3, UC4, UC5, UC6 | After log in or sign up; Listings in the nav bar; back from SCR4 |
 | SCR4 | Listing details | M7, M8, C9, C8, S2, S1, C7, T3.1, T4.1 | UC3, UC4, UC6 | Tap a listing on SCR3; tap a listing title on SCR7 |
-| SCR5 | Create listing | M4, M5, M3, S2, T5.1 | UC2 | FAB on SCR3 |
+| SCR5 | Create listing | M4, M5, M3, S2, T5.1 | UC2 | FAB on SCR3; Create a listing on SCR7 (Empty) |
 | SCR6 | Pick card and version | M2, M3, C9, T4.1 | UC2 | Choose card on SCR5 |
 | SCR7 | My listings | C5, C7, S1, C9, C11, T4.1, T5.2, T5.3 | UC2, UC4, UC6 | My listings in the nav bar; after publishing on SCR5 |
 | SCR8 | Edit listing | C6, S2, C9 | UC4 | Edit on SCR4 or SCR7 (owner, active listing) |
@@ -354,7 +354,7 @@ Components
 - OutlinedTextField: Search by the start of a card name.
 - FilterChip: One chip per condition, one selected at most.
 - Card: One listing row with image, card, set, version, condition and price.
-- AssistChip: The Open to trade tag on a row.
+- Surface (non-clickable tag): The Open to trade tag on a row. A status is information, not an action.
 - FloatingActionButton: Start a new listing (opens SCR5).
 - CircularProgressIndicator: First load and load more.
 
