@@ -61,9 +61,13 @@ Stay inside the plan. If a file not in the plan is needed, add it to the plan an
 
 Once the logic is in, meet TC3 in `docs/standards.md`: break the logic, run the tests, see them fail, restore it, run again. Any test you did not see fail goes under "Not run".
 
+Before the first break, copy each file you will break to the scratchpad, and after the last restore compare each with `cmp`; put the result in the hand-off (REVIEW_LOG 44).
+
 To test an in-between state (a dialog while an action runs, a listing while its delete finishes), hold the action there with a gate in the fake, then check what is shown (REVIEW_LOG 47).
 
 A ViewModel test counts for TC3 only when a break in the ViewModel itself makes it fail; a break in a use case is not enough (REVIEW_LOG 49).
+
+Every branch that turns a result into a state, and the Loading state while Retry waits, needs a test that fails when that branch is changed, and a fake records the arguments it is given so the tests can check them (REVIEW_LOG 49, 52).
 
 A file that exists only on the user's machine and is kept out of git (for example `google-services.json`) is a blocker to report. Never create or fake it.
 
