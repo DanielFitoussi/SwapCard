@@ -16,11 +16,14 @@ sealed interface SearchResults {
     // Nothing searched yet.
     data object Empty : SearchResults
     data object Searching : SearchResults
-    data class Found(val cards: List<Card>) : SearchResults
+    data class Found(val cards: List<Card>, val more: MoreResults = MoreResults.Idle) : SearchResults
     data object NoMatch : SearchResults
     data object Unreachable : SearchResults
     data object Offline : SearchResults
 }
+
+// What happens under the shown results. Idle: there are more, and scrolling near the end loads them.
+enum class MoreResults { Idle, Loading, Failed, End }
 
 // The versions of the tapped card.
 sealed interface Versions {
@@ -35,6 +38,9 @@ sealed interface PickCardEvent {
 
     // The keyboard's search key, and Retry: search now.
     data object Search : PickCardEvent
+
+    // The user scrolled near the end of the results, or tapped Retry under them.
+    data object LoadMore : PickCardEvent
     data class CardTapped(val card: Card) : PickCardEvent
     data class VersionChosen(val version: CardVersion) : PickCardEvent
     data object UseCard : PickCardEvent

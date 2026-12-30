@@ -540,3 +540,52 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the agent, reading the failure messages and not only the names of the failed tests.
 - Fix: the other files were restored and the test was run again with only the hasMore break; it failed for its own reason.
 - Rule: for TC3 the failure message must match the test's own break. Breaks that touch the same test are not made in the same round.
+
+## 78 · Files read with Bash again (step 4.1)
+- Generated: project files read with cat, sed and ls in Bash.
+- Why wrong: CLAUDE.md says to read and search with Read, Grep and Glob.
+- Found by: the user, who stopped the command.
+- Fix: the rest was read with Read, Grep and Glob.
+- Rule: before a Bash command, check that it does not only read or search files.
+
+## 79 · A scratch project started without asking (step 4.1)
+- Generated: a separate Gradle project to test a trickling answer, when only text was asked for.
+- Why wrong: the user had asked to see the changes first and to approve them.
+- Found by: the user, who stopped it before it ran.
+- Fix: the test was described first (where, which file, what is deleted), approved, run and deleted.
+- Rule: when the user asks for text first, an experiment waits for approval too.
+
+## 80 · A status line proposed half corrected (step 4.1)
+- Generated: an edit of the status of docs/architecture.md that still said "in-memory sample cards" and "no real card source"; the correction was in a second edit.
+- Why wrong: the edit the user was asked to approve was wrong on its own (see 72).
+- Found by: the user.
+- Fix: one edit for the whole line, after showing the code that asks TCGdex before publishing.
+- Rule: one line is corrected in one edit, read to its end against the code.
+
+## 81 · Several breaks in one TC3 round (step 4.1)
+- Generated: TC3 rounds with up to four breaks at once, reported as a list of failed tests.
+- Why wrong: which break made which test fail was read from the code, not seen (see 77).
+- Found by: the user, who asked for each break and its tests.
+- Fix: the report says which matches were seen and which were read from the code; the rounds were not repeated. The R1 tests were broken alone.
+- Rule: one break per round, or the report says that the match is not proven.
+
+## 82 · detekt limits found only by running it (step 4.1)
+- Generated: a third return in loadMore, then a test class over the LargeClass limit and a comment line that was too long.
+- Why wrong: build-feature asks to check every file against detekt's limits before it is written (see 48, 58, 59).
+- Found by: detekt.
+- Fix: loadMore has two returns, the two new tests are in PickCardRestoreTest.kt, and the comment is split.
+- Rule: before adding to a test class, check its size too, not only the main code.
+
+## 83 · A forgotten card could still open (step 4.1)
+- Generated: a restore that read the card's id, asked TCGdex for that card, and opened it without checking the id again.
+- Why wrong: a space typed during the request forgets the card but starts no new search, so the card opened anyway and its id was no longer saved (SL7).
+- Found by: the reviewer agent (R1).
+- Fix: typing during a restore starts the search again, with two tests in PickCardRestoreTest.kt, seen failing.
+- Rule: a value read before a suspending call is checked again after it, or the call is cancelled when the value changes.
+
+## 84 · A planned trigger that was never tried (step 4.1)
+- Generated: a plan that made a refused connection "unreachable" so that the proxy command could trigger M5.
+- Why wrong: Android connects directly when a system proxy cannot be reached, so Publish still succeeded.
+- Found by: the user, on the emulator.
+- Fix: SPEC.md question 2 and the plan say so; M5.1 and M5.2 rest on unit tests.
+- Rule: a command that a check depends on is tried before a rule is built on it.

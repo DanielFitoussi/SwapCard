@@ -7,6 +7,7 @@ import io.ktor.client.call.body
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
@@ -17,6 +18,9 @@ import java.net.ConnectException
 
 /** How many cards one page of a search holds. */
 const val CARDS_PER_PAGE = 20
+
+// The list of all sets took up to 10.1 seconds on 30.12.2026, so it gets more time than the rest.
+private const val SETS_TIMEOUT_MILLIS = 20_000L
 
 // The requests to TCGdex. Every function throws CardSourceUnreachableException when the source
 // refuses the connection, answers with an error or sends something unreadable. Any other
@@ -43,7 +47,15 @@ class TcgdexApi(private val client: HttpClient) {
         }
     }
 
-    suspend fun sets(): List<SetDto> = ask { client.get("sets").body() }
+    // The socket limit counts the silence before the answer too, so both limits are raised.
+    suspend fun sets(): List<SetDto> = ask {
+        client.get("sets") {
+            timeout {
+                requestTimeoutMillis = SETS_TIMEOUT_MILLIS
+                socketTimeoutMillis = SETS_TIMEOUT_MILLIS
+            }
+        }.body()
+    }
 
     // The sets of Pokemon TCG Pocket, a phone game.
     suspend fun pocketSets(): List<SetDto> = ask { client.get("series/tcgp").body<SeriesDto>().sets }
