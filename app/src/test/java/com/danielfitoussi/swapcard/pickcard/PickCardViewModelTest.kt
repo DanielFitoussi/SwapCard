@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
@@ -37,6 +38,7 @@ class PickCardViewModelTest {
     private val store = FakeChosenCardStore()
     private val found = SearchResults.Found(listOf(CHARIZARD, PIKACHU), MoreResults.End)
     private val offered = Versions.Offered(listOf(CardVersion.Normal, CardVersion.Reverse))
+    private val reverseChosen = offered.copy(chosen = CardVersion.Reverse)
 
     @Before
     fun setUp() {
@@ -73,10 +75,19 @@ class PickCardViewModelTest {
         return viewModel
     }
 
-    private fun results(viewModel: PickCardViewModel) = (viewModel.uiState.value as PickCardUiState.Search).results
+    // The results with no sheet over them.
+    private fun results(viewModel: PickCardViewModel): SearchResults {
+        val search = viewModel.uiState.value as PickCardUiState.Search
+        assertNull(search.choice)
+        return search.results
+    }
 
     private fun versions(viewModel: PickCardViewModel) =
-        (viewModel.uiState.value as PickCardUiState.VersionChoice).versions
+        (viewModel.uiState.value as PickCardUiState.Search).choice?.versions
+
+    // Pikachu's sheet, over the results.
+    private fun sheet(versions: Versions, results: SearchResults = found) =
+        PickCardUiState.Search("a", results, VersionChoice(PIKACHU, versions))
 
     // Charizard on page 1, Pikachu on page 2, the last.
     private fun twoPages() {
@@ -332,10 +343,7 @@ class PickCardViewModelTest {
         val restored = collectedViewModel(saved)
         advanceUntilIdle()
 
-        assertEquals(
-            PickCardUiState.VersionChoice(PIKACHU, offered.copy(chosen = CardVersion.Reverse)),
-            restored.uiState.value
-        )
+        assertEquals(sheet(reverseChosen, firstPage(MoreResults.Idle)), restored.uiState.value)
         assertEquals(listOf(PIKACHU.id), cards.askedCards)
         restored.send(PickCardEvent.CloseVersions)
         assertEquals(firstPage(MoreResults.Idle), results(restored))
@@ -355,10 +363,7 @@ class PickCardViewModelTest {
         restored.send(PickCardEvent.Search)
         advanceUntilIdle()
 
-        assertEquals(
-            PickCardUiState.VersionChoice(PIKACHU, offered.copy(chosen = CardVersion.Reverse)),
-            restored.uiState.value
-        )
+        assertEquals(sheet(reverseChosen, firstPage(MoreResults.Idle)), restored.uiState.value)
     }
 
     @Test
@@ -439,7 +444,7 @@ class PickCardViewModelTest {
 
         val viewModel = openedViewModel()
 
-        assertEquals(PickCardUiState.VersionChoice(PIKACHU, Versions.Loading), viewModel.uiState.value)
+        assertEquals(sheet(Versions.Loading), viewModel.uiState.value)
     }
 
     @Test
@@ -639,10 +644,7 @@ class PickCardViewModelTest {
         val restored = collectedViewModel(saved)
         advanceUntilIdle()
 
-        assertEquals(
-            PickCardUiState.VersionChoice(PIKACHU, offered.copy(chosen = CardVersion.Reverse)),
-            restored.uiState.value
-        )
+        assertEquals(sheet(reverseChosen), restored.uiState.value)
     }
 
     @Test
@@ -709,7 +711,7 @@ class PickCardViewModelTest {
         restored.send(PickCardEvent.RetryVersions)
         runCurrent()
 
-        assertEquals(offered.copy(chosen = CardVersion.Reverse), versions(restored))
+        assertEquals(reverseChosen, versions(restored))
     }
 
     @Test
@@ -738,7 +740,7 @@ class PickCardViewModelTest {
         gate.complete(Unit)
         runCurrent()
 
-        assertEquals(PickCardUiState.VersionChoice(PIKACHU, offered), restored.uiState.value)
+        assertEquals(sheet(offered), restored.uiState.value)
     }
 
     @Test
@@ -754,10 +756,7 @@ class PickCardViewModelTest {
         restored.send(PickCardEvent.Search)
         advanceUntilIdle()
 
-        assertEquals(
-            PickCardUiState.VersionChoice(PIKACHU, offered.copy(chosen = CardVersion.Reverse)),
-            restored.uiState.value
-        )
+        assertEquals(sheet(reverseChosen), restored.uiState.value)
     }
 
     @Test

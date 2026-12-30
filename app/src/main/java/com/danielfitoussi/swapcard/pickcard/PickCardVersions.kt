@@ -9,11 +9,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,13 +31,27 @@ import com.danielfitoussi.swapcard.domain.Card
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.listingtext.label
 import com.danielfitoussi.swapcard.ui.LoadingIndicator
+import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 import com.danielfitoussi.swapcard.ui.theme.spacing
 
+// The version choice, over the results. The sheet itself answers Back, a swipe down and a tap outside.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun VersionSheet(choice: VersionChoice, onEvent: (PickCardEvent) -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = { onEvent(PickCardEvent.CloseVersions) },
+        // Never half open: one Back closes it, and Use this card is not left below the edge.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        VersionContent(choice, onEvent, Modifier.padding(bottom = MaterialTheme.spacing.l))
+    }
+}
+
 // The tapped card's name and the versions the card source lists for it (M3.1).
 @Composable
-internal fun VersionContent(
-    choice: PickCardUiState.VersionChoice,
+private fun VersionContent(
+    choice: VersionChoice,
     onEvent: (PickCardEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -104,31 +123,38 @@ private fun VersionRow(version: CardVersion, isChosen: Boolean, onClick: () -> U
     }
 }
 
-private fun previewChoice(versions: Versions) =
-    PickCardUiState.VersionChoice(Card("base1-58", "Pikachu", "Base Set", imageUrl = null), versions)
+// What is in the sheet, on its colour: the sheet opens in a window of its own, with an animation.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VersionPreview(versions: Versions) {
+    val card = Card("base1-58", "Pikachu", "Base Set", imageUrl = null)
+    PreviewSurface {
+        Surface(color = BottomSheetDefaults.ContainerColor) {
+            VersionContent(VersionChoice(card, versions), onEvent = {})
+        }
+    }
+}
 
 @ThemePreviews
 @Composable
 private fun PickCardVersionsLoadingPreview() {
-    PickScreenPreview(previewChoice(Versions.Loading))
+    VersionPreview(Versions.Loading)
 }
 
 @ThemePreviews
 @Composable
 private fun PickCardVersionChoicePreview() {
-    PickScreenPreview(
-        previewChoice(Versions.Offered(listOf(CardVersion.Normal, CardVersion.Reverse), CardVersion.Normal))
-    )
+    VersionPreview(Versions.Offered(listOf(CardVersion.Normal, CardVersion.Reverse), CardVersion.Normal))
 }
 
 @ThemePreviews
 @Composable
 private fun PickCardVersionsUnreachablePreview() {
-    PickScreenPreview(previewChoice(Versions.Unreachable))
+    VersionPreview(Versions.Unreachable)
 }
 
 @ThemePreviews
 @Composable
 private fun PickCardVersionsOfflinePreview() {
-    PickScreenPreview(previewChoice(Versions.Offline))
+    VersionPreview(Versions.Offline)
 }
