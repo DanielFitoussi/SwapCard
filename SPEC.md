@@ -247,7 +247,7 @@ A first load that finds no listing saves the bookmark as 0. The list then counts
 | List of card sets, for the set names in card search, and which of them are Pokemon TCG Pocket sets (M2.4) | memory, loaded when Pick card opens | the app process ends |
 | Card search results, versions, market price | not cached | |
 
-Loaded listings are never cleaned up before log out. Android backup is still on; step 4.2 turns it off, so that this data is not copied off the phone.
+Loaded listings are never cleaned up before log out. Android backup is off, and all app data is left out of a transfer to another phone, so this data is not copied off the phone.
 
 ### When it refreshes
 | When | What is asked |
@@ -268,7 +268,7 @@ Loaded listings are never cleaned up before log out. Android backup is still on;
 - Only loading or refreshing a list moves its bookmark.
 - The Feed shows only listings from `feedOldestLoaded` on. A refresh may bring an older one; it stays hidden until scrolling reaches it, so no gap shows.
 - A listing the server marks as removed is deleted from Room. A listing sold by another user stays with `sold` set, and the Feed leaves it out.
-- Log out and session ended (C3.2) clear the DataStore values first, then empty both Room tables. This works with no network (C4.3). A server answer that arrives afterwards is thrown away.
+- Log out and session ended (C3.2) clear the DataStore values first, then empty both Room tables. This works with no network (C4.3). A server answer that arrives afterwards is thrown away. This starts in stage 5: until there is a server to load from again, log out keeps the rows and the session hides them.
 
 ### Who wins on a conflict
 - **Two phones change the same listing or profile:** the last change that reached the server wins.

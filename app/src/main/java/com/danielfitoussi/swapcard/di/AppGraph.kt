@@ -1,15 +1,17 @@
 package com.danielfitoussi.swapcard.di
 
+import android.content.Context
 import com.danielfitoussi.swapcard.auth.LoginViewModel
 import com.danielfitoussi.swapcard.auth.SessionViewModel
 import com.danielfitoussi.swapcard.auth.SignUpViewModel
 import com.danielfitoussi.swapcard.createlisting.CreateListingViewModel
 import com.danielfitoussi.swapcard.data.CardRepositoryImpl
 import com.danielfitoussi.swapcard.data.InMemoryChosenCardStore
-import com.danielfitoussi.swapcard.data.InMemoryListingRepository
-import com.danielfitoussi.swapcard.data.InMemoryProfileNames
-import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
 import com.danielfitoussi.swapcard.data.InMemorySessionRepository
+import com.danielfitoussi.swapcard.data.ListingRepositoryImpl
+import com.danielfitoussi.swapcard.data.ProfileRepositoryImpl
+import com.danielfitoussi.swapcard.data.local.SwapCardDatabase
+import com.danielfitoussi.swapcard.data.local.swapCardDatabase
 import com.danielfitoussi.swapcard.data.remote.TcgdexApi
 import com.danielfitoussi.swapcard.data.remote.appHttpClient
 import com.danielfitoussi.swapcard.domain.CardRepository
@@ -57,6 +59,11 @@ interface AppGraph {
     @SingleIn(AppScope::class)
     fun provideHttpClient(): HttpClient = appHttpClient(Android.create())
 
+    // The app's one Room database (D1).
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDatabase(context: Context): SwapCardDatabase = swapCardDatabase(context)
+
     @Provides
     @SingleIn(AppScope::class)
     fun provideCardRepository(client: HttpClient): CardRepository = CardRepositoryImpl(TcgdexApi(client))
@@ -67,14 +74,22 @@ interface AppGraph {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideSessionRepository(names: InMemoryProfileNames): SessionRepository = InMemorySessionRepository(names)
+    fun provideSessionRepository(database: SwapCardDatabase): SessionRepository =
+        InMemorySessionRepository(database.profileDao())
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideListingRepository(session: SessionRepository): ListingRepository = InMemoryListingRepository(session)
+    fun provideListingRepository(database: SwapCardDatabase, session: SessionRepository): ListingRepository =
+        ListingRepositoryImpl(database.listingDao(), session)
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideProfileRepository(names: InMemoryProfileNames, session: SessionRepository): ProfileRepository =
-        InMemoryProfileRepository(names, session)
+    fun provideProfileRepository(database: SwapCardDatabase, session: SessionRepository): ProfileRepository =
+        ProfileRepositoryImpl(database.profileDao(), session)
+
+    @DependencyGraph.Factory
+    fun interface Factory {
+        // The application's Context, never an Activity's: the graph lives as long as the process.
+        fun create(@Provides context: Context): AppGraph
+    }
 }

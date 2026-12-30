@@ -1,5 +1,8 @@
 package com.danielfitoussi.swapcard.data
 
+import com.danielfitoussi.swapcard.data.local.ProfileDao
+import com.danielfitoussi.swapcard.data.local.ProfileEntity
+import com.danielfitoussi.swapcard.data.local.savingToDatabase
 import com.danielfitoussi.swapcard.domain.Password
 import com.danielfitoussi.swapcard.domain.SessionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,8 +14,9 @@ import java.util.UUID
 internal const val SAMPLE_USER_ID = "sample-me"
 internal const val SAMPLE_EMAIL = "alex@example.com"
 
-// Accounts in memory until there is Firebase Authentication (step 5.1). They are gone when the process dies.
-class InMemorySessionRepository(private val names: InMemoryProfileNames) : SessionRepository {
+// Accounts in memory until there is Firebase Authentication (step 5.1). They are gone when the process dies,
+// but the profile that Sign up saves stays in Room.
+class InMemorySessionRepository(private val profiles: ProfileDao) : SessionRepository {
     private class Account(val userId: String, val password: Password?)
 
     // Temporary, goes away in step 5.1: the sample account takes any non-empty password, so none is written here.
@@ -33,8 +37,9 @@ class InMemorySessionRepository(private val names: InMemoryProfileNames) : Sessi
         val key = email.lowercase()
         if (key in accounts) return false
         val id = UUID.randomUUID().toString()
+        // First: when the name cannot be saved, the email stays free for another try.
+        savingToDatabase { profiles.insert(ProfileEntity(id, name, pictureUrl = null)) }
         accounts[key] = Account(id, password)
-        names.store(id, name)
         // Last: whoever sees the new user finds the name.
         signedIn.value = id
         return true
