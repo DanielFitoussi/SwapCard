@@ -48,7 +48,7 @@ Before you read the logic of a changed Kotlin file, answer three questions, in t
 
 The layers and what each may import are under "Layers" in `docs/architecture.md`.
 
-When the change touches Kotlin files, fill the report's "Architecture" table: one row for each of A1 to A8, DA1 and DA2, as pass, fail or n/a, with the evidence.
+When the change touches Kotlin files, fill the report's "Architecture" table: one row for each of A1 to A8, DA1, DA2 and D1 to D9, as pass, fail or n/a, with the evidence.
 - A row judges the lines the change adds or edits (step 1).
 - Pass: quote the `file:line` that shows it. For a rule that forbids something, give the search you ran, over which files, and that it found nothing.
 - Fail: name its finding (R1).

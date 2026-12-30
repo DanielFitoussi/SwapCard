@@ -7,7 +7,7 @@ The whole final message. Keep the order. Write "none" for an empty section, and 
 
 ### R1 · <Blocker | Major | Minor> · <short title>
 - Where: <path>:<line>   (also: <path>:<line>, ...)
-- Rule: <id: A, DA, K, L, U, SL, TC, N, SC or BUG, or "CLAUDE.md Never-N">   (Also: <id>, only if the fix differs)
+- Rule: <id: A, DA, D, K, L, U, SL, TC, N, SC or BUG, or "CLAUDE.md Never-N">   (Also: <id>, only if the fix differs)
 - Evidence: `<the code quoted>`, <what it does, one clause>
 - Fix: <one or two sentences, in words>
 
@@ -29,6 +29,15 @@ The whole final message. Keep the order. Write "none" for an empty section, and 
 | A8 | | |
 | DA1 | | |
 | DA2 | | |
+| D1 | | |
+| D2 | | |
+| D3 | | |
+| D4 | | |
+| D5 | | |
+| D6 | | |
+| D7 | | |
+| D8 | | |
+| D9 | | |
 
 ### Checked
 - <groups with no finding, by ids, for example "U1 to U6, U8 to U13, L1, L3 to L5: no finding">

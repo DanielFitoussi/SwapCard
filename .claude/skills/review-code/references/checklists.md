@@ -37,7 +37,7 @@ Check these in `docs/standards.md`, by group. A group with no line to point at g
 - **UI**: U1 to U6, U8 to U13.
 - **Lifecycle**: L1, L3 to L5.
 - **Kotlin**: K1 to K3, K5 to K7.
-- **Architecture and data**: A1, A4 to A8, DA1, DA2. When a Kotlin file changed, every id from A1 to A8, DA1 and DA2 gets a row in the report's Architecture table.
+- **Architecture and data**: A1, A4 to A8, DA1, DA2, D1 to D9. When a Kotlin file changed, every id from A1 to A8, DA1, DA2 and D1 to D9 gets a row in the report's Architecture table.
 - **Tests**: TC1 to TC3.
 
 ## CLAUDE.md "Never", by position
