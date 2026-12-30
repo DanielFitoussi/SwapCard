@@ -1,25 +1,33 @@
 package com.danielfitoussi.swapcard.data
 
 import com.danielfitoussi.swapcard.domain.Password
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import com.danielfitoussi.swapcard.testing.allowChanges
+import com.danielfitoussi.swapcard.testing.failsWithIOException
+import com.danielfitoussi.swapcard.testing.refuseChangesTo
+import com.danielfitoussi.swapcard.testing.testDatabase
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-@OptIn(ExperimentalCoroutinesApi::class)
+// Sign up saves the name in the real database.
+@RunWith(RobolectricTestRunner::class)
 class InMemorySessionRepositoryTest {
 
-    private val names = InMemoryProfileNames()
-    private val session = InMemorySessionRepository(names)
+    private val database = testDatabase()
+    private val session = InMemorySessionRepository(database.profileDao())
     private val password = Password("x".repeat(8))
     private val other = Password("y".repeat(8))
+
+    @After
+    fun close() = database.close()
 
     private suspend fun signUpAndLogOut(email: String) {
         session.signUp("Sam", email, password)
@@ -34,15 +42,23 @@ class InMemorySessionRepositoryTest {
     }
 
     @Test
-    fun c1_1_nameIsStoredWhenUserIdChanges() = runTest {
-        val seen = mutableListOf<String?>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            session.userId.filterNotNull().collect { seen += names.byUserId.value[it] }
-        }
-
+    fun c1_1_signUp_savesTheName() = runTest {
         session.signUp("Sam", "sam@example.com", password)
 
-        assertEquals(listOf<String?>("Sam"), seen)
+        val profile = database.profileDao().profile(session.currentUserId().orEmpty()).first()
+        assertEquals("Sam", profile?.name)
+    }
+
+    // The name is saved before the user id changes: when the save fails, nobody is signed in.
+    @Test
+    fun extra_nameNotSaved_emailStaysFree() = runTest {
+        database.refuseChangesTo("profiles")
+        assertTrue(failsWithIOException { session.signUp("Sam", "sam@example.com", password) })
+        assertNull(session.currentUserId())
+
+        database.allowChanges()
+
+        assertTrue(session.signUp("Sam", "sam@example.com", password))
     }
 
     @Test

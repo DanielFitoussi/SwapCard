@@ -589,3 +589,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the user, on the emulator.
 - Fix: SPEC.md question 2 and the plan say so; M5.1 and M5.2 rest on unit tests.
 - Rule: a command that a check depends on is tried before a rule is built on it.
+
+## 85 · Files read with Bash once more (step 4.2)
+- Generated: the first reads for the plan, the data layer, the tests and the build files, as three Bash commands with cat and tail.
+- Why wrong: CLAUDE.md says to read and search with Read, Grep and Glob, and to check each Bash command for this first. It is the same mistake as 78, with the rule already written down.
+- Found by: the user, who stopped the commands.
+- Fix: the files were read with Read, Grep and Glob.
+- Rule: many files to read means many Read calls sent together, not one Bash command.
+
+## 86 · An Android version reported without checking it (step 4.2)
+- Generated: a report and a plan line saying that Robolectric works with our SDK 37, so no version had to be set.
+- Why wrong: only the passing test had been seen, not the version it ran on. With no setting, Robolectric took Android 7.0 (API 24), which is below our minSdk 26.
+- Found by: the reviewer agent, from the only Android jar in Robolectric's download folder.
+- Fix: app/src/test/resources/robolectric.properties sets sdk=37, the Android 17 jar was downloaded, the database tests pass on it, and the plan line is corrected. TC3 rounds 1 to 19 were not repeated on SDK 37.
+- Rule: a passing test shows only that it passed. The version it ran on is looked up before it is reported.
+
+## 87 · Several TC3 rounds sent at once (step 4.2)
+- Generated: TC3 rounds 2 to 7 and then 8 to 14, each group sent as one long list of breaks, runs, restores and compares.
+- Why wrong: the user could not follow or stop one round. When they stopped the second group in round 11, its break was still in ListingEntity.kt.
+- Found by: the user, who stopped it.
+- Fix: the file was restored from its backup and compared with cmp, round 11 was run again from the start, and every later round was sent one step at a time.
+- Rule: one TC3 round is one break, one run, one restore and one compare, and each step waits for the result of the one before.

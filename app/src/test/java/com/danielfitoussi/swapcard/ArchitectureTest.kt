@@ -98,7 +98,7 @@ class ArchitectureTest {
     // The "Never imports" column of docs/architecture.md.
     @Test
     fun `A7 no layer imports what it must not`() {
-        val outside = arrayOf("com.google.firebase.", "androidx.room.", "io.ktor.", "$APP.data.", "$APP.di.")
+        val outside = arrayOf("com.google.firebase.", "io.ktor.", "$APP.data.", "$APP.di.")
         forbid("A7 screen", { it.layer in featurePackages && !it.isViewModelOrState }) {
             it.startsWithAny(*outside)
         }
@@ -127,12 +127,20 @@ class ArchitectureTest {
         }
     }
 
+    // So no screen, ViewModel or domain file sees how the data is stored.
+    @Test
+    fun `A7 only data and di import Room, SQLite or DataStore`() {
+        forbid("A7 storage", { it.layer != "data" && it.layer != "di" }) {
+            it.startsWithAny("androidx.room3.", "androidx.room.", "androidx.sqlite.", "androidx.datastore.")
+        }
+    }
+
     // Of the app, only domain/, listingtext/, ui/ and the string ids.
     @Test
     fun `A7 listingform imports only what a shared form needs`() {
         forbid("A7 listingform", { it.layer == "listingform" }) {
             val allowed = it.startsWithAny("$APP.domain.", "$APP.listingtext.", "$APP.ui.") || it == "$APP.R"
-            it.startsWithAny("com.google.firebase.", "androidx.room.", "io.ktor.") ||
+            it.startsWithAny("com.google.firebase.", "io.ktor.") ||
                 it.startsWith("$APP.") && !allowed
         }
     }
