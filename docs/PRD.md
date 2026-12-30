@@ -52,7 +52,7 @@ Team: Daniel Fitoussi (solo) · Date: 16.12.2026 · Version 1 deadline: 31.1.202
 - Fail: Logged out with no network, I see no listing, not even one loaded earlier.
 
 **M2.** When a seller creates a listing, the app shall require an English card picked from the card source.
-- AC: The picked card's official name, set and image are on my listing.
+- AC: The picked card's official name, set and image (if the card source has one) are on my listing.
 - Fail: With no match, I am told so; I cannot type a card in.
 
 **M3.** When a seller picks a card, the app shall require a version from those the card source lists for it (for example normal, holo, reverse).
@@ -72,7 +72,7 @@ Team: Daniel Fitoussi (solo) · Date: 16.12.2026 · Version 1 deadline: 31.1.202
 - Fail: If B has no network, refreshing keeps earlier listings and says so.
 
 **M7.** When a buyer opens a listing, the app shall show all its details.
-- AC: I see card, version, both images, condition, price, description and contact details.
+- AC: I see card, version, the seller's photo, the official image if the card source has one, condition, price, description and contact details.
 - Fail: If it was deleted meanwhile, I am told it is unavailable.
 
 **M8.** When listing details are shown, the app shall show the TCGplayer market price in USD for that version beside the asking price.
