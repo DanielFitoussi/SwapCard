@@ -39,15 +39,15 @@ import com.danielfitoussi.swapcard.domain.Listing
 import com.danielfitoussi.swapcard.domain.ListingAction
 import com.danielfitoussi.swapcard.listingtext.SetAndVersionText
 import com.danielfitoussi.swapcard.listingtext.label
+import com.danielfitoussi.swapcard.ui.CARD_ASPECT_RATIO
+import com.danielfitoussi.swapcard.ui.CardImage
+import com.danielfitoussi.swapcard.ui.CardImageSize
 import com.danielfitoussi.swapcard.ui.PreviewSurface
 import com.danielfitoussi.swapcard.ui.StatusTag
 import com.danielfitoussi.swapcard.ui.formatUsd
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 import com.danielfitoussi.swapcard.ui.theme.spacing
 import java.time.Instant
-
-// The shape of a trading card, for the two images.
-private const val CARD_ASPECT_RATIO = 63f / 88f
 
 // DESIGN.md gives pictures a shape and a colour, but no size.
 private val SellerPictureSize = 48.dp
@@ -69,9 +69,11 @@ internal fun ListingDetailsContent(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m)) {
             val name = full.listing.cardName
-            ImagePlaceholder(
+            CardImage(
+                imageUrl = full.listing.cardImageUrl,
+                size = CardImageSize.High,
                 description = stringResource(R.string.listing_official_image, name),
-                modifier = Modifier.weight(1f).aspectRatio(CARD_ASPECT_RATIO)
+                modifier = Modifier.weight(1f)
             )
             ImagePlaceholder(
                 description = stringResource(R.string.listing_seller_photo, name),
@@ -85,7 +87,7 @@ internal fun ListingDetailsContent(
     }
 }
 
-// A placeholder until images are stored and loaded.
+// A placeholder until the seller's photo and picture are stored (stages 5.2, 5.3 and 5.6).
 @Composable
 private fun ImagePlaceholder(description: String, modifier: Modifier = Modifier) {
     Surface(
@@ -196,6 +198,7 @@ private val PreviewFullListing = FullListing(
         id = "preview",
         cardName = "Charizard",
         setName = "Base Set",
+        cardImageUrl = null,
         version = CardVersion.Holo,
         condition = CardCondition.NearMint,
         priceCents = 12_000,

@@ -39,7 +39,7 @@ class ListingRepositoryImplTest {
 
     private val changes = ListingChanges(CardCondition.Damaged, 900, "Edited.", "Discord new", openToTrade = true)
     private val newListing = NewListing(
-        card = ChosenCard(Card("base1-58", "Pikachu", "Base Set"), CardVersion.Reverse),
+        card = ChosenCard(Card("base1-58", "Pikachu", "Base Set", "https://example.com/58"), CardVersion.Reverse),
         changes = ListingChanges(CardCondition.Damaged, 2_200, "New.", "Discord me", openToTrade = true),
         sellerId = SAMPLE_USER_ID,
         sellerName = "Alex Rivera"
@@ -106,6 +106,56 @@ class ListingRepositoryImplTest {
         assertEquals(SAMPLE_USER_ID, details?.sellerId)
         assertEquals("Alex Rivera", details?.sellerName)
         assertEquals("base1-58", database.listingDao().withSeller(first.id).first()?.listing?.cardId)
+    }
+
+    @Test
+    fun m2_1_publish_savesCardImage() = runTest {
+        repository.publish(newListing)
+
+        val published = repository.myListings().first().first()
+        assertEquals("https://example.com/58", published.cardImageUrl)
+        assertEquals("https://example.com/58", repository.listing(published.id).first()?.listing?.cardImageUrl)
+    }
+
+    @Test
+    fun m7_1_cardWithoutImage_isNull() = runTest {
+        val card = Card("svp-085", "Pikachu with Grey Felt Hat", "SVP Black Star Promos", imageUrl = null)
+        repository.publish(newListing.copy(card = ChosenCard(card, CardVersion.Normal)))
+
+        val published = repository.myListings().first().first()
+        assertEquals("Pikachu with Grey Felt Hat", published.cardName)
+        assertNull(published.cardImageUrl)
+    }
+
+    @Test
+    fun t5_3_reopenedDatabase_keepsImageAddress() = runTest {
+        repository.publish(newListing)
+
+        reopen()
+
+        assertEquals("https://example.com/58", repository.myListings().first().first().cardImageUrl)
+    }
+
+    // SCR3 and SCR7: each sample has the image of its own card.
+    @Test
+    fun t5_3_feed_hasCardImages() = runTest {
+        val expected = mapOf(
+            "sample-charizard" to "https://assets.tcgdex.net/en/base/base1/4",
+            "sample-pikachu" to "https://assets.tcgdex.net/en/base/base1/58",
+            "sample-eevee" to "https://assets.tcgdex.net/en/base/base2/51"
+        )
+
+        assertEquals(expected, repository.listings().first().associate { it.id to it.cardImageUrl })
+    }
+
+    @Test
+    fun t5_3_myListings_haveCardImages() = runTest {
+        val expected = mapOf(
+            "sample-my-blastoise" to "https://assets.tcgdex.net/en/base/base1/2",
+            "sample-my-snorlax" to "https://assets.tcgdex.net/en/base/base2/27"
+        )
+
+        assertEquals(expected, repository.myListings().first().associate { it.id to it.cardImageUrl })
     }
 
     @Test

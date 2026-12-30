@@ -50,6 +50,7 @@ fun ListingEntity.toListing() = Listing(
     id = id,
     cardName = cardName,
     setName = setName,
+    cardImageUrl = cardImageUrl,
     version = version,
     condition = condition,
     priceCents = priceCents,

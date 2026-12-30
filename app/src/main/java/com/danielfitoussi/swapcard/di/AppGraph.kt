@@ -1,6 +1,7 @@
 package com.danielfitoussi.swapcard.di
 
 import android.content.Context
+import coil3.ImageLoader
 import com.danielfitoussi.swapcard.auth.LoginViewModel
 import com.danielfitoussi.swapcard.auth.SessionViewModel
 import com.danielfitoussi.swapcard.auth.SignUpViewModel
@@ -53,6 +54,14 @@ interface AppGraph {
 
     // The create ViewModel needs the saved state of its navigation entry.
     val createListingViewModelFactory: CreateListingViewModel.Factory
+
+    // SwapCardApplication hands it to Coil, so every image uses this one.
+    val imageLoader: ImageLoader
+
+    // The app's one image loader (D1), with Coil's own memory and disk cache.
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideImageLoader(context: Context): ImageLoader = ImageLoader(context)
 
     // The app's one HTTP client (D1).
     @Provides

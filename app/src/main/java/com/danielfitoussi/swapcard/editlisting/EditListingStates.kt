@@ -88,6 +88,7 @@ private val PreviewForm = EditListingUiState.Form(
         id = "preview",
         cardName = "Charizard",
         setName = "Base Set",
+        cardImageUrl = null,
         version = CardVersion.Holo,
         condition = CardCondition.NearMint,
         priceCents = 12_000,

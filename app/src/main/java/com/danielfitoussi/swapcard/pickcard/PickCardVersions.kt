@@ -105,7 +105,7 @@ private fun VersionRow(version: CardVersion, isChosen: Boolean, onClick: () -> U
 }
 
 private fun previewChoice(versions: Versions) =
-    PickCardUiState.VersionChoice(Card("base1-58", "Pikachu", "Base Set"), versions)
+    PickCardUiState.VersionChoice(Card("base1-58", "Pikachu", "Base Set", imageUrl = null), versions)
 
 @ThemePreviews
 @Composable

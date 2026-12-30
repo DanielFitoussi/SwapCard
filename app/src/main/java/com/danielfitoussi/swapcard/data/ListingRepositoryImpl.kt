@@ -75,14 +75,14 @@ class ListingRepositoryImpl(
             .withDatabaseFailures()
 
     // The seller's name is not copied: it is read from profiles, so a rename shows on old listings.
-    // The pictures' addresses come with images (step 4.4) and photos (stages 5.3 and 5.6).
+    // The photo's address comes with photos (stages 5.3 and 5.6).
     private fun NewListing.toEntity() = ListingEntity(
         id = UUID.randomUUID().toString(),
         sellerId = sellerId,
         cardId = card.card.id,
         cardName = card.card.name,
         setName = card.card.setName,
-        cardImageUrl = null,
+        cardImageUrl = card.card.imageUrl,
         version = card.version,
         photoUrl = null,
         condition = changes.condition,

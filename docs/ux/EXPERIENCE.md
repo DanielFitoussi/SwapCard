@@ -21,6 +21,15 @@ These four rules hold on every screen. Each screen section adds only what is spe
 - At 200% font size no text is clipped or overlaps, and nothing needed to act is pushed off screen. Lists scroll and rows grow.
 - Contrast is at least 4.5:1 for body text and 3:1 for large text and icons, in light and dark. The ratios are in DESIGN.md.
 
+## Official card image
+The same on SCR3, SCR4, SCR6 and SCR7 (user decision, 2026-12-30). SCR3, SCR6 and SCR7 show it as a small thumbnail, SCR4 large.
+
+- Loading: an empty box in surfaceVariant, the size of the image, so nothing moves when the image arrives.
+- Error (no network and not saved on the phone, or the image source fails): the same box with a card icon.
+- No image (the card source has none for this card): the same box with the card icon.
+- There is no text and no Retry. A failed image is asked for again when the screen reopens.
+- The content description is the same in every state: the card name on a thumbnail, "Official image of Charizard" on SCR4.
+
 ## Screen map
 
 | Screen | Name | Serves (requirement ids) | Use cases | Reached from |
@@ -358,7 +367,7 @@ Components
 - NavigationBar: Listings, My listings, Profile.
 - OutlinedTextField: Search by the start of a card name.
 - FilterChip: One chip per condition, one selected at most.
-- Card: One listing row with image, card, set, version, condition and price.
+- Card: One listing row with the official card image, card, set, version, condition and price.
 - Surface (non-clickable tag): The Open to trade tag on a row. A status is information, not an action.
 - FloatingActionButton: Start a new listing (opens SCR5).
 - CircularProgressIndicator: First load and load more.
@@ -515,7 +524,7 @@ Components
 - Scaffold: Screen frame.
 - TopAppBar: Title My listings.
 - NavigationBar: Listings, My listings, Profile.
-- Card: One own listing with its status.
+- Card: One own listing with the official card image and its status.
 - Surface (non-clickable tag): Active or Sold status. A status is information, not an action.
 - OutlinedButton / TextButton: Edit, Mark as sold, Delete; a sold listing offers Delete only (user decision).
 - AlertDialog: Confirm delete and confirm mark as sold.
@@ -539,6 +548,7 @@ States
 | Permission denied | Cannot occur | cannot occur: this screen asks for no permission | cannot occur | none |
 
 Accessibility notes
+- Each thumbnail has the card name as content description.
 - Each action button names its listing in its content description, for example "Delete Charizard".
 - Status is shown as text, never by colour alone. Sold uses surfaceContainerHighest with onSurfaceVariant; Active and Open to trade use tertiaryContainer.
 

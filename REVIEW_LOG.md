@@ -610,3 +610,31 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the user, who stopped it.
 - Fix: the file was restored from its backup and compared with cmp, round 11 was run again from the start, and every later round was sent one step at a time.
 - Rule: one TC3 round is one break, one run, one restore and one compare, and each step waits for the result of the one before.
+
+## 88 · Files read with Bash a third time (step 4.4)
+- Generated: the first reads of the code for the plan, as three Bash commands with cat and tail.
+- Why wrong: CLAUDE.md says to read and search with Read, Grep and Glob, and to check each Bash command for this first. It is the same mistake as 78 and 85.
+- Found by: the user, who stopped the commands.
+- Fix: the files were read with Read and Grep, with the Read calls sent together.
+- Rule: the check comes before the first read of a session too, not only after a correction.
+
+## 89 · Two lists planned without the card image (step 4.4)
+- Generated: a plan that left the thumbnails of the Feed and My listings empty until the seller's photo, because SPEC.md named only SCR4 as a reader of cardImageUrl.
+- Why wrong: the wireframes draw a thumbnail on both lists, and EXPERIENCE.md puts T5.3 (images after a restart) on both screens. The plan asked about it, but recommended leaving them out.
+- Found by: the user, when answering the plan's questions.
+- Fix: both lists show the official image as a thumbnail; SPEC.md, EXPERIENCE.md, the plan, the tests and the emulator checks were changed to match.
+- Rule: when two spec files disagree about a screen, the recommendation is checked against every requirement that names that screen.
+
+## 90 · A break that changed more than it should (step 4.4)
+- Generated: a TC3 break in SampleData.kt that changed the image address and also removed the space after it.
+- Why wrong: the restore looked for the text with the space, so it did not apply and the file stayed broken.
+- Found by: the failed restore, and cmp against the backup.
+- Fix: the line was read from the file and restored; cmp then showed the files equal.
+- Rule: a break changes only the value it is about, and the next break waits until cmp says equal.
+
+## 91 · A break and its test run sent together (step 4.4)
+- Generated: all 11 TC3 rounds with the break and the test run in one message, and the restore and the compare in the next one.
+- Why wrong: entry 87 says that each step waits for the result of the one before. If a break had not applied, the tests would have run on unbroken code.
+- Found by: the agent, when writing these entries.
+- Fix: none needed in the code: every break applied, its tests failed, and every restore was compared with cmp before the next break. The rounds were not repeated.
+- Rule: the test run is sent only after the break is confirmed, as entry 87 says.
