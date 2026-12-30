@@ -4,13 +4,19 @@ import com.danielfitoussi.swapcard.domain.Card
 import com.danielfitoussi.swapcard.domain.CardVersion
 
 sealed interface PickCardUiState {
-    data class Search(val query: String = "", val results: SearchResults = SearchResults.Empty) : PickCardUiState
-
-    data class VersionChoice(val card: Card, val versions: Versions) : PickCardUiState
+    // choice is the sheet over the results; null when it is closed.
+    data class Search(
+        val query: String = "",
+        val results: SearchResults = SearchResults.Empty,
+        val choice: VersionChoice? = null
+    ) : PickCardUiState
 
     // The card was chosen; the screen leaves.
     data object Used : PickCardUiState
 }
+
+// The tapped card, and what the card source answered about its versions.
+data class VersionChoice(val card: Card, val versions: Versions)
 
 sealed interface SearchResults {
     // Nothing searched yet.

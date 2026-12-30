@@ -638,3 +638,24 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the agent, when writing these entries.
 - Fix: none needed in the code: every break applied, its tests failed, and every restore was compared with cmp before the next break. The rounds were not repeated.
 - Rule: the test run is sent only after the break is confirmed, as entry 87 says.
+
+## 92 · A plan that named the wrong file (step 4.4)
+- Generated: a plan that put the change to the search field's focus in PickCardResults.kt.
+- Why wrong: SearchContent, which holds the search field, is in PickCardStates.kt.
+- Found by: the agent, when the edit failed.
+- Fix: the change was made in PickCardStates.kt, and the saved plan names the right file.
+- Rule: before a plan names a file for a change, the function is searched for and its file is read from the result.
+
+## 93 · A test helper that would not have noticed an open sheet (step 4.4)
+- Generated: a plan that moved the version choice into Search but did not list the results() helper of PickCardViewModelTest.kt.
+- Why wrong: results() only asked for Search, which is now also the state with the sheet open. Tests that a closed or forgotten card stays closed would have passed with the sheet open.
+- Found by: the agent, when adapting the tests.
+- Fix: results() also checks that no version choice is open. TC3 round 3 (close keeps the choice) made the tests fail.
+- Rule: when two states become one, every test helper that told them apart is checked again.
+
+## 94 · State kept outside for a reason that was gone (step 4.4)
+- Generated: the results' scroll state left in PickCardScreen, while the comment that explained why was removed.
+- Why wrong: it was there only because the version choice used to replace the results. Now the results stay under the sheet, so only SearchContent needs it (SL1).
+- Found by: the reviewer agent (R1).
+- Fix: the scroll state moved into SearchContent. The four checks passed again, and the emulator showed the same scroll position after closing the sheet.
+- Rule: when the reason in a comment is gone, the code it explained is checked too, not only the comment.

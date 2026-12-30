@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -37,10 +38,10 @@ import com.danielfitoussi.swapcard.ui.theme.spacing
 @Composable
 internal fun SearchContent(
     search: PickCardUiState.Search,
-    listState: LazyListState,
     onEvent: (PickCardEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
     // The next results start at the top.
     if (search.results == SearchResults.Searching) {
         LaunchedEffect(Unit) { listState.scrollToItem(0) }
@@ -52,6 +53,10 @@ internal fun SearchContent(
         listState.interactionSource.interactions.collect { interaction ->
             if (interaction is DragInteraction.Start) focusManager.clearFocus()
         }
+    }
+    // Otherwise the field gets its focus back, and the keyboard with it, when the sheet closes.
+    if (search.choice != null) {
+        LaunchedEffect(focusManager) { focusManager.clearFocus() }
     }
     LoadMoreNearEnd(search.results, listState, onEvent)
     var fieldHeight by remember { mutableIntStateOf(0) }

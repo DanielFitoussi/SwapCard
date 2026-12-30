@@ -6,7 +6,7 @@ Screen names come from `docs/navigation.md`. On the screen, Login shows the titl
 
 Accounts and listings are in memory until step 5.1. "Log in" means the sample account `alex@example.com` with any password; it owns Blastoise (active) and Snorlax (sold). The other listings, for example Pikachu, belong to other users. Rows are logged in with the sample account unless they say "Logged out". A row that starts on Listings may continue from the row before it, when that row ended on Listings. Only the logged-out rows and row 7 need a fresh launch: `am force-stop` (command below) and then the launcher. Row 15 leaves a new account signed in, so log out and log in with the sample account after it.
 
-Result: ✓ as expected, ✗ with what happened instead.
+Result: ✓ as expected, ✗ with what happened instead, "to run" when the row changed and was not run since.
 
 | # | Do | Expect | Source | Result |
 |---|---|---|---|---|
@@ -20,8 +20,8 @@ Result: ✓ as expected, ✗ with what happened instead.
 | 8 | Listings: double-tap Pikachu fast. Back. | One Listing, and one Back reaches Listings. | dropUnlessResumed | ✓ |
 | 9 | Listings: New listing. Back. | New listing with no bar, then Listings. | move 12, SCR5 Back | ✓ |
 | 10 | Listings: New listing, Choose card. Back. Back. | Choose card, then New listing, then Listings. | move 15, SCR6 and SCR5 Back | ✓ |
-| 11 | New listing, Choose card, search "Pika", tap a result. Back. | Version choice, then the search results, still on Choose card. | move 16, SCR6 Back | ✓ |
-| 12 | As row 11, but the top bar arrow instead of Back. Then the arrow again. | The search results, then New listing. | move 33, SCR6 Back | ✓ |
+| 11 | New listing, Choose card, search "Pika", tap a result. Back. | The version sheet over the results, then the same results, still on Choose card. | move 16, SCR6 Back | ✓ |
+| 12 | As row 11, but tap where the top bar arrow is, behind the sheet, instead of Back. Then the arrow again. | The sheet closes and the search results stay, then New listing. | move 33, SCR6 Back | ✓ |
 | 13 | New listing, Choose card, search "Pika", tap a result, choose a version, Use this card. Back. | New listing with the card, then Listings. Back never returns to Choose card. | move 17, SCR5 Back | ✓ |
 | 14 | From Listings: New listing, choose a card, fill every field, Publish. Back. | My listings with "Listing published.", then Listings. | move 19, SCR7 Back | ✓ |
 | 15 | Logged out: sign up with a new email, open My listings (it is empty), Create a listing, Back. Create a listing again, publish. Back. | New listing, then My listings. After publishing, My listings, then Listings, never New listing. | moves 22, 19, SCR7 Back | ✓ |
@@ -46,4 +46,6 @@ Commands (PowerShell):
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell am kill com.danielfitoussi.swapcard
 ```
 
-Run by: Daniel. Date: 27.12.2026. Commit: branch fix/stage-3-fixes, on top of 6dad9dd.
+Run by: Daniel.
+- Rows 11 to 13: 30.12.2026. Commit: branch feat/version-sheet, on top of 2ce289f.
+- All other rows: 27.12.2026. Commit: branch fix/stage-3-fixes, on top of 6dad9dd.

@@ -45,18 +45,14 @@ class PickCardViewModel(
         fun create(savedState: SavedStateHandle): PickCardViewModel
     }
 
-    // choice covers the results while a card's versions are shown.
     private data class Model(
         val query: String,
         val results: SearchResults = SearchResults.Empty,
-        val choice: PickCardUiState.VersionChoice? = null,
+        val choice: VersionChoice? = null,
         val isUsed: Boolean = false
     ) {
-        fun toUiState(): PickCardUiState = when {
-            isUsed -> PickCardUiState.Used
-            choice != null -> choice
-            else -> PickCardUiState.Search(query, results)
-        }
+        fun toUiState(): PickCardUiState =
+            if (isUsed) PickCardUiState.Used else PickCardUiState.Search(query, results, choice)
     }
 
     private val model = MutableStateFlow(Model(query = savedState.get<String>(KEY_QUERY).orEmpty()))
@@ -162,11 +158,11 @@ class PickCardViewModel(
 
     private fun loadVersions(card: Card) {
         versionsJob?.cancel()
-        model.update { it.copy(choice = PickCardUiState.VersionChoice(card, Versions.Loading)) }
+        model.update { it.copy(choice = VersionChoice(card, Versions.Loading)) }
         versionsJob = viewModelScope.launch {
             val saved = savedState.get<String>(KEY_VERSION)?.let(CardVersion::valueOf)
             val versions = cards.versionsOf(card, saved)
-            model.update { it.copy(choice = PickCardUiState.VersionChoice(card, versions)) }
+            model.update { it.copy(choice = VersionChoice(card, versions)) }
         }
     }
 

@@ -196,6 +196,14 @@ class ArchitectureTest {
         forbid("U13", { true }) { it.startsWith("androidx.compose.material.") }
     }
 
+    // Back belongs to NavDisplay and the Navigator (docs/navigation.md section 4).
+    @Test
+    fun `Navigation no file handles Back itself`() {
+        forbid("Navigation Back", { true }) {
+            it == "androidx.activity.compose.BackHandler" || it == "androidx.activity.compose.PredictiveBackHandler"
+        }
+    }
+
     @Test
     fun `TC1 every ViewModel has a test`() {
         val tests = File("src/test").walk().map { it.name }.toSet()

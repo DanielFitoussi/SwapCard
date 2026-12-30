@@ -25,7 +25,7 @@ One type-safe key per screen. A screen that shows one listing takes only the lis
 - SCR4 loads the listing by `listingId`. A deleted listing, or a sold listing opened by someone who is not the owner, shows Unavailable (M7.2, S1.2).
 - No key carries a card, a version, a price or a flag. SCR5 and SCR6 do not share a ViewModel: each has its own (A2). The card and version chosen on SCR6 go into a create-listing draft in the data layer, a StateFlow that SCR6 writes and SCR5 reads through `ChosenCardStore`, a store of its own and not the listings repository. The draft is cleared when the listing is published or when SCR5 leaves the stack. Nothing is passed through navigation. The draft is in memory, so SCR5's ViewModel also keeps the typed text, condition, Open to trade switch, photo reference and the chosen card's id and version in `SavedStateHandle`, and restores the draft from them after the app is killed (decisions/0007).
 - The "published" message is not passed through navigation either. It is state, not an event: the listings repository holds "just published", the MyListings ViewModel (SCR7) puts it in its UiState, and SCR7 reports it as shown so it is cleared (decisions/0006).
-- Dialogs (delete, mark as sold) and the SCR6 Version choice are states of their screen. They are not keys.
+- Dialogs (delete, mark as sold) and the SCR6 Version choice, a bottom sheet, are states of their screen. They are not keys.
 
 ## 2. Graph
 
@@ -76,7 +76,7 @@ Stack effect: push, pop, replace, clear, switch tab (the other tab's stack is sh
 | 13 | SCR3 | My listings in the nav bar | SCR7 | switch tab | UC4 step 1 |
 | 14 | SCR3 | Scroll, search field, condition chip, Clear search, Clear filter, Retry | SCR3 | stay | UC3 steps 1, 2, flows A, B; UC5 |
 | 15 | SCR5 | Choose card, Change card | SCR6 | push | UC2 step 2 |
-| 16 | SCR6 | Type a name, tap a result, Retry | SCR6 | stay | UC2 steps 3, 4, flows A, B |
+| 16 | SCR6 | Type a name, tap a result (the version sheet opens), close the sheet, Retry | SCR6 | stay | UC2 steps 3, 4, flows A, B |
 | 17 | SCR6 | Use this card | SCR5 | pop, the create-listing state is kept | UC2 step 5 |
 | 18 | SCR5 | Add photo, fields, condition, Open to trade, Retry, Publish with an error | SCR5 | stay | UC2 step 6, flows C, D, E |
 | 19 | SCR5 | Publish, success | SCR7 | pop SCR5 from the stack it was opened on, then switch to the My listings tab, SCR7 in state Published | UC2 step 7 |
@@ -93,7 +93,7 @@ Stack effect: push, pop, replace, clear, switch tab (the other tab's stack is sh
 | 30 | SCR4 | Edit (owner) | SCR8 | push, key carries listingId | UC4 flow H step 2 |
 | 31 | SCR4 | Delete in the dialog, success | SCR7 | pop to SCR7 | UC4 flow H step 2 |
 | 32 | SCR4 | Retry, Mark as sold, Delete, dialog Cancel, failed delete | SCR4 | stay | UC3 flow G; UC4 flow H; UC6 flow C |
-| 33 | SCR5, SCR6, SCR8 | Top bar close or back arrow | opener | pop, same as system Back (section 4) | screen sections |
+| 33 | SCR5, SCR6, SCR8 | Top bar close or back arrow | opener | pop, same as system Back (section 4). While the SCR6 version sheet is open it covers the arrow, and a tap there only closes the sheet. | screen sections |
 | 34 | SCR3, SCR7, SCR9 | Any other item in the nav bar | that tab's root | switch tab | nav bar; no use case taps this pair |
 
 Not a tap: app launch (section 2, start destination) and the second phone in UC2 step 8 and UC6 step 3.
@@ -108,13 +108,13 @@ Back means the system Back gesture or button. A top bar arrow does the same.
 | SCR3 | Exits the app. It is the root of the home tab. |
 | SCR4 | Pops to the opener (SCR3 or SCR7). |
 | SCR5 | Pops to the opener (SCR3 or SCR7). The form is discarded without asking. [ASSUMPTION: v1 does not ask before discarding.] The create-listing state is dropped. |
-| SCR6 | In Version choice: returns to the search results and stays on SCR6. In any other state: pops to SCR5 and the input stays. |
+| SCR6 | With the version sheet open: closes the sheet and stays on SCR6, on the same results. Otherwise: pops to SCR5 and the input stays. |
 | SCR7 | Switches to the Listings tab and shows SCR3. |
 | SCR8 | Pops to the opener (SCR4 or SCR7). Unsaved changes are discarded without asking, as on SCR5. [ASSUMPTION: v1 does not ask before discarding.] |
 | SCR9 | Switches to the Listings tab and shows SCR3. |
 | Any dialog | Closes the dialog like Cancel. [ASSUMPTION: the standard dialog behaviour.] |
 
-Back belongs to the navigation: the `Navigator` applies these rules, and a screen has no `BackHandler` (lecture 6, slide 47). There is one exception today: `pickcard/PickCardScreen.kt` uses a `BackHandler` for the SCR6 Version choice. It ends with step 4.4, which turns the version choice into a bottom sheet and removes it.
+Back belongs to the navigation: the `Navigator` applies these rules, and a screen has no `BackHandler` (lecture 6, slide 47; ArchitectureTest checks it). A dialog and the SCR6 version sheet each open in a window of their own. While one is open, that window answers Back and the screen's state closes it; `NavDisplay` gets Back again once it is closed.
 
 Three rules hold everywhere:
 - After log out, SCR1 is the only screen. Back exits the app and never shows a listing (C4.2). This also holds offline (C4.3), because the stack is cleared before anything is loaded.
@@ -135,7 +135,7 @@ Status: SPEC.md open question 1 is answered: Navigation 3 (library 1.2.x). This 
 - Published message: the listings repository holds "just published" as state. The MyListings ViewModel puts it in its UiState, SCR7 shows the Published snackbar and sends an event that it was shown. No `SharedFlow`, `Channel`, navigation argument or result is involved.
 - Session end: the state holder clears every stack and shows Login in state Session ended (section 2).
 - Dependency injection: an entry's ViewModel that needs the key's id uses Metro assisted injection (`@Assisted`, `@AssistedFactory`). The entry creates it with `viewModel { }` from the factory, so no extra dependency is needed.
-- Dialogs are state in the screen's UiState, not entries.
+- Dialogs and the SCR6 version sheet are state in the screen's UiState, not entries. The sheet is restored after process death from the ViewModel's `SavedStateHandle` (SL7), so it needs no key for that.
 - Same key on two stacks: a tab returns to its root when the user leaves it (section 2), so the same `ListingDetails` key is never on two stacks at once. Keep it that way.
 - Dependencies: `navigation3-runtime`, `navigation3-ui`, `lifecycle-viewmodel-navigation3`, the kotlinx-serialization plugin, and `compileSdk` 36 or higher. Versions only in `gradle/libs.versions.toml`.
 - Code location: keys and the navigation state live in one `navigation/` package (A7).
