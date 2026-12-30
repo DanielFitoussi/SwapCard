@@ -22,6 +22,10 @@ class CardRepositoryImpl(private val api: TcgdexApi) : CardRepository {
     private val setsLock = Mutex()
     private var loadedSets: CardSets? = null
 
+    override suspend fun loadSets() {
+        cardSets()
+    }
+
     override suspend fun card(cardId: String): Card? = api.card(cardId)?.toCard()
 
     override suspend fun search(name: String, page: Int): CardPage {
@@ -35,10 +39,10 @@ class CardRepositoryImpl(private val api: TcgdexApi) : CardRepository {
 
     // Kept only when both lists arrive, so a search after a failure asks for them again.
     private suspend fun cardSets(): CardSets = setsLock.withLock {
-        loadedSets ?: loadSets().also { loadedSets = it }
+        loadedSets ?: askForSets().also { loadedSets = it }
     }
 
-    private suspend fun loadSets(): CardSets = coroutineScope {
+    private suspend fun askForSets(): CardSets = coroutineScope {
         val all = async { api.sets() }
         val pocket = async { api.pocketSets() }
         CardSets(all.await().associate { it.id to it.name }, pocket.await().map { it.id })

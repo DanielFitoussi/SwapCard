@@ -8,6 +8,10 @@ const val FIRST_PAGE = 1
 // The card source. Every function throws IOException when there is no network, and
 // CardSourceUnreachableException when the source itself cannot be reached.
 interface CardRepository {
+    // Loads the card sets that a search needs, unless they are loaded. A search does it too, so
+    // calling this first only saves the user time.
+    suspend fun loadSets()
+
     // One card by its id, or null when the source has none.
     suspend fun card(cardId: String): Card?
 

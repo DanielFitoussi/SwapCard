@@ -244,7 +244,7 @@ A first load that finds no listing saves the bookmark as 0. The list then counts
 | Listings and profiles | Room | log out or session ended |
 | Bookmarks and `feedOldestLoaded` | Preferences DataStore | log out or session ended |
 | Pictures | Coil's disk cache; Room keeps only the address | Coil drops the least recently used when full |
-| List of card sets, for the set names in card search, and which of them are Pokemon TCG Pocket sets (M2.4) | memory, loaded at the first card search | the app process ends |
+| List of card sets, for the set names in card search, and which of them are Pokemon TCG Pocket sets (M2.4) | memory, loaded when Pick card opens | the app process ends |
 | Card search results, versions, market price | not cached | |
 
 Loaded listings are never cleaned up before log out. Android backup is still on; step 4.2 turns it off, so that this data is not copied off the phone.
@@ -328,7 +328,7 @@ CI and pull requests are set up before the first feature.
 1. Navigation library, answered by Daniel on 17.12.2026 (step 2.5): Navigation 3, the library taught in lecture 6. Lecture 6 treats navigation-compose as a review finding.
 2. How are C3.2 (session no longer valid) and M5 (card source unreachable while the phone is online) triggered for a check? Answer before Account and Create listing are built.
    - Open. Planned trigger for C3.2, to be verified in step 5.1: disable the user in the Firebase console, then reopen the app. Step 5.1 also checks that the app's reload on launch notices it.
-   - Open. Planned trigger for M5, to be verified in step 4.1: `adb shell settings put global http_proxy 10.0.2.2:9`, and `:0` to restore. A global proxy may also stop Firestore, so step 4.1 must check that only the card source fails.
+   - Open for M5. Tried in step 4.1 (30.12.2026): `adb shell settings put global http_proxy 10.0.2.2:9` does not work, because Android connects directly when the proxy cannot be reached. `adb root`, which a firewall rule needs, is refused on a Play Store image. Decided by Daniel: no other emulator now, so M5.1 and M5.2 rest on unit tests and are not checked on the emulator.
 3. PRD gaps, answered by Daniel on 17.12.2026 (step 2.3, recorded in docs/ux/EXPERIENCE.md):
    - Account: sign-up asks for name, email and password.
    - Profile: other users see the seller's name and picture on the listing details screen, above the contact details.

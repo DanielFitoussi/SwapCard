@@ -25,9 +25,13 @@ import io.ktor.utils.io.close
 import io.ktor.utils.io.writeStringUtf8
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -170,10 +174,31 @@ class CardRepositoryImplTest {
     fun extra_everyRequest_hasItsTimeLimits() = runTest {
         repository().search("pikachu", FIRST_PAGE)
 
-        val limits = asked.map { it.getCapabilityOrNull(HttpTimeoutCapability) }
-        assertEquals(listOf(5_000L, 5_000L, 5_000L), limits.map { it?.connectTimeoutMillis })
-        assertEquals(listOf(10_000L, 10_000L, 10_000L), limits.map { it?.requestTimeoutMillis })
-        assertEquals(listOf(10_000L, 10_000L, 10_000L), limits.map { it?.socketTimeoutMillis })
+        val limits = asked.associate { it.path() to it.getCapabilityOrNull(HttpTimeoutCapability) }
+        val expected = mapOf("sets" to 20_000L, "series/tcgp" to 10_000L, "cards" to 10_000L)
+        assertEquals(expected.mapValues { 5_000L }, limits.mapValues { it.value?.connectTimeoutMillis })
+        assertEquals(expected, limits.mapValues { it.value?.requestTimeoutMillis })
+        assertEquals(expected, limits.mapValues { it.value?.socketTimeoutMillis })
+    }
+
+    @Test
+    fun extra_setsAfter15Seconds_searchWorks() = runTest {
+        answers["sets"] = {
+            delay(15_000)
+            respondJson(SETS)
+        }
+
+        assertEquals(2, repository().search("pikachu", FIRST_PAGE).cards.size)
+        assertEquals(15_000, currentTime)
+    }
+
+    @Test
+    fun m4_5_setsAfter20Seconds_isOffline() = runTest {
+        answers["sets"] = { awaitCancellation() }
+        val repository = repository()
+
+        assertOffline(failureOf { repository.search("pikachu", FIRST_PAGE) })
+        assertEquals(20_000, currentTime)
     }
 
     // Ktor's connect time-out is a java.net.ConnectException, as a refused connection is.
@@ -269,6 +294,40 @@ class CardRepositoryImplTest {
         assertEquals(1, askedFor("sets").size)
         assertEquals(1, askedFor("series/tcgp").size)
         assertEquals(2, askedFor("cards").size)
+    }
+
+    // The search starts while the list is still on its way, and waits for it.
+    @Test
+    fun extra_loadSets_thenSearch_asksOnce() = runTest {
+        answers["sets"] = {
+            delay(1_000)
+            respondJson(SETS)
+        }
+        val repository = repository()
+
+        launch { repository.loadSets() }
+        runCurrent()
+        assertEquals(1, askedFor("sets").size)
+        assertEquals(2, repository.search("pikachu", FIRST_PAGE).cards.size)
+
+        assertEquals(1, askedFor("sets").size)
+        assertEquals(1, askedFor("series/tcgp").size)
+    }
+
+    // Pick card is closed while the list is on its way.
+    @Test
+    fun extra_cancelledSets_keepNothing_thenAskAgain() = runTest {
+        answers["sets"] = { awaitCancellation() }
+        val repository = repository()
+        val load = launch { repository.loadSets() }
+        runCurrent()
+        load.cancelAndJoin()
+        answers["sets"] = json(SETS)
+
+        assertEquals(2, repository.search("pikachu", FIRST_PAGE).cards.size)
+
+        assertEquals(2, askedFor("sets").size)
+        assertEquals(2, askedFor("series/tcgp").size)
     }
 
     @Test

@@ -134,6 +134,11 @@ Alternative flow F: second user refreshes with no network (precondition changes:
 1. SCR3 shows state Offline with saved listings; earlier listings stay and the app says so (M6.3).
 Ends: on SCR3 Offline with saved listings
 
+Alternative flow G: more results than one page, from step 3
+1. User scrolls near the end of the results on SCR6; state Loading more, then Content (results) with more cards (C9.1).
+2. When loading more fails, SCR6 shows state Load more failed; the shown results stay (C9.2). User taps Retry.
+Ends: at step 4
+
 ### UC3. Find a card   [existing]
 Actor: a buyer wanting a specific card
 Serves: C9, C10, C11, M6, M7, M8, C8, T3.1, T4.1, T5.2, T5.3, T5.4
@@ -478,12 +483,14 @@ Components
 - Card: One search result with image, name and set.
 - RadioButton: One per version the source lists.
 - Button: Use this card, enabled once a version is chosen.
-- CircularProgressIndicator: Search wait.
+- CircularProgressIndicator: Search wait and load more.
 
 States
 | State | When it appears | UI text | Component | Leaves by |
 |---|---|---|---|---|
 | Content (results) | The search returned cards (M2.1). | Search field hint: "Search English card name"<br>Typed text: "Pika"<br>Sample result: "Charizard" / "Base Set"<br>Sample result: "Pikachu" / "Base Set" | OutlinedTextField, Card | Tap a result to choose its version. |
+| Loading more | The user scrolled near the end of the results and the card source has more (C9.1). At the end of the results there is no text. | Search field hint: "Search English card name"<br>Typed text: "Pika"<br>Sample result: "Charizard" / "Base Set"<br>Sample result: "Pikachu" / "Base Set"<br>Loading text: "Loading more…" | OutlinedTextField, Card, CircularProgressIndicator | More results are added (Content) or loading fails. |
+| Load more failed | Loading the next results failed, with no network or an unreachable card source; the shown results stay (C9.2). | Search field hint: "Search English card name"<br>Typed text: "Pika"<br>Sample result: "Charizard" / "Base Set"<br>Sample result: "Pikachu" / "Base Set"<br>Message: "Could not load more cards."<br>Button: "Retry" | OutlinedTextField, Card, Card (errorContainer), Button | Retry loads the next results. |
 | Version choice | A card was tapped; the versions the source lists are offered (M3.1: no Holo for a card listed without it). | Card: "Pikachu"<br>Version heading: "Version"<br>Version options: "Normal", "Reverse"<br>Button: "Use this card" | RadioButton, Button | Use this card returns to SCR5 Card chosen. |
 | Loading versions | A card was tapped and its versions are being loaded (C9.1). | Card: "Pikachu"<br>Version heading: "Version"<br>Loading text: "Loading versions…" | CircularProgressIndicator | The versions arrive (Version choice) or loading fails; Back returns to the results. |
 | Versions unreachable | The card source cannot be reached while loading the versions (C9.2). | Card: "Pikachu"<br>Version heading: "Version"<br>Message: "Could not reach the card source."<br>Button: "Retry" | Card (errorContainer), Button | Retry loads the versions again; Back returns to the results. |

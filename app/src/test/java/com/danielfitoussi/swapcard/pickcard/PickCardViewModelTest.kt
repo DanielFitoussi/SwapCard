@@ -1,6 +1,7 @@
 package com.danielfitoussi.swapcard.pickcard
 
 import androidx.lifecycle.SavedStateHandle
+import com.danielfitoussi.swapcard.domain.CardPage
 import com.danielfitoussi.swapcard.domain.CardSourceUnreachableException
 import com.danielfitoussi.swapcard.domain.CardVariants
 import com.danielfitoussi.swapcard.domain.CardVersion
@@ -34,7 +35,7 @@ class PickCardViewModelTest {
 
     private val cards = FakeCardRepository()
     private val store = FakeChosenCardStore()
-    private val found = SearchResults.Found(listOf(CHARIZARD, PIKACHU))
+    private val found = SearchResults.Found(listOf(CHARIZARD, PIKACHU), MoreResults.End)
     private val offered = Versions.Offered(listOf(CardVersion.Normal, CardVersion.Reverse))
 
     @Before
@@ -76,6 +77,289 @@ class PickCardViewModelTest {
 
     private fun versions(viewModel: PickCardViewModel) =
         (viewModel.uiState.value as PickCardUiState.VersionChoice).versions
+
+    // Charizard on page 1, Pikachu on page 2, the last.
+    private fun twoPages() {
+        cards.pages[1] = CardPage(listOf(CHARIZARD), hasMore = true)
+        cards.pages[2] = CardPage(listOf(PIKACHU), hasMore = false)
+    }
+
+    private fun firstPage(more: MoreResults) = SearchResults.Found(listOf(CHARIZARD), more)
+
+    @Test
+    fun c9_1_loadMore_keepsCardsAndShowsLoading() = runTest {
+        twoPages()
+        val viewModel = searchedViewModel()
+        assertEquals(firstPage(MoreResults.Idle), results(viewModel))
+        val gate = CompletableDeferred<Unit>()
+        cards.searchGates["a"] = gate
+
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+        assertEquals(firstPage(MoreResults.Loading), results(viewModel))
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf("a", "a"), cards.searched)
+        assertEquals(listOf(1, 2), cards.searchedPages)
+    }
+
+    @Test
+    fun c9_2_loadMoreFails_keepsCards() = runTest {
+        twoPages()
+        listOf(IOException("fake failure"), CardSourceUnreachableException()).forEach { failure ->
+            cards.failingPages[2] = failure
+            val viewModel = searchedViewModel()
+
+            viewModel.send(PickCardEvent.LoadMore)
+            runCurrent()
+
+            assertEquals(firstPage(MoreResults.Failed), results(viewModel))
+        }
+    }
+
+    @Test
+    fun c9_2_retryMore_addsCards() = runTest {
+        twoPages()
+        cards.failingPages[2] = IOException("fake failure")
+        val viewModel = searchedViewModel()
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+        cards.failingPages.clear()
+        val gate = CompletableDeferred<Unit>()
+        cards.searchGates["a"] = gate
+
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+        assertEquals(firstPage(MoreResults.Loading), results(viewModel))
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf(1, 2, 2), cards.searchedPages)
+    }
+
+    @Test
+    fun extra_loadMore_twice_asksOnce() = runTest {
+        twoPages()
+        val viewModel = searchedViewModel()
+        val gate = CompletableDeferred<Unit>()
+        cards.searchGates["a"] = gate
+
+        viewModel.send(PickCardEvent.LoadMore, PickCardEvent.LoadMore)
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf(1, 2), cards.searchedPages)
+    }
+
+    @Test
+    fun extra_lastPage_asksNoMore() = runTest {
+        twoPages()
+        val viewModel = searchedViewModel()
+
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf(1, 2), cards.searchedPages)
+    }
+
+    @Test
+    fun extra_newSearch_dropsLoadingMore() = runTest {
+        twoPages()
+        val viewModel = searchedViewModel()
+        val gate = CompletableDeferred<Unit>()
+        cards.searchGates["a"] = gate
+        viewModel.send(PickCardEvent.LoadMore)
+
+        viewModel.type("ab")
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(SearchResults.Searching, results(viewModel))
+        advanceUntilIdle()
+
+        assertEquals(firstPage(MoreResults.Idle), results(viewModel))
+    }
+
+    // A second row with the same key would crash the list.
+    @Test
+    fun extra_sameCardTwice_isShownOnce() = runTest {
+        twoPages()
+        cards.pages[2] = CardPage(listOf(CHARIZARD, PIKACHU), hasMore = false)
+        val viewModel = searchedViewModel()
+
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+    }
+
+    @Test
+    fun extra_emptyPageWithMore_asksNextPage() = runTest {
+        twoPages()
+        cards.pages[1] = CardPage(emptyList(), hasMore = true)
+
+        val viewModel = searchedViewModel()
+
+        assertEquals(SearchResults.Found(listOf(PIKACHU), MoreResults.End), results(viewModel))
+        assertEquals(listOf(1, 2), cards.searchedPages)
+    }
+
+    @Test
+    fun m2_2_emptyLastPage_showsNoMatch() = runTest {
+        cards.pages[1] = CardPage(emptyList(), hasMore = true)
+        cards.pages[2] = CardPage(emptyList(), hasMore = false)
+
+        val viewModel = searchedViewModel()
+
+        assertEquals(SearchResults.NoMatch, results(viewModel))
+        assertEquals(listOf(1, 2), cards.searchedPages)
+    }
+
+    @Test
+    fun extra_emptyPageThenFailure_showsFailure() = runTest {
+        cards.pages[1] = CardPage(emptyList(), hasMore = true)
+        cards.failingPages[2] = CardSourceUnreachableException()
+
+        val viewModel = searchedViewModel()
+
+        assertEquals(SearchResults.Unreachable, results(viewModel))
+    }
+
+    @Test
+    fun extra_loadMore_emptyPage_asksNextPage() = runTest {
+        twoPages()
+        cards.pages[2] = CardPage(emptyList(), hasMore = true)
+        cards.pages[3] = CardPage(listOf(PIKACHU), hasMore = false)
+        val viewModel = searchedViewModel()
+
+        viewModel.send(PickCardEvent.LoadMore)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf(1, 2, 3), cards.searchedPages)
+    }
+
+    @Test
+    fun extra_opening_loadsSets() = runTest {
+        collectedViewModel()
+        runCurrent()
+
+        assertEquals(1, cards.setLoads)
+        assertEquals(emptyList<String>(), cards.searched)
+    }
+
+    @Test
+    fun extra_typing_keepsSetsLoading() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        cards.setsGate = gate
+        val viewModel = searchedViewModel()
+
+        viewModel.type("ab")
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), cards.searched)
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf("ab"), cards.searched)
+        assertEquals(1, cards.setLoads)
+    }
+
+    @Test
+    fun c9_1_searchWhileSetsLoad_showsSearching() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        cards.setsGate = gate
+
+        val viewModel = searchedViewModel()
+        assertEquals(SearchResults.Searching, results(viewModel))
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(found, results(viewModel))
+    }
+
+    @Test
+    fun c9_2_setsFailWhileSearchWaits_showsFailure() = runTest {
+        val failures = mapOf(
+            IOException("fake failure") to SearchResults.Offline,
+            CardSourceUnreachableException() to SearchResults.Unreachable
+        )
+        failures.forEach { (failure, shown) ->
+            cards.searched.clear()
+            val gate = CompletableDeferred<Unit>()
+            cards.setsGate = gate
+            cards.setsFailure = failure
+            val viewModel = searchedViewModel()
+
+            gate.complete(Unit)
+            runCurrent()
+            assertEquals(shown, results(viewModel))
+            assertEquals(emptyList<String>(), cards.searched)
+            viewModel.send(PickCardEvent.Search)
+            runCurrent()
+
+            assertEquals(found, results(viewModel))
+            assertEquals(listOf("a"), cards.searched)
+        }
+    }
+
+    @Test
+    fun extra_setsFailBeforeSearch_searchAsksAgain() = runTest {
+        cards.setsFailure = IOException("fake failure")
+        val viewModel = collectedViewModel()
+        runCurrent()
+        assertEquals(SearchResults.Empty, results(viewModel))
+
+        viewModel.type("a")
+        advanceUntilIdle()
+
+        assertEquals(found, results(viewModel))
+        assertEquals(listOf("a"), cards.searched)
+    }
+
+    @Test
+    fun extra_restore_cardOnLaterPage_reopens() = runTest {
+        val saved = SavedStateHandle()
+        openedViewModel(saved).send(PickCardEvent.VersionChosen(CardVersion.Reverse))
+        twoPages()
+
+        val restored = collectedViewModel(saved)
+        advanceUntilIdle()
+
+        assertEquals(
+            PickCardUiState.VersionChoice(PIKACHU, offered.copy(chosen = CardVersion.Reverse)),
+            restored.uiState.value
+        )
+        assertEquals(listOf(PIKACHU.id), cards.askedCards)
+        restored.send(PickCardEvent.CloseVersions)
+        assertEquals(firstPage(MoreResults.Idle), results(restored))
+    }
+
+    @Test
+    fun extra_restore_cardRequestFails_thenRetry_reopens() = runTest {
+        val saved = SavedStateHandle()
+        openedViewModel(saved).send(PickCardEvent.VersionChosen(CardVersion.Reverse))
+        twoPages()
+        cards.cardFailure = CardSourceUnreachableException()
+        val restored = collectedViewModel(saved)
+        advanceUntilIdle()
+        assertEquals(SearchResults.Unreachable, results(restored))
+        cards.cardFailure = null
+
+        restored.send(PickCardEvent.Search)
+        advanceUntilIdle()
+
+        assertEquals(
+            PickCardUiState.VersionChoice(PIKACHU, offered.copy(chosen = CardVersion.Reverse)),
+            restored.uiState.value
+        )
+    }
 
     @Test
     fun m2_1_search_showsCards() = runTest {
@@ -285,7 +569,7 @@ class PickCardViewModelTest {
         older.complete(Unit)
         runCurrent()
 
-        assertEquals(SearchResults.Found(listOf(PIKACHU)), results(viewModel))
+        assertEquals(SearchResults.Found(listOf(PIKACHU), MoreResults.End), results(viewModel))
     }
 
     @Test
@@ -381,7 +665,7 @@ class PickCardViewModelTest {
 
         val restored = collectedViewModel(saved)
         advanceUntilIdle()
-        assertEquals(SearchResults.Found(listOf(CHARIZARD)), results(restored))
+        assertEquals(SearchResults.Found(listOf(CHARIZARD), MoreResults.End), results(restored))
 
         // The card is forgotten: it does not open even once it is back.
         cards.cards = listOf(CHARIZARD, PIKACHU)

@@ -4,12 +4,13 @@ import com.danielfitoussi.swapcard.auth.LoginViewModel
 import com.danielfitoussi.swapcard.auth.SessionViewModel
 import com.danielfitoussi.swapcard.auth.SignUpViewModel
 import com.danielfitoussi.swapcard.createlisting.CreateListingViewModel
-import com.danielfitoussi.swapcard.data.InMemoryCardRepository
+import com.danielfitoussi.swapcard.data.CardRepositoryImpl
 import com.danielfitoussi.swapcard.data.InMemoryChosenCardStore
 import com.danielfitoussi.swapcard.data.InMemoryListingRepository
 import com.danielfitoussi.swapcard.data.InMemoryProfileNames
 import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
 import com.danielfitoussi.swapcard.data.InMemorySessionRepository
+import com.danielfitoussi.swapcard.data.remote.TcgdexApi
 import com.danielfitoussi.swapcard.data.remote.appHttpClient
 import com.danielfitoussi.swapcard.domain.CardRepository
 import com.danielfitoussi.swapcard.domain.ChosenCardStore
@@ -51,14 +52,14 @@ interface AppGraph {
     // The create ViewModel needs the saved state of its navigation entry.
     val createListingViewModelFactory: CreateListingViewModel.Factory
 
-    // The app's one HTTP client (D1). Nothing asks for it until the real card source is connected.
+    // The app's one HTTP client (D1).
     @Provides
     @SingleIn(AppScope::class)
     fun provideHttpClient(): HttpClient = appHttpClient(Android.create())
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideCardRepository(): CardRepository = InMemoryCardRepository()
+    fun provideCardRepository(client: HttpClient): CardRepository = CardRepositoryImpl(TcgdexApi(client))
 
     @Provides
     @SingleIn(AppScope::class)

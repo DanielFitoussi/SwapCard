@@ -108,6 +108,8 @@
     <string name="pick_card_no_match">No card matches your search. You can only pick a card from the card source.</string>
     <string name="pick_card_unreachable">Could not reach the card source.</string>
     <string name="pick_card_offline">No network. Connect to search for cards.</string>
+    <string name="pick_card_loading_more">Loading more…</string>
+    <string name="pick_card_load_more_failed">Could not load more cards.</string>
     <string name="pick_card_version_heading">Version</string>
     <string name="pick_card_loading_versions">Loading versions…</string>
     <string name="pick_card_use">Use this card</string>
