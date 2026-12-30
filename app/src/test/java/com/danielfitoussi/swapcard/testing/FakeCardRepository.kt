@@ -1,6 +1,7 @@
 package com.danielfitoussi.swapcard.testing
 
 import com.danielfitoussi.swapcard.domain.Card
+import com.danielfitoussi.swapcard.domain.CardPage
 import com.danielfitoussi.swapcard.domain.CardRepository
 import com.danielfitoussi.swapcard.domain.CardVariants
 import kotlinx.coroutines.CompletableDeferred
@@ -14,6 +15,7 @@ class FakeCardRepository : CardRepository {
     // What card, search and variants were asked for.
     val askedCards = mutableListOf<String>()
     val searched = mutableListOf<String>()
+    val searchedPages = mutableListOf<Int>()
     val askedVariants = mutableListOf<String>()
 
     // What search answers, and what it answers for one name instead.
@@ -35,11 +37,12 @@ class FakeCardRepository : CardRepository {
         return cards.firstOrNull { it.id == cardId }
     }
 
-    override suspend fun search(name: String): List<Card> {
+    override suspend fun search(name: String, page: Int): CardPage {
         searched += name
+        searchedPages += page
         searchGates[name]?.await()
         failure?.let { throw it }
-        return cardsFor[name] ?: cards
+        return CardPage(cardsFor[name] ?: cards, hasMore = false)
     }
 
     override suspend fun variants(cardId: String): CardVariants {

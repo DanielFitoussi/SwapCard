@@ -9,6 +9,7 @@ import com.danielfitoussi.swapcard.domain.CardSourceUnreachableException
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.ChosenCard
 import com.danielfitoussi.swapcard.domain.ChosenCardStore
+import com.danielfitoussi.swapcard.domain.FIRST_PAGE
 import com.danielfitoussi.swapcard.loading.STOP_TIMEOUT_MILLIS
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -167,7 +168,7 @@ class PickCardViewModel(
 }
 
 private suspend fun CardRepository.resultsFor(name: String): SearchResults = try {
-    val found = search(name)
+    val found = search(name, FIRST_PAGE).cards
     if (found.isEmpty()) SearchResults.NoMatch else SearchResults.Found(found)
 } catch (expected: CardSourceUnreachableException) {
     SearchResults.Unreachable
