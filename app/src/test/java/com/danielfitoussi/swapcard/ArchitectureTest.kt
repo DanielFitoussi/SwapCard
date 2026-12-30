@@ -135,6 +135,12 @@ class ArchitectureTest {
         }
     }
 
+    // Coil shows images and does nothing else (T5.3); di/ builds its loader.
+    @Test
+    fun `A7 only screens, ui and di import Coil`() {
+        forbid("A7 Coil", { !it.isScreen() && it.layer != "ui" && it.layer != "di" }) { it.startsWith("coil3.") }
+    }
+
     // Of the app, only domain/, listingtext/, ui/ and the string ids.
     @Test
     fun `A7 listingform imports only what a shared form needs`() {

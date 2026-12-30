@@ -6,6 +6,8 @@ data class Listing(
     val id: String,
     val cardName: String,
     val setName: String,
+    // The official image, as in Card.imageUrl.
+    val cardImageUrl: String?,
     val version: CardVersion,
     val condition: CardCondition,
     val priceCents: Long,

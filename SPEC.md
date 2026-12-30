@@ -205,7 +205,7 @@ Primary key: `id`. No index: no query is slow (lecture 8, slide 14). `sellerId` 
 | `cardId` | TEXT | no | M8.1: asks TCGdex for the market price |
 | `cardName` | TEXT | no | M2.1, M7.1, S3.1; SCR3, SCR4, SCR7, SCR8 |
 | `setName` | TEXT | no | M2.1; SCR3, SCR4, SCR7, SCR8 |
-| `cardImageUrl` | TEXT | yes: the card source has no image for some cards | M2.1, M7.1; SCR4 |
+| `cardImageUrl` | TEXT | yes: the card source has no image for some cards | M2.1, M7.1, T5.3, C11.1; SCR3, SCR4, SCR7. The address as TCGdex sends it, without size or ending; the screen adds them |
 | `version` | TEXT | no | M7.1, M8.1; SCR3, SCR4, SCR7, SCR8 |
 | `photoUrl` | TEXT | yes, only until the photo stages (5.3 and 5.6); then no (M4.3) | M6.1, M7.1, C6.1, C11.1; SCR3, SCR4 |
 | `condition` | TEXT | no | M7.1, S4.1; SCR3, SCR4, SCR7, SCR8 |

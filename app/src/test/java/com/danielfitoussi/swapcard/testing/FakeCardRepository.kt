@@ -7,8 +7,8 @@ import com.danielfitoussi.swapcard.domain.CardVariants
 import kotlinx.coroutines.CompletableDeferred
 import java.io.IOException
 
-val PIKACHU = Card("base1-58", "Pikachu", "Base Set")
-val CHARIZARD = Card("base1-4", "Charizard", "Base Set")
+val PIKACHU = Card("base1-58", "Pikachu", "Base Set", "https://example.com/58")
+val CHARIZARD = Card("base1-4", "Charizard", "Base Set", "https://example.com/4")
 
 // Answers at once unless a test sets a gate or a failure.
 class FakeCardRepository : CardRepository {

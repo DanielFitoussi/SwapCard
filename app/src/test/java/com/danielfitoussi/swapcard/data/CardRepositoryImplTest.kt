@@ -52,8 +52,8 @@ private const val POCKET = """{"id":"tcgp","name":"Pokemon TCG Pocket",
 // The second card has no image, as 46 of the 246 Pikachu on 30.12.2026.
 private const val PIKACHUS = """[{"id":"base1-58","localId":"58","name":"Pikachu","image":"https://example.com/58"},
     {"id":"swsh3-065","localId":"065","name":"Pikachu V"}]"""
-private const val FURRET = """{"id":"swsh3-136","localId":"136","name":"Furret","set":{"id":"swsh3",
-    "name":"Darkness Ablaze"},"variants":{"firstEdition":true,"holo":false,"normal":true,"reverse":true,"wPromo":true}}"""
+private const val FURRET = """{"id":"swsh3-136","localId":"136","name":"Furret","image":"https://example.com/136",
+    "set":{"id":"swsh3","name":"Darkness Ablaze"},"variants":{"firstEdition":true,"holo":false,"normal":true,"reverse":true,"wPromo":true}}"""
 
 private typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
 
@@ -113,11 +113,26 @@ class CardRepositoryImplTest {
 
     @Test
     fun m2_1_search_givesNameAndSet() = runTest {
-        val page = repository().search("pikachu", FIRST_PAGE)
+        val card = repository().search("pikachu", FIRST_PAGE).cards.first()
 
-        assertEquals(Card("base1-58", "Pikachu", "Base Set"), page.cards.first())
+        assertEquals(listOf("base1-58", "Pikachu", "Base Set"), listOf(card.id, card.name, card.setName))
         assertEquals("pikachu", askedFor("cards").single().url.parameters["name"])
         assertEquals("https://api.tcgdex.net/v2/en/sets", askedFor("sets").single().url.toString())
+    }
+
+    @Test
+    fun m2_1_search_givesImage() = runTest {
+        val card = repository().search("pikachu", FIRST_PAGE).cards.first()
+
+        assertEquals("https://example.com/58", card.imageUrl)
+    }
+
+    // The way a chosen card is asked for again after the app was killed.
+    @Test
+    fun m2_1_cardById_givesImage() = runTest {
+        answers["cards/swsh3-136"] = json(FURRET)
+
+        assertEquals("https://example.com/136", repository().card("swsh3-136")?.imageUrl)
     }
 
     @Test
@@ -281,7 +296,7 @@ class CardRepositoryImplTest {
     fun extra_missingImage_isRead() = runTest {
         val page = repository().search("pikachu", FIRST_PAGE)
 
-        assertEquals(Card("swsh3-065", "Pikachu V", "Darkness Ablaze"), page.cards.last())
+        assertEquals(Card("swsh3-065", "Pikachu V", "Darkness Ablaze", imageUrl = null), page.cards.last())
     }
 
     @Test
@@ -347,7 +362,9 @@ class CardRepositoryImplTest {
     fun extra_card_givesItsSet() = runTest {
         answers["cards/swsh3-136"] = json(FURRET)
 
-        assertEquals(Card("swsh3-136", "Furret", "Darkness Ablaze"), repository().card("swsh3-136"))
+        val card = repository().card("swsh3-136")
+
+        assertEquals(listOf("swsh3-136", "Furret", "Darkness Ablaze"), listOf(card?.id, card?.name, card?.setName))
     }
 
     @Test

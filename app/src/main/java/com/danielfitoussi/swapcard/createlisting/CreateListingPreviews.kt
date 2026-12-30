@@ -12,7 +12,9 @@ import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
 private val EmptyForm = CreateListingUiState.Form(CardSlot.None, ListingFields(null, "", "", "", false))
 
 private val PreviewForm = CreateListingUiState.Form(
-    card = CardSlot.Chosen(ChosenCard(Card("base1-4", "Charizard", "Base Set"), CardVersion.Holo)),
+    card = CardSlot.Chosen(
+        ChosenCard(Card("base1-4", "Charizard", "Base Set", imageUrl = null), CardVersion.Holo)
+    ),
     fields = ListingFields(CardCondition.NearMint, "120.00", "Light edge wear, no creases.", "Discord alexr", true)
 )
 

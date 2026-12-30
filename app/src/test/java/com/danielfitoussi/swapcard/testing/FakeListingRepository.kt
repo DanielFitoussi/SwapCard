@@ -124,6 +124,7 @@ fun fullListing(sellerId: String = FAKE_USER_ID, sold: Boolean = false) = FullLi
         id = "1",
         cardName = "Charizard",
         setName = "Base Set",
+        cardImageUrl = "https://example.com/4",
         version = CardVersion.Holo,
         condition = CardCondition.NearMint,
         priceCents = 12_000,

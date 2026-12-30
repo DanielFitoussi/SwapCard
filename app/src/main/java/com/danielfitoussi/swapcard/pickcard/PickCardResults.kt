@@ -1,7 +1,9 @@
 package com.danielfitoussi.swapcard.pickcard
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -13,11 +15,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.danielfitoussi.swapcard.R
 import com.danielfitoussi.swapcard.domain.Card
+import com.danielfitoussi.swapcard.ui.CardThumbnail
 import com.danielfitoussi.swapcard.ui.LoadingIndicator
 import com.danielfitoussi.swapcard.ui.MessageCardBody
 import com.danielfitoussi.swapcard.ui.theme.ThemePreviews
@@ -85,9 +89,16 @@ private fun CardRow(card: Card, onEvent: (PickCardEvent) -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = MaterialTheme.spacing.l)
     ) {
-        Column(modifier = Modifier.padding(MaterialTheme.spacing.l)) {
-            Text(text = card.name, style = MaterialTheme.typography.titleMedium)
-            Text(text = card.setName, style = MaterialTheme.typography.bodyMedium)
+        Row(
+            modifier = Modifier.padding(MaterialTheme.spacing.l),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CardThumbnail(card.imageUrl, cardName = card.name)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = card.name, style = MaterialTheme.typography.titleMedium)
+                Text(text = card.setName, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
@@ -117,8 +128,8 @@ internal fun OfflineCard(modifier: Modifier = Modifier) {
 }
 
 private val PreviewCards = listOf(
-    Card("base1-4", "Charizard", "Base Set"),
-    Card("base1-58", "Pikachu", "Base Set")
+    Card("base1-4", "Charizard", "Base Set", imageUrl = null),
+    Card("base1-58", "Pikachu", "Base Set", imageUrl = null)
 )
 
 @ThemePreviews

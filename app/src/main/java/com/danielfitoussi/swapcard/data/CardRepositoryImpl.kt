@@ -49,10 +49,10 @@ class CardRepositoryImpl(private val api: TcgdexApi) : CardRepository {
     }
 }
 
-private fun CardDto.toCard() = Card(id, name, set.name)
+private fun CardDto.toCard() = Card(id, name, set.name, image)
 
 // Null for a set that is not in the list, one released after it was loaded: no card shows a wrong set.
 private fun CardBriefDto.toCard(setNames: Map<String, String>): Card? =
-    setNames[id.removeSuffix("-$localId")]?.let { setName -> Card(id, name, setName) }
+    setNames[id.removeSuffix("-$localId")]?.let { setName -> Card(id, name, setName, image) }
 
 private fun VariantsDto.toCardVariants() = CardVariants(normal, holo, reverse)
