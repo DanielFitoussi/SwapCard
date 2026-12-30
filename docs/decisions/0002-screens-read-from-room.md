@@ -7,7 +7,7 @@ Listings are in Firestore, must show with no network (C11), and two read paths p
 Feed, My listings and Listing details observe Room, and the repository fetches from Firestore and writes what it gets into Room.
 
 ## Price
-- We write the sync ourselves, including removing listings deleted or sold elsewhere (open question 2 in architecture.md).
+- We write the sync ourselves, including removing listings deleted elsewhere and marking those sold elsewhere as sold (decision [0010](0010-refresh-from-a-bookmark.md)).
 - Room holds only what has been fetched.
 
 ## So do not

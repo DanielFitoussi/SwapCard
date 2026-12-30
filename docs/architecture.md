@@ -10,16 +10,16 @@ MVVM and UDF. Dependencies point inward: UI → `domain/` ← `data/`.
 
 | Package | Holds | May import | Never imports |
 |---|---|---|---|
-| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, `listingform/`, `listingtext/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, Ktor |
-| Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, `loading/` (ViewModels only), lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, Ktor |
-| `loading/` | The load and Retry logic the ViewModels share; only ViewModels and `di/` import it | Kotlin, coroutines, `java.io` | Android, AndroidX (so Compose), Firebase, Ktor, any other package of the app |
-| `domain/` | Models, repository interfaces, use cases, shared rules | Kotlin, coroutines `Flow`, `java.time`, Metro annotations | Android, AndroidX, Firebase, Room, Ktor, `data/`, `di/`, any UI package |
-| `data/` | Repository implementations, Room, Firestore, Firebase Auth, Ktor | `domain/`, Room, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
+| Feature packages (`feed/`, `mylistings/` ...): screens | Stateless composables | Compose, Material 3, Coil, `ui/`, `listingform/`, `listingtext/`, their own UiState, `domain/` models | `data/`, `di/`, Firebase, Room, DataStore, Ktor |
+| Feature packages: ViewModels and UiState | One UiState per screen, one way in for events | `domain/`, `loading/` (ViewModels only), lifecycle ViewModel, coroutines, Metro annotations, `navigation/` keys | Compose, `Context`, `View`, `data/`, `di/`, Firebase, Room, DataStore, Ktor |
+| `loading/` | The load and Retry logic the ViewModels share; only ViewModels and `di/` import it | Kotlin, coroutines, `java.io` | Android, AndroidX (so Compose), Firebase, Room, DataStore, Ktor, any other package of the app |
+| `domain/` | Models, repository interfaces, use cases, shared rules | Kotlin, coroutines `Flow`, `java.time`, Metro annotations | Android, AndroidX, Firebase, Room, DataStore, Ktor, `data/`, `di/`, any UI package |
+| `data/` | Repository implementations, Room, DataStore, Firestore, Firebase Auth, Ktor | `domain/`, Room, DataStore, Ktor, Firebase, Metro annotations | Any UI package, `navigation/`, Compose |
 | `di/` | The Metro graph | Anything it has to connect | nothing is forbidden |
 | `navigation/` | Keys, back stacks, `NavDisplay` | Navigation 3, feature packages, `ui/` | `data/` |
 | `ui/` | Theme, shared composables and the placing of a message by its field (`Notice`, `NoticedField`) | Compose, Material 3 | `domain/`, `data/`, `listingform/`, `listingtext/`, feature packages |
-| `listingform/` | The listing form fields that Create listing and Edit listing share; only screens import it | Compose, Material 3, `domain/`, `listingtext/`, `ui/`, the string ids (`R`) | `data/`, `di/`, `navigation/`, `loading/`, feature packages, Firebase, Room, Ktor |
-| `listingtext/` | The words for a listing's values and the text lines that show them, shared by screens | Compose, Material 3, `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, `listingform/`, feature packages, Firebase, Room, Ktor |
+| `listingform/` | The listing form fields that Create listing and Edit listing share; only screens import it | Compose, Material 3, `domain/`, `listingtext/`, `ui/`, the string ids (`R`) | `data/`, `di/`, `navigation/`, `loading/`, feature packages, Firebase, Room, DataStore, Ktor |
+| `listingtext/` | The words for a listing's values and the text lines that show them, shared by screens | Compose, Material 3, `domain/`, `ui/`, the string ids (`R`), AndroidX annotations | `data/`, `di/`, `navigation/`, `listingform/`, feature packages, Firebase, Room, DataStore, Ktor |
 
 Room entities and Firestore documents stay in `data/` and are mapped to `domain/` models.
 
@@ -28,12 +28,14 @@ Room entities and Firestore documents stay in `data/` and are mapped to `domain/
 |---|---|---|---|
 | Listings | Firestore | Room | Room |
 | Seller name and picture | Firestore | Room | Room |
-| Photos | Cloudinary; Firestore holds the URL | to be decided after lecture 8 | Coil loads them |
+| Photos and card images | Cloudinary and TCGdex; Firestore holds the URL | the URL in Room, the picture in Coil's disk cache | Coil loads them |
+| Bookmarks and how far the Feed was loaded | not stored | Preferences DataStore | no screen: the listing repository |
 | Account and session | Firebase Auth | Firebase Auth | the session repository |
-| Card search and market price | TCGdex | not stored | the card repository |
+| Card search, versions and market price | TCGdex | not stored | the card repository |
+| List of card sets | TCGdex | in memory, once per app run | the card repository |
 | Card chosen for a new listing | not stored | in memory | the chosen card store |
 
-Firestore offline persistence is off. A listing carries its card's name, set, version and image URL, so showing its text needs no TCGdex call.
+Firestore offline persistence is off. A listing carries its card's id, name, set, version and image URL, so showing its text needs no TCGdex call. Tables, refresh and conflicts: [SPEC.md, Data model](../SPEC.md#data-model).
 
 ## Who decides what
 | Use case | Called by | Rule |
@@ -130,6 +132,7 @@ flowchart LR
 
   subgraph D["Data sources (planned)"]
     Room[(Room)]
+    DataStore[(Preferences DataStore)]
     Firestore[(Firestore)]
     Auth[Firebase Auth]
     Cloudinary[Cloudinary via Ktor]
@@ -195,6 +198,7 @@ flowchart LR
   RListing --> ISession
   RProfile --> ISession
   RListing --> Room
+  RListing --> DataStore
   RListing --> Firestore
   RListing --> Cloudinary
   RProfile --> Room
@@ -208,7 +212,7 @@ flowchart LR
 1. **Search and filter (S3, S4).** Decide after lecture 9. Either way, screens read only from Room and search goes through the listing repository.
    - Option 1: online, the repository queries Firestore for matches and writes them into Room; offline it covers saved listings only. Price: extra queries and Firestore indexes.
    - Option 2: a Room query over the loaded listings only. Price: an older match is missed until it has been scrolled to, so "no results" can be wrong.
-2. **Listings removed elsewhere.** How does a refresh drop a listing from Room that another phone deleted or sold? Answer before the first Room table (step 4.2).
-3. **Cache at log out.** Is Room emptied when the user logs out? M1 already blocks the screens. Answer before the first Room table (step 4.2).
+2. **Listings removed elsewhere.** The phone side is answered: decision [0010](decisions/0010-refresh-from-a-bookmark.md). The Firestore half waits for lecture 9.
+3. **Cache at log out.** Answered: Room and the bookmarks are emptied, decision [0011](decisions/0011-log-out-empties-the-phone.md).
 4. SPEC.md open question 2 (how to trigger C3.2 and M5) is still open.
-5. **How photos are cached.** Decide after lecture 8. The project brief (llms.txt), point 5, asks for "a cache of both objects and images in a local Room database", and allows Coil for images.
+5. **How photos are cached.** Answered: the address in Room, the picture in Coil's disk cache, decision [0009](decisions/0009-picture-addresses-in-room.md).

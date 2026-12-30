@@ -5,7 +5,7 @@ This is a solo project, with approval for a solo submission, so the team-of-3 it
 
 ## Stack
 Kotlin, Jetpack Compose with Material 3, Navigation 3, ViewModel and StateFlow, Ktor, Metro for DI, Firebase Authentication, Coil for images only. Use only what the course taught.
-Data lives in Firestore, images in Cloudinary, and Room is the local store (decisions [0001](docs/decisions/0001-firestore-and-cloudinary.md), [0002](docs/decisions/0002-screens-read-from-room.md)).
+Data lives in Firestore, images in Cloudinary, and Room is the local store; Preferences DataStore keeps only the refresh bookmarks and how far the Feed was loaded (decisions [0001](docs/decisions/0001-firestore-and-cloudinary.md), [0002](docs/decisions/0002-screens-read-from-room.md), [0010](docs/decisions/0010-refresh-from-a-bookmark.md)).
 
 UI language: English.
 

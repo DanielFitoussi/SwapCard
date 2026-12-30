@@ -46,7 +46,7 @@ Covers C8.
 Covers M2, M3, M4, M5.
 
 **M2. Pick an official card**
-- M2.1 I pick an English card, publish, and my listing has its official name, set and image.
+- M2.1 I pick an English card, publish, and my listing has its official name, set and image (the image if the card source has one).
 - M2.2 I search for a card with no match and I am told so.
 - M2.3 I look for a way to type in my own card and there is none.
 
@@ -85,7 +85,7 @@ Covers M6, C9, C10. C9 applies to every screen that loads content.
 Covers M7, M8.
 
 **M7. All details**
-- M7.1 I open a listing and see card, version, both images, condition, price, description and contact details.
+- M7.1 I open a listing and see card, version, the seller's photo, the official image if the card source has one, condition, price, description and contact details.
 - M7.2 I open a listing that was deleted meanwhile and I am told it is unavailable.
 - M7.3 I open another user's listing and see no password or login email.
 
@@ -189,6 +189,108 @@ Answered (open question 1): Navigation 3, as taught in lecture 6. A "route" here
 - T8.5 M3 components: screens use the listed components as the guidelines intend.
 - T8.6 No Material 2: the dependencies contain no `androidx.compose.material`.
 - T8.7 Evidence: every screen has light and dark previews, and `docs/screenshots/` shows light, dark and dynamic color.
+
+## Data model
+
+Room is the local store (T5.5). It is a copy of what this phone fetched, and the server holds the truth. Enums are stored as TEXT, and points in time as INTEGER (milliseconds since 1970, UTC). The reasons are in decisions [0009](docs/decisions/0009-picture-addresses-in-room.md), [0010](docs/decisions/0010-refresh-from-a-bookmark.md) and [0011](docs/decisions/0011-log-out-empties-the-phone.md).
+
+### Room table `listings`
+Primary key: `id`. No index: no query is slow (lecture 8, slide 14). `sellerId` holds a `profiles.id`, with no declared foreign key.
+
+| Column | Type | Null? | Read by |
+|---|---|---|---|
+| `id` | TEXT | no | T3.1, M7.1: opens one listing |
+| `sellerId` | TEXT | no | C5.1, M6.1, C6.4, C7.3, S1.4; finds the seller for SCR4 |
+| `cardId` | TEXT | no | M8.1: asks TCGdex for the market price |
+| `cardName` | TEXT | no | M2.1, M7.1, S3.1; SCR3, SCR4, SCR7, SCR8 |
+| `setName` | TEXT | no | M2.1; SCR3, SCR4, SCR7, SCR8 |
+| `cardImageUrl` | TEXT | yes: the card source has no image for some cards | M2.1, M7.1; SCR4 |
+| `version` | TEXT | no | M7.1, M8.1; SCR3, SCR4, SCR7, SCR8 |
+| `photoUrl` | TEXT | yes, only until the photo stages (5.3 and 5.6); then no (M4.3) | M6.1, M7.1, C6.1, C11.1; SCR3, SCR4 |
+| `condition` | TEXT | no | M7.1, S4.1; SCR3, SCR4, SCR7, SCR8 |
+| `priceCents` | INTEGER | no | M7.1, M8.1; SCR3, SCR4, SCR7, SCR8 |
+| `description` | TEXT | no | M7.1, C6.1; SCR4, SCR8 |
+| `contactDetails` | TEXT | no | M7.1; SCR4, SCR8 |
+| `openToTrade` | INTEGER (0 or 1) | no | S2.1, S2.2; SCR3, SCR4, SCR8 |
+| `sold` | INTEGER (0 or 1) | no | S1.1, S1.2; SCR3 leaves sold rows out, SCR4 and SCR7 show the tag |
+| `createdAt` | INTEGER | no | M6.2 (newest first), C10.1 |
+
+Create listing has no photo before the photo stages, so `photoUrl` may be null until then. Making it required later needs a Room migration.
+
+### Room table `profiles`
+Primary key: `id`. One row for the signed-in user and one for each seller of a saved listing.
+
+| Column | Type | Null? | Read by |
+|---|---|---|---|
+| `id` | TEXT | no | finds the seller for SCR4 and the signed-in user for SCR9 |
+| `name` | TEXT | no | C8.1; SCR4, SCR9 |
+| `pictureUrl` | TEXT | yes: sign-up asks for no picture | C8.1; SCR4, SCR9 |
+
+### Preferences DataStore values
+How far each list was loaded (lecture 8, slides 43 and 46). A missing bookmark means that list was never loaded, which is not the same as an empty list (C11.2, C5.2).
+
+| Value | Type | Missing when | Read by |
+|---|---|---|---|
+| `feedBookmark` | Long | the Feed was never loaded | C6.1, C7.1, S1.2, C11.2: the server time of the newest change received |
+| `myListingsBookmark` | Long | My listings was never loaded | C6.1, C7.1, C11.2: the same, for My listings |
+| `feedOldestLoaded` | Long | no Feed listing was loaded yet | C10.1, T5.4: the `createdAt` of the oldest Feed listing loaded by scrolling |
+
+A first load that finds no listing saves the bookmark as 0. The list then counts as loaded and empty, and the next opening does a first load again.
+
+### What is cached
+| What | Where | Until |
+|---|---|---|
+| Listings and profiles | Room | log out or session ended |
+| Bookmarks and `feedOldestLoaded` | Preferences DataStore | log out or session ended |
+| Pictures | Coil's disk cache; Room keeps only the address | Coil drops the least recently used when full |
+| List of card sets, for the set names in card search | memory, loaded at the first card search | the app process ends |
+| Card search results, versions, market price | not cached | |
+
+Loaded listings are never cleaned up before log out. Android backup is still on; step 4.2 turns it off, so that this data is not copied off the phone.
+
+### When it refreshes
+| When | What is asked |
+|---|---|
+| The Feed opens for the first time | The newest 20 listings |
+| My listings opens for the first time | All of the user's own listings |
+| Either one opens again, Retry, or a pull on the Feed | Every change since that list's bookmark |
+| The user scrolls near the end of the Feed | The next 20 listings older than `feedOldestLoaded` |
+| Listing details or Edit listing opens | That listing and its seller's profile (M7.2) |
+| Profile opens | The user's own profile |
+| The user's own change succeeded on the server | Nothing: the change is saved in Room |
+| Card search | 20 results at a time, never saved |
+
+- Saved rows show while a refresh runs. If it fails, they stay (M6.3).
+- Order of saving: first the rows, in one Room transaction, then the bookmark or `feedOldestLoaded`. If the app dies in between, the same changes are asked for again and nothing is lost.
+- A list with no bookmark shows no saved rows, and its first load replaces that list's rows: one Room transaction deletes them (Feed: listings of other users; My listings: the user's own) and saves the new ones. This covers a log out or a first load that stopped halfway.
+- Listings are saved together with their sellers' profiles, so saved details always have a seller name.
+- Only loading or refreshing a list moves its bookmark.
+- The Feed shows only listings from `feedOldestLoaded` on. A refresh may bring an older one; it stays hidden until scrolling reaches it, so no gap shows.
+- A listing the server marks as removed is deleted from Room. A listing sold by another user stays with `sold` set, and the Feed leaves it out.
+- Log out and session ended (C3.2) clear the DataStore values first, then empty both Room tables. This works with no network (C4.3). A server answer that arrives afterwards is thrown away.
+
+### Who wins on a conflict
+- **Two phones change the same listing or profile:** the last change that reached the server wins.
+- **Sold or deleted first:** a later edit is refused, because sold and deleted cannot be undone (SCR8: Sold meanwhile, Deleted meanwhile).
+- **Room and the server differ:** the server wins. Room never holds an unsent change, because a change with no network is refused (M4.5, C6.2, C7.2, S1.3).
+
+### Not decided yet: the Firestore half
+To be filled in after lecture 9: the documents and their fields, how the "removed" mark is stored and how long it is kept, who sets the time of a change, and the queries and indexes for "changed since" and "older than".
+
+### Left out, because nothing reads it
+| Left out | Why |
+|---|---|
+| Seller name and picture on a listing | They are in `profiles`, so a rename shows on old listings |
+| Login email | Never shown (M7.3) |
+| Time of the last change, per listing | No screen shows it; the bookmark is enough |
+| A "removed" mark | The row is deleted |
+| A "waiting to send" mark | There is no outbox (decision 0004) |
+| A "saved at" time | Nothing expires |
+| "End of list reached" | One extra request after a restart finds out |
+| Market price and its currency | Not stored; offline shows "Market price unavailable" |
+| Currency of the asking price | Always USD |
+| Set id, card number, rarity, sold date | No screen shows them |
+| Picture bytes | Coil's disk cache has them |
 
 ## Out of scope
 
