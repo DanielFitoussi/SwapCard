@@ -323,6 +323,8 @@ CI and pull requests are set up before the first feature.
 - `docs/ai-log.md` has the main prompts and session links, and `REVIEW_LOG.md` has what the agent got wrong and how it was fixed.
 - Every changed file is listed.
 
+For the whole project: the submitted version is a tagged GitHub release with a release APK (llms.txt point 9, Release).
+
 ## Open questions
 
 1. Navigation library, answered by Daniel on 17.12.2026 (step 2.5): Navigation 3, the library taught in lecture 6. Lecture 6 treats navigation-compose as a review finding.
