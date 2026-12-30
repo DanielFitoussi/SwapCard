@@ -526,3 +526,17 @@ Things the agent got wrong, and how they were fixed. One entry per real finding,
 - Found by: the user.
 - Fix: Loading and Load error moved into the SCR8 state table check, "Loading" is out of the no-case check, and the expected output counts ten states; the evals were not run again.
 - Rule: when an eval is edited, every check in it is read against the current spec, not only the ones that name what was removed.
+
+## 76 · The request limit was assumed to end every slow answer (step 4.1)
+- Generated: a plan and an HTTP client with 5 s to connect and 10 s for a request, taken as enough for "a time-out of any kind".
+- Why wrong: on Ktor's Android engine the request limit does not end an answer that starts and then stops. The engine's own limit is 100 s, so the user would watch "Searching cards…" for that long (D7).
+- Found by: the test m4_5_answerThatStops_isOffline, which hung; then a temporary probe of the real engine against a local server that stalls.
+- Fix: a third limit, 10 s without data (socketTimeoutMillis), with the test extra_everyRequest_hasItsTimeLimits. The real engine was not run again with the socket limit.
+- Rule: a time limit is tried on the engine the app uses, also for an answer that stops halfway, not only on a fake one.
+
+## 77 · A test that failed because of another break (step 4.1)
+- Generated: a TC3 round with several breaks at once, where extra_shortPage_isTheLast failed.
+- Why wrong: it failed because another break made every card unreadable, not because of the break in hasMore, so it proved nothing about its own logic.
+- Found by: the agent, reading the failure messages and not only the names of the failed tests.
+- Fix: the other files were restored and the test was run again with only the hasMore break; it failed for its own reason.
+- Rule: for TC3 the failure message must match the test's own break. Breaks that touch the same test are not made in the same round.

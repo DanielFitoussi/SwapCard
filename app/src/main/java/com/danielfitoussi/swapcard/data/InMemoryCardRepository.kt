@@ -1,6 +1,7 @@
 package com.danielfitoussi.swapcard.data
 
 import com.danielfitoussi.swapcard.domain.Card
+import com.danielfitoussi.swapcard.domain.CardPage
 import com.danielfitoussi.swapcard.domain.CardRepository
 import com.danielfitoussi.swapcard.domain.CardVariants
 
@@ -8,8 +9,9 @@ import com.danielfitoussi.swapcard.domain.CardVariants
 class InMemoryCardRepository : CardRepository {
     override suspend fun card(cardId: String): Card? = samples.keys.firstOrNull { it.id == cardId }
 
-    override suspend fun search(name: String): List<Card> =
-        samples.keys.filter { it.name.contains(name, ignoreCase = true) }
+    // The few samples fit on the first page.
+    override suspend fun search(name: String, page: Int): CardPage =
+        CardPage(samples.keys.filter { it.name.contains(name, ignoreCase = true) }, hasMore = false)
 
     override suspend fun variants(cardId: String): CardVariants =
         samples.entries.firstOrNull { it.key.id == cardId }?.value

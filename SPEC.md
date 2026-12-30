@@ -49,6 +49,7 @@ Covers M2, M3, M4, M5.
 - M2.1 I pick an English card, publish, and my listing has its official name, set and image (the image if the card source has one).
 - M2.2 I search for a card with no match and I am told so.
 - M2.3 I look for a way to type in my own card and there is none.
+- M2.4 I search Pikachu, scroll to the end, and see no card from a Pokemon TCG Pocket set (for example Genetic Apex).
 
 **M3. Pick a version**
 - M3.1 I pick a card listed without holo and holo is not offered.
@@ -243,7 +244,7 @@ A first load that finds no listing saves the bookmark as 0. The list then counts
 | Listings and profiles | Room | log out or session ended |
 | Bookmarks and `feedOldestLoaded` | Preferences DataStore | log out or session ended |
 | Pictures | Coil's disk cache; Room keeps only the address | Coil drops the least recently used when full |
-| List of card sets, for the set names in card search | memory, loaded at the first card search | the app process ends |
+| List of card sets, for the set names in card search, and which of them are Pokemon TCG Pocket sets (M2.4) | memory, loaded at the first card search | the app process ends |
 | Card search results, versions, market price | not cached | |
 
 Loaded listings are never cleaned up before log out. Android backup is still on; step 4.2 turns it off, so that this data is not copied off the phone.

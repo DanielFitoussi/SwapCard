@@ -10,6 +10,7 @@ import com.danielfitoussi.swapcard.data.InMemoryListingRepository
 import com.danielfitoussi.swapcard.data.InMemoryProfileNames
 import com.danielfitoussi.swapcard.data.InMemoryProfileRepository
 import com.danielfitoussi.swapcard.data.InMemorySessionRepository
+import com.danielfitoussi.swapcard.data.remote.appHttpClient
 import com.danielfitoussi.swapcard.domain.CardRepository
 import com.danielfitoussi.swapcard.domain.ChosenCardStore
 import com.danielfitoussi.swapcard.domain.ListingRepository
@@ -25,6 +26,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.android.Android
 
 @DependencyGraph(AppScope::class)
 interface AppGraph {
@@ -47,6 +50,11 @@ interface AppGraph {
 
     // The create ViewModel needs the saved state of its navigation entry.
     val createListingViewModelFactory: CreateListingViewModel.Factory
+
+    // The app's one HTTP client (D1). Nothing asks for it until the real card source is connected.
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideHttpClient(): HttpClient = appHttpClient(Android.create())
 
     @Provides
     @SingleIn(AppScope::class)

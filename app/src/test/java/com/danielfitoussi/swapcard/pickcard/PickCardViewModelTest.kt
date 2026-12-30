@@ -5,6 +5,7 @@ import com.danielfitoussi.swapcard.domain.CardSourceUnreachableException
 import com.danielfitoussi.swapcard.domain.CardVariants
 import com.danielfitoussi.swapcard.domain.CardVersion
 import com.danielfitoussi.swapcard.domain.ChosenCard
+import com.danielfitoussi.swapcard.domain.FIRST_PAGE
 import com.danielfitoussi.swapcard.testing.CHARIZARD
 import com.danielfitoussi.swapcard.testing.FakeCardRepository
 import com.danielfitoussi.swapcard.testing.FakeChosenCardStore
@@ -82,6 +83,7 @@ class PickCardViewModelTest {
 
         assertEquals(PickCardUiState.Search("a", found), viewModel.uiState.value)
         assertEquals(listOf("a"), cards.searched)
+        assertEquals(listOf(FIRST_PAGE), cards.searchedPages)
     }
 
     @Test

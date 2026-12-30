@@ -1,6 +1,6 @@
 # SwapCard: architecture
 
-Status: in progress (2026-12-27). The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and the in-memory session's user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source) and the Create listing screen (publish with its messages and "Listing published." on My listings; no photo, and no real network or card source to lose) and the Log in and Sign up screens, with accounts and the session in memory. Create listing has no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
+Status: in progress (2026-12-30). The TCGdex client and CardRepositoryImpl exist and are tested, but the app does not use them yet: the screens still get the in-memory cards. The app has the theme, the navigation shell, the Feed slice (domain, in-memory data, Metro graph, FeedViewModel), the My listings screen (list, loading, empty and load error), the Profile screen (name editing and log out, with an in-memory profile), the Listing details screen (delete and mark as sold, with in-memory listings and the in-memory session's user; no images, market price or offline), the Edit listing screen (text, price, condition and open to trade; no photo, and no real network to lose) and the Pick card screen (search and version choice, with in-memory sample cards; no images and no real card source) and the Create listing screen (publish with its messages and "Listing published." on My listings; no photo, and no real network or card source to lose) and the Log in and Sign up screens, with accounts and the session in memory. Create listing has no photo until stages 5.3 and 5.6, so the photo part of M4.1 and M4.3 is not met. The rest here is still planned.
 
 Not built in Account, all left to step 5.1: Checking session (C3.1), Session ended (C3.2) and Offline on launch (M1.2). Accounts and the session are lost with the process, so C3.1 cannot pass. After process death the user is logged out, so the restore of Create listing, Pick card and Edit listing cannot be seen on a phone: check the restore again in step 5.1.
 The reasons are in [decisions/](decisions/). Keys, stacks and back rules are in [navigation.md](navigation.md).
@@ -74,7 +74,7 @@ flowchart LR
 ```
 
 ## Graph
-Solid arrow: uses. Dotted arrow: implements. The screens, ViewModels, use cases and repository interfaces exist, and so does InMemoryChosenCardStore. In-memory implementations stand in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl and CardRepositoryImpl. Those four and the data sources are **planned**. So are four arrows that no code has yet: from MyListingsViewModel to DeleteListingUseCase and MarkAsSoldUseCase, and from ListingDetailsViewModel to ProfileRepository and CardRepository.
+Solid arrow: uses. Dotted arrow: implements. The screens, ViewModels, use cases and repository interfaces exist, and so does InMemoryChosenCardStore. In-memory implementations stand in for ListingRepositoryImpl, ProfileRepositoryImpl, SessionRepositoryImpl and CardRepositoryImpl. CardRepositoryImpl and its data source, TCGdex via Ktor, exist but are not connected in `di/AppGraph.kt` yet. The other three and the other data sources are **planned**. So are four arrows that no code has yet: from MyListingsViewModel to DeleteListingUseCase and MarkAsSoldUseCase, and from ListingDetailsViewModel to ProfileRepository and CardRepository.
 
 ```mermaid
 flowchart LR
@@ -122,7 +122,7 @@ flowchart LR
     IChosen[ChosenCardStore]
   end
 
-  subgraph R["data: implementations (planned, except InMemoryChosenCardStore)"]
+  subgraph R["data: implementations (planned, except CardRepositoryImpl and InMemoryChosenCardStore)"]
     RListing[ListingRepositoryImpl]
     RProfile[ProfileRepositoryImpl]
     RSession[SessionRepositoryImpl]
@@ -130,7 +130,7 @@ flowchart LR
     RChosen[InMemoryChosenCardStore]
   end
 
-  subgraph D["Data sources (planned)"]
+  subgraph D["Data sources (planned, except TCGdex)"]
     Room[(Room)]
     DataStore[(Preferences DataStore)]
     Firestore[(Firestore)]

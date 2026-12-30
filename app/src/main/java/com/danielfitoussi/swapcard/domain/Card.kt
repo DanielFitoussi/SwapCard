@@ -3,6 +3,9 @@ package com.danielfitoussi.swapcard.domain
 // An official English card from the card source.
 data class Card(val id: String, val name: String, val setName: String)
 
+// One page of search results. hasMore says whether to ask for the next page.
+data class CardPage(val cards: List<Card>, val hasMore: Boolean)
+
 // The printings the card source lists for one card. No other version is offered (M3.1).
 data class CardVariants(val normal: Boolean, val holo: Boolean, val reverse: Boolean) {
     val versions: List<CardVersion>
