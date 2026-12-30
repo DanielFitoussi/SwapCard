@@ -2,7 +2,7 @@
 
 In a review, cite a rule by its id (for example K1). The UI is English only. Retired ids are not reused.
 
-Checked by: **reviewer** is the reviewer agent and then a person. **detekt** runs in CI (.github/workflows/ci.yml). A name ending in **Test** is a unit test. **check-layers** is a Claude Code hook (.claude/hooks/check-layers.sh) that checks `domain/` after each Edit or Write. **ArchitectureTest** reads only import lines, file names and folders, and detekt covers only part of some rules, so the reviewer stays on those rows. A new feature package is added to the list in ArchitectureTest.
+Checked by: **reviewer** is the reviewer agent and then a person. **detekt** runs in CI (.github/workflows/ci.yml). A name ending in **Test** is a unit test. **planned (step n)** is a test that does not exist yet. **check-layers** is a Claude Code hook (.claude/hooks/check-layers.sh) that checks `domain/` after each Edit or Write. **ArchitectureTest** reads only import lines, file names and folders, and detekt covers only part of some rules, so the reviewer stays on those rows. A new feature package is added to the list in ArchitectureTest.
 
 ## Architecture
 
@@ -23,6 +23,15 @@ Checked by: **reviewer** is the reviewer agent and then a person. **detekt** run
 |---|---|---|---|
 | DA1 | Firestore offline persistence is off, and screens read listings only from Room. | The brief (point 5) does not count Firebase's offline features as the local store, and two read paths can disagree (decisions [0001](decisions/0001-firestore-and-cloudinary.md), [0002](decisions/0002-screens-read-from-room.md)). | reviewer |
 | DA2 | A listing change is a Firestore transaction, and Room is updated only after it succeeds. Provisional until lecture 9. | A change made with no network must be refused, not queued (decision [0004](decisions/0004-writes-are-transactions.md)). | reviewer |
+| D1 | The app has one Room database and one Ktor `HttpClient`, each built once by the Metro graph and passed in (A5). | A second database misses the other's updates, and each client has its own connections. | reviewer |
+| D2 | Room, DataStore and network calls are `suspend` or return a `Flow`, never on the main thread (this is L5; a finding cites L5). | The UI freezes. | reviewer |
+| D3 | A change to a Room entity comes in one pull request with a new database version, a migration and a migration test. Never `fallbackToDestructiveMigration`: it empties the database. | An updated app would crash, or lose the saved listings. | reviewer; test planned (first version change after step 4.2) |
+| D4 | The Room entity, the JSON or Firestore type and the `domain/` model (such as `Listing`) are three separate types, mapped in `data/` (A7, K5). | A change in an API or a table stops at the mapper. | reviewer; test planned (steps 4.1, 4.2) |
+| D5 | Room, DataStore and Firestore hold values (cents, enum names, times), never text made for the screen such as "$120.00" or "Near Mint" (K6, U3). | A value can be sorted, compared and worded again. | reviewer |
+| D6 | For what Room keeps, listings and profiles: screens read Room, and a network answer is written to Room (DA1, DA2). Card search, versions, market price and card sets are not stored ([SPEC.md, What is cached](../SPEC.md#what-is-cached)). | One read path, and saved listings show offline. | reviewer |
+| D7 | Every network request has a time limit, and every failure (no network, time-out, refusal, unreachable card source, unreadable answer) ends in a state the user sees (A3, K3, SL6). A time limit on a Firestore transaction is settled in the Firestore step. | No endless loading and no crash. | reviewer; test planned (step 4.1) |
+| D8 | A bookmark is the server's time, never the phone's. Rows are saved first, the bookmark or `feedOldestLoaded` last (decision [0010](decisions/0010-refresh-from-a-bookmark.md)). | A wrong phone clock or a stop halfway would skip changes for good. | reviewer; test planned (step 4.2) |
+| D9 | A single value goes in DataStore, rows in Room, a picture in a file (Coil's cache). The app writes no password, token or API secret to any of them (SL7, CLAUDE.md Never-3). | Anything stored on the phone can be read or copied. | reviewer |
 
 ## Kotlin
 

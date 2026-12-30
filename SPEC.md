@@ -275,7 +275,7 @@ Loaded listings are never cleaned up before log out. Android backup is still on;
 - **Room and the server differ:** the server wins. Room never holds an unsent change, because a change with no network is refused (M4.5, C6.2, C7.2, S1.3).
 
 ### Not decided yet: the Firestore half
-To be filled in after lecture 9: the documents and their fields, how the "removed" mark is stored and how long it is kept, who sets the time of a change, and the queries and indexes for "changed since" and "older than".
+To be filled in after lecture 9: the documents and their fields, how the "removed" mark is stored and how long it is kept, how Firestore sets the time of a change (the server sets it, D8), and the queries and indexes for "changed since" and "older than".
 
 ### Left out, because nothing reads it
 | Left out | Why |
